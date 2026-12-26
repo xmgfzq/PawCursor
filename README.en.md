@@ -1,4 +1,4 @@
-> **Custom build (based on v1.5.4; this repository is a custom branch of [miniongk/PawCursor](https://github.com/miniongk/PawCursor)):** This branch adds an Outline toggle, three coats (Devon Black, Devon Left Mask, Huang Wuyi), warm-brown outline/seam colors, and the baked current Huang Wuyi look (large tilted black eye masks, forehead patches, paired nose spots, wide white lower cheeks, underside belly patch, right paw patch, near-paw dots, and a hidden mouth by default). It restores the hidden-pointer behavior as a natural run off-screen and back, adds a launch-at-Windows-startup toggle, and shows **all 21 actions/effects with real trigger instructions** in Studio's Actions tab; hard-to-wait hidden effects can be played with a button. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md).
+> **Huang Wuyi** (based on v1.5.4; this repository is a fork of [miniongk/PawCursor](https://github.com/miniongk/PawCursor)): This version adds an Outline toggle, three coats (Devon Black, Devon Left Mask, Huang Wuyi), warm-brown outline/seam colors, and the baked current Huang Wuyi look (large tilted black eye masks, forehead patches, paired nose spots, wide white lower cheeks, underside belly patch, right paw patch, near-paw dots, and a hidden mouth by default). It restores the hidden-pointer behavior as a natural run off-screen and back, adds a launch-at-Windows-startup toggle, and shows **all 21 actions/effects with real trigger instructions** in Studio's Actions tab; hard-to-wait hidden effects can be played with a button. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md).
 
 <div align="center">
 
@@ -9,7 +9,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 [简体中文](README.md) · **English**
 
-[![Release](https://img.shields.io/badge/Release-v1.5.4--custom-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.5.4%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -17,7 +17,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 <br/>
 
-**[⬇️ Download Windows x64 (v1.5.4-custom)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)** &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.5.4)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -31,7 +31,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 Bitan’s **Cat Cursor** inspired PawCursor. Watching that little cat chase the pointer and settle down for a nap made us want a companion like that on our own Windows desktops.
 
-Since then, PawCursor has grown its own animation system, 15 coats (including the Devon and Huang Wuyi additions in this branch), interactive cursor toys and the Studio control panel. The two products now differ considerably in features and how you interact with them. We’re grateful to Bitan for the idea that got us started.
+Since then, PawCursor has grown its own animation system, 15 coats (including the Devon and Huang Wuyi additions in this version), interactive cursor toys and the Studio control panel. The two products now differ considerably in features and how you interact with them. We’re grateful to Bitan for the idea that got us started.
 
 If you enjoy the idea, please [support Bitan by buying the original Cat Cursor on its official website](https://www.catcursor.space/).
 
@@ -49,7 +49,7 @@ Real-time articulated 3D projection with **C1 polynomial smooth-max limb fusion*
 
 <div align="center">
   <img src="docs/coats.png" alt="12 coats: Black Cat, Orange Tabby, White Heart, Calico, Silver Tabby, Mackerel Tabby, Siamese, Tuxedo Cat, Ragdoll, British Blue, Golden Shaded, and Silver Shaded" width="900"/>
-  <p><sub>The image shows the original 12 coats. The Devon Black, Devon Left Mask and Huang Wuyi additions in this branch are described in <a href="LOCAL_CHANGES.md">LOCAL_CHANGES.md</a>.</sub></p>
+  <p><sub>The image shows the original 12 coats. The Devon Black, Devon Left Mask and Huang Wuyi additions in this version are described in <a href="LOCAL_CHANGES.md">LOCAL_CHANGES.md</a>.</sub></p>
 </div>
 
 ---
@@ -102,7 +102,7 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 
 ## 🚀 Getting Started
 
-1. Download [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) (Windows 10 / 11 x64, uses built-in .NET Framework 4.8).
+1. Download [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe) directly, or grab the full [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) (Windows 10 / 11 x64, uses built-in .NET Framework 4.8).
 2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required.
 3. Press **`Alt + P`** (or **`Alt + Middle-Click`**, or click the tray icon) anytime to open **PawCursor Studio**:
    - Closing the panel (`×` or `Esc`) hides the window while your kitten stays active on the desktop.
@@ -115,27 +115,6 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 Default volume is `35%` and can be muted anytime. PawCursor listens solely to local pointer movement, scroll wheel, volume keys, and cursor busy state. Everything is rendered and played 100% locally — **zero telemetry and zero network requests**. By default it makes no Registry edits and adds no startup entries; only when you turn on **Launch at Windows startup** does it write the `PawCursor` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` for the current user (and remove it when turned off). Toy cursors replace only the in-memory main arrow while active and automatically restore your Windows default cursor on pause or exit.
 
 Preferences are saved in `%LOCALAPPDATA%\PawCursor\settings.txt`.
-
----
-
-## ☕ Support PawCursor development
-
-If PawCursor brightens your day, a **Star ⭐** is always welcome. The donation codes below support the development of PawCursor. Thank you!
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" width="240">
-        <img src="docs/sponsor_wechat.png" alt="WeChat Pay QR Code" height="270"/><br/>
-        <b>💚 WeChat Pay</b>
-      </td>
-      <td align="center" width="240">
-        <img src="docs/sponsor_alipay.jpg" alt="Alipay QR Code" height="270"/><br/>
-        <b>💙 Alipay</b>
-      </td>
-    </tr>
-  </table>
-</div>
 
 ---
 

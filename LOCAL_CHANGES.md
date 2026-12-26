@@ -1,6 +1,6 @@
-# PawCursor 定制说明
+# PawCursor 黄五一说明
 
-本目录基于 [miniongk/PawCursor](https://github.com/miniongk/PawCursor) v1.5.4 的源码，做了一组可直接发布到 GitHub 的定制。版本号仍沿用 1.5.4.0；黄五一的当前外观已烘焙为默认值，不依赖额外配置文件。
+本目录基于 [miniongk/PawCursor](https://github.com/miniongk/PawCursor) v1.5.4 的源码。版本号仍沿用 1.5.4.0；黄五一的当前外观已烘焙为默认值，不依赖额外配置文件。
 
 ![本地花色当前状态](docs/local-breeds.png)
 

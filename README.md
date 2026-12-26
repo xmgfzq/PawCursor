@@ -1,4 +1,4 @@
-> **定制版（基于 v1.5.4，本仓库是 [miniongk/PawCursor](https://github.com/miniongk/PawCursor) 的定制分支）**：新增描边开关、德文·纯黑 / 德文·左眼罩 / 黄五一三种花色，保留暖褐描边/接缝；黄五一采用当前已烘焙的外观（大黑眼罩、额斑、双鼻斑、宽白下颊、腹底黑斑、右前爪大斑、左右近爪点等，默认隐藏嘴巴）。系统指针隐藏时小猫会自然跑出屏幕、指针恢复后再跑回来；新增开机自启动开关。**动作预览一次展示全部 21 个动作/效果，并逐项标注真实触发方式**，难等的隐藏效果可以直接点按钮演示。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md)。
+> **黄五一**（基于 v1.5.4，本仓库是 [miniongk/PawCursor](https://github.com/miniongk/PawCursor) 的分支）：新增描边开关、德文·纯黑 / 德文·左眼罩 / 黄五一三种花色，保留暖褐描边/接缝；黄五一采用当前已烘焙的外观（大黑眼罩、额斑、双鼻斑、宽白下颊、腹底黑斑、右前爪大斑、左右近爪点等，默认隐藏嘴巴）。系统指针隐藏时小猫会自然跑出屏幕、指针恢复后再跑回来；新增开机自启动开关。**动作预览一次展示全部 21 个动作/效果，并逐项标注真实触发方式**，难等的隐藏效果可以直接点按钮演示。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md)。
 
 <div align="center">
 
@@ -9,7 +9,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Release](https://img.shields.io/badge/Release-v1.5.4--custom-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.5.4%20%E9%BB%84%E4%BA%94%E4%B8%80-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -17,7 +17,7 @@
 
 <br/>
 
-**[⬇️ 立即下载 Windows x64 定制版 (v1.5.4-custom)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)** &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ 直接下载 PawCursor.exe（黄五一，v1.5.4）](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 下载压缩包](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -31,7 +31,7 @@
 
 PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只会追着光标跑、停下来又会打盹的小猫，我们也想把这份陪伴带到 Windows 桌面上。
 
-一路做下来，PawCursor 有了自己的动作系统、15 种花色（含本分支新增的德文与黄五一）、逗猫玩具和 Studio 控制面板。两款产品在功能和交互体验上已经有了很大差异，我们依然非常感谢 Bitan 带来的最初灵感。
+一路做下来，PawCursor 有了自己的动作系统、15 种花色（含本版本新增的德文与黄五一）、逗猫玩具和 Studio 控制面板。两款产品在功能和交互体验上已经有了很大差异，我们依然非常感谢 Bitan 带来的最初灵感。
 
 如果你也喜欢这个创意，欢迎[前往 Cat Cursor 官网购买原作，支持 Bitan](https://www.catcursor.space/)。
 
@@ -49,7 +49,7 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 
 <div align="center">
   <img src="docs/coats.png" alt="12 种花色：黑猫、橘猫、白猫·灰心、三花、美短·银虎斑、狸花、暹罗猫、奶牛猫、布偶猫、英短蓝猫、金渐层、银渐层" width="900"/>
-  <p><sub>图中为原版 12 种；本分支新增的德文·纯黑、德文·左眼罩与黄五一见 <a href="LOCAL_CHANGES.md">LOCAL_CHANGES.md</a>。</sub></p>
+  <p><sub>图中为原版 12 种；本版本新增的德文·纯黑、德文·左眼罩与黄五一见 <a href="LOCAL_CHANGES.md">LOCAL_CHANGES.md</a>。</sub></p>
 </div>
 
 ---
@@ -102,7 +102,7 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 
 ## 🚀 快速开始
 
-1. 下载最新压缩包 [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)（支持 Windows 10 / 11 x64，依赖系统自带 .NET Framework 4.8）。
+1. 直接下载 [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)，或下载完整压缩包 [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)（支持 Windows 10 / 11 x64，依赖系统自带 .NET Framework 4.8）。
 2. 解压后直接双击 **`PawCursor.exe`**，无需安装、无需管理员权限。
 3. 随时按 **`Alt + P`**（或 **`Alt + 鼠标中键`**、单击托盘猫头）呼出 **PawCursor Studio** 控制面板：
    - 点击右上角 `×` 或按 `Esc` 仅隐藏面板，小猫继续在桌面陪伴；
@@ -117,27 +117,6 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 默认音量为 `35%`，可随时静音。程序仅响应本机鼠标、滚轮、音量键与系统光标状态，所有 3D 渲染与音效均 100% 本地完成——**不记录轨迹、不发起任何网络请求**；默认不写注册表、不添加开机启动项，只有你在设置里打开「开机自动启动」时，才会写入当前用户启动项 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `PawCursor` 值（关闭时删除）。开启逗猫指针时仅临时替换内存中的主箭头光标，切回默认、暂停或退出时自动瞬间恢复系统原生指针。
 
 偏好设置仅保存在 `%LOCALAPPDATA%\PawCursor\settings.txt`。
-
----
-
-## ☕ 支持 PawCursor 的开发
-
-喜欢 PawCursor 的话，欢迎给仓库点一颗 **Star ⭐**。下方的赞赏码用于支持 PawCursor 的开发，也可以给我养的仓鼠咪咪买点零食。谢谢大家！
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" width="240">
-        <img src="docs/sponsor_wechat.png" alt="微信赞赏码" height="270"/><br/>
-        <b>💚 微信支付 · WeChat Pay</b>
-      </td>
-      <td align="center" width="240">
-        <img src="docs/sponsor_alipay.jpg" alt="支付宝赞赏码" height="270"/><br/>
-        <b>💙 支付宝 · Alipay</b>
-      </td>
-    </tr>
-  </table>
-</div>
 
 ---
 
