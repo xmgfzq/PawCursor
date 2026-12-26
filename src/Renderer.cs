@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Threading.Tasks;
@@ -64,7 +64,7 @@ partial class DesktopCat
         float drawY = (float)(kitten.y - oy);
 
         ClearDib();
-        model.DrawDirect(dibPixels, side, bmpGraphics, drawX, drawY, unit, coat, kitten.pose, input.time);
+        model.DrawDirect(dibPixels, side, bmpGraphics, drawX, drawY, unit, coat, kitten.pose, input.time, outline);
 
         var pose = new Pose
         {

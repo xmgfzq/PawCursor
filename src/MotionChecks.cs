@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.IO;
 
 // Exercise the normal desktop rules too. The short --test showcase uses
@@ -91,7 +92,8 @@ internal static class MotionChecks
         using (var model = new Cat(2))
         foreach (int start in new[] { hz / 2, 2 * hz })
         foreach (string demo in new[] { "pounce", "meow", "pawLeft", "pawRight", "pawBoth",
-            "roll", "purr360", "spinFall", "sleep", "wake", "swats3" })
+            "roll", "purr360", "spinFall", "sleep", "wake", "swats3",
+            "pet", "startle", "earScratch", "peekBug", "stretch", "loading", "idle", "sit" })
         {
             var cat = new Kitten();
             bool seen = false, woke = false;
@@ -106,7 +108,7 @@ internal static class MotionChecks
                 if (cat.hit != 0) hits = 10 * hits + cat.hit;
                 seen |= cat.state == demo;
                 woke |= cat.state == "wake";
-                bool upright = cat.state != "sleep" && cat.state != "wake";
+                bool upright = cat.state != "sleep" && cat.state != "wake" && cat.state != "lieDown";
                 Require(model.PawsClear(cat.pose, upright) && model.PawsClear(cat.pose.Mirror(), upright),
                     hz, demo + " paw overlap at frame " + i);
                 if (demo == "swats3" && i >= 2 * hz) break;
@@ -134,10 +136,177 @@ internal static class MotionChecks
         }
     }
 
+    // The auto-start Run entry must be exactly the quoted executable and must
+    // never pick up one-off launch flags such as --test. Registry writes are
+    // deliberately not exercised here: --test must not touch the registry.
+    static void CheckAutoStartCommand()
+    {
+        if (AutoStartRegistration.RunKey != @"Software\Microsoft\Windows\CurrentVersion\Run")
+            throw new InvalidDataException("Auto-start: unexpected Run key");
+        if (AutoStartRegistration.ValueName != "PawCursor")
+            throw new InvalidDataException("Auto-start: unexpected value name");
+        string exe = @"C:\Program Files\PawCursor\PawCursor.exe";
+        if (AutoStartRegistration.Command(exe) != "\"" + exe + "\"")
+            throw new InvalidDataException("Auto-start: executable path is not quoted");
+        if (AutoStartRegistration.Command("") != null ||
+            AutoStartRegistration.Command(null) != null ||
+            AutoStartRegistration.Command("C:\\bad\"path.exe") != null)
+            throw new InvalidDataException("Auto-start: invalid path accepted");
+    }
+
+    // The lure must sit far enough past the virtual screen edge that the whole
+    // kitten sprite (including a settling rest radius of up to 54) is outside.
+    static void CheckCursorLureTargets()
+    {
+        double[] scales = { .7, 1.16, 1.54 };
+        double[] dpis = { 1, 1.25, 1.5, 2, 3 };
+        Rectangle[] areas =
+        {
+            new Rectangle(0, 0, 1920, 1080),
+            new Rectangle(-1920, 0, 3840, 1080),
+            new Rectangle(0, -200, 2560, 1440),
+            new Rectangle(0, 0, 800, 600)
+        };
+        foreach (double scale in scales)
+        foreach (double dpi in dpis)
+        {
+            double unit = scale * dpi;
+            double side = Math.Min(960, Math.Ceiling(216 * unit));
+            foreach (Rectangle area in areas)
+            {
+                double[] xs = { area.Left + 5, area.Left + area.Width * .5, area.Right - 5 };
+                double[] ys = { area.Top + 5, area.Top + area.Height * .5, area.Bottom - 5 };
+                foreach (double x in xs)
+                foreach (double y in ys)
+                {
+                    Point target = CursorLure.OffscreenTarget(area, x, y, unit, side);
+                    bool left = x < area.Left + area.Width * .5;
+                    double worstCenter = left
+                        ? target.X + CursorLure.MaxRestRadius * unit
+                        : target.X - CursorLure.MaxRestRadius * unit;
+                    double windowLeft = worstCenter - side * .5;
+                    double windowRight = worstCenter + side * .5;
+                    bool outside = left ? windowRight <= area.Left : windowLeft >= area.Right;
+                    if (!outside)
+                        throw new InvalidDataException("Auto-hide: lure leaves the kitten on screen at " +
+                            scale + "x" + dpi + " in " + area);
+                    if (target.Y < area.Top || target.Y > area.Bottom)
+                        throw new InvalidDataException("Auto-hide: lure target left the vertical desktop range");
+                }
+            }
+        }
+    }
+
+    static void CheckCursorHideWatch(int hz)
+    {
+        double dt = 1.0 / hz;
+        // A short hide (typing, a fullscreen transition) must not lure the cat.
+        var watch = new CursorHideWatch();
+        int brief = (int)Math.Floor(.35 * hz);
+        for (int i = 0; i < brief; i++)
+            Require(!watch.Step(false, dt), hz, "auto-hide started before the debounce");
+        Require(!watch.Step(true, dt), hz, "auto-hide survived the pointer coming back");
+        Require(!watch.Away, hz, "auto-hide stayed armed after a brief hide");
+
+        // A sustained hide does lure it, no earlier than HideDelay.
+        int hidden = 0;
+        while (!watch.Away && hidden < hz * 2)
+        {
+            watch.Step(false, dt);
+            hidden++;
+        }
+        Require(watch.Away, hz, "auto-hide never started");
+        Require(hidden * dt >= CursorHideWatch.HideDelay - 1e-9, hz, "auto-hide started too early");
+
+        // Visibility shorter than ShowDelay is ignored, even if it then hides.
+        int blip = 0;
+        while (blip * dt + dt < CursorHideWatch.ShowDelay - .02)
+        {
+            Require(watch.Step(true, dt), hz, "auto-hide let the kitten back too early");
+            blip++;
+        }
+        Require(watch.Away, hz, "auto-hide released on a visibility blip");
+        Require(watch.Step(false, dt), hz, "auto-hide released when the pointer hid again");
+
+        // Stable visibility brings the kitten back, no earlier than ShowDelay.
+        int shown = 0;
+        while (watch.Away && shown < hz * 2)
+        {
+            watch.Step(true, dt);
+            shown++;
+        }
+        Require(!watch.Away, hz, "auto-hide never released");
+        Require(shown * dt >= CursorHideWatch.ShowDelay - 1e-9, hz, "auto-hide released too early");
+
+        // A fresh start (after pause/resume or a recreated surface) restarts
+        // the debounce rather than inheriting time from before.
+        var restarted = new CursorHideWatch();
+        for (int i = 0; i < brief; i++)
+            restarted.Step(false, dt);
+        restarted.Step(false, dt, true);
+        restarted.Step(false, dt);
+        Require(!restarted.Away, hz, "fresh timers did not restart the hide debounce");
+    }
+
+    // Drive the real kitten with the same lure target the desktop uses. It must
+    // leave the screen while the pointer is hidden, stay out for as long as the
+    // hide lasts, then run back to the pointer once visibility is stable.
+    static void CheckAutoLure(int hz)
+    {
+        double dt = 1.0 / hz;
+        var area = new Rectangle(0, 0, 1920, 1080);
+        double unit = 1.16;
+        double side = Math.Min(960, Math.Ceiling(216 * unit));
+        var cat = new Kitten();
+        var watch = new CursorHideWatch();
+        bool away = false, sawAway = false, sawHome = false;
+        Point target = Point.Empty;
+        const double hideAt = 2.0, showAt = 7.0;
+        int frames = (int)(10.6 * hz);
+        for (int i = 0; i < frames; i++)
+        {
+            double t = (double)i / hz;
+            bool visible = t < hideAt || t >= showAt;
+            bool wasAway = away;
+            away = watch.Step(visible, dt);
+            if (away && !wasAway)
+                target = CursorLure.OffscreenTarget(area, cat.x, cat.y, unit, side);
+            double px = away ? target.X : 900;
+            double py = away ? target.Y : 600;
+            cat.Step(new FrameInput
+            {
+                time = 1 + t + 300, dt = dt, x = px, y = py,
+                width = area.Width, height = area.Height, unit = unit,
+                toy = 0, toyReaction = false, demo = "", reset = i == 0
+            });
+            bool fullyOut = cat.x + side * .5 <= 0 || cat.x - side * .5 >= area.Width;
+            if (t >= 5.0 && t < showAt - .05)
+            {
+                Require(fullyOut, hz, "lured kitten came back while the pointer stayed hidden");
+                sawAway = true;
+            }
+            if (t >= 10.2)
+            {
+                Require(cat.x + side * .5 > 0 && cat.x - side * .5 < area.Width,
+                    hz, "kitten did not return to the screen");
+                double gap = Pursuit.Visible(cat.path.cursor - cat.path.center);
+                Require(gap < 90, hz, "kitten did not reach the pointer after returning (gap " +
+                    gap.ToString("F1") + ")");
+                sawHome = true;
+            }
+        }
+        Require(sawAway, hz, "auto-hide simulation did not cover the hidden window");
+        Require(sawHome, hz, "auto-hide simulation did not cover the return window");
+    }
+
     public static void Verify()
     {
+        CheckAutoStartCommand();
+        CheckCursorLureTargets();
         foreach (int hz in new[] { 30, 60, 120 })
         {
+            CheckCursorHideWatch(hz);
+            CheckAutoLure(hz);
             CheckGrooming(hz);
             CheckStudioActions(hz);
             CheckArrival(hz, false, false, false);

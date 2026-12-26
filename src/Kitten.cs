@@ -42,7 +42,7 @@ internal sealed partial class Kitten
     double demoAt;
     double duration;
     bool initialized,standing,fastWake,pouncePreview,jumpLaunched,quickRest,petWasSitting;
-    bool approachActive,approachWillPounce,idleQuirkTried,idleQuirkPlaying,restRight;
+    bool approachActive,approachWillPounce,idleQuirkTried,idleQuirkPlaying,restRight,runArmed;
 
     public void Reset(V point,V pixels,double time)
     {
@@ -66,7 +66,7 @@ internal sealed partial class Kitten
         paw=pending=lastPaw=afterNext=0;
         tempo=1;
         blend=1;
-        standing=fastWake=pouncePreview=jumpLaunched=petWasSitting=approachActive=approachWillPounce=idleQuirkTried=idleQuirkPlaying=ball=voice=false;
+        standing=fastWake=pouncePreview=jumpLaunched=petWasSitting=approachActive=approachWillPounce=idleQuirkTried=idleQuirkPlaying=ball=voice=runArmed=false;
         previous=pose=body=Moves.Idle(0);
         initialized=true;
     }
@@ -198,6 +198,45 @@ internal sealed partial class Kitten
             manual="pounce";
             duration=.66;
             StartPounce(point,true);
+            return;
+        }
+        if(name=="run"||name=="walk")
+        {
+            // Base behaviour preview: stand up first if the kitten is resting,
+            // otherwise the in-place gait starts from a seated pelvis. The
+            // first command arms a rise; the replayed command starts the gait.
+            if(action!="run"&&action!="walk")
+            {
+                if(runArmed)
+                {
+                    runArmed=false;
+                    manual=name;
+                    duration=3;
+                    Change(name,.18,true);
+                    age=0;
+                    return;
+                }
+                runArmed=true;
+                nextDemo=name;
+                demoAt=f.time+.18;
+                path.pivoting=false;
+                Change("rise",.18);
+                return;
+            }
+        }
+        if(name=="pet")
+        {
+            // Demo button: play the head-scritch/purr pose without requiring
+            // the slow real cursor stroke. Real petting still uses petCharge.
+            manual="pet";
+            duration=3.4;
+            petCharge=1.5;
+            petPhase=0;
+            petWasSitting=(action=="sit"||action=="lieDown"||action=="sleep");
+            idleQuirkPlaying=false;
+            path.pivoting=false;
+            Change("pet",.18,true);
+            age=0;
             return;
         }
         if(name=="purr360"||name=="spinFall")
@@ -458,7 +497,7 @@ internal sealed partial class Kitten
         // Gentle petting / head-scritch detector: stroking slowly over the kitten's head/back
         // melts it into a blissful purr; deadzone keeps the kitten still while your cursor approaches!
         bool canPet=!f.fastRest&&(atRest||idleQuirkPlaying)&&!eventNow&&paw==0&&
-            calling<0&&shakes.Count<2&&(manual==""||idleQuirkPlaying);
+            calling<0&&shakes.Count<2&&(manual==""||idleQuirkPlaying||manual=="pet");
         bool stroking=canPet&&(action=="pet"?inPetExit:inPetZone)&&path.screenSpeed>=12&&path.screenSpeed<=(action=="pet"?560:480);
         if(stroking)
         {
@@ -468,7 +507,9 @@ internal sealed partial class Kitten
         }
         else
         {
-            double decay=action=="pet"&&canPet&&inPetExit?.75:2.8;
+            // A button-triggered pet demo keeps its charge until the manual
+            // duration ends; real petting decays normally when the hand leaves.
+            double decay=manual=="pet"?0:(action=="pet"&&canPet&&inPetExit?.75:2.8);
             petCharge=Math.Max(0,petCharge-dt*decay);
         }
         if(action!="pet"&&petCharge>=.65&&canPet)
@@ -483,7 +524,7 @@ internal sealed partial class Kitten
         if(action=="pet")
         {
             petPhase+=dt;
-            if(petCharge<=.10||!canPet)
+            if(manual!="pet"&&(petCharge<=.10||!canPet))
                 Change(petWasSitting?"sit":"idle",.26);
         }
         bool petting=action=="pet";

@@ -1,3 +1,5 @@
+> **Custom build (based on v1.5.4; this repository is a custom branch of [miniongk/PawCursor](https://github.com/miniongk/PawCursor)):** This branch adds an Outline toggle, three coats (Devon Black, Devon Left Mask, Huang Wuyi), warm-brown outline/seam colors, and the baked current Huang Wuyi look (large tilted black eye masks, forehead patches, paired nose spots, wide white lower cheeks, underside belly patch, right paw patch, near-paw dots, and a hidden mouth by default). It restores the hidden-pointer behavior as a natural run off-screen and back, adds a launch-at-Windows-startup toggle, and shows **all 21 actions/effects with real trigger instructions** in Studio's Actions tab; hard-to-wait hidden effects can be played with a button. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md).
+
 <div align="center">
 
 # 🐾 PawCursor
@@ -7,15 +9,15 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 [简体中文](README.md) · **English**
 
-[![Release](https://img.shields.io/badge/Release-v1.5.4-E87A2E?style=for-the-badge)](https://github.com/miniongk/PawCursor/releases/latest)
-[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/miniongk/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.5.4--custom-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
 [![License](https://img.shields.io/badge/License-MIT-6E7681?style=for-the-badge)](LICENSE)
 
 <br/>
 
-**[⬇️ Download Windows x64 (v1.5.4)](https://github.com/miniongk/PawCursor/releases/latest/download/PawCursor-win-x64.zip)** &nbsp;·&nbsp; [📦 Releases](https://github.com/miniongk/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/miniongk/PawCursor/issues)
+**[⬇️ Download Windows x64 (v1.5.4-custom)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)** &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -29,24 +31,25 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 Bitan’s **Cat Cursor** inspired PawCursor. Watching that little cat chase the pointer and settle down for a nap made us want a companion like that on our own Windows desktops.
 
-Since then, PawCursor has grown its own animation system, 12 coats, interactive cursor toys and the Studio control panel. The two products now differ considerably in features and how you interact with them. We’re grateful to Bitan for the idea that got us started.
+Since then, PawCursor has grown its own animation system, 15 coats (including the Devon and Huang Wuyi additions in this branch), interactive cursor toys and the Studio control panel. The two products now differ considerably in features and how you interact with them. We’re grateful to Bitan for the idea that got us started.
 
 If you enjoy the idea, please [support Bitan by buying the original Cat Cursor on its official website](https://www.catcursor.space/).
 
 ## Play with your kitten
 
-Move the pointer away to coax your kitten into a run and a pounce. Once it sits down, gently stroke its head. Click the left, right or middle button for a left, right or two-paw swat. Leave the pointer still and you might catch the kitten washing its face, kneading or batting at an imaginary butterfly.
+Move the pointer away to coax your kitten into a run and a pounce. Once it sits down, gently stroke its head. Click the left or right button (or press both almost together) for a left, right or two-paw swat. Leave the pointer still and you might catch the kitten washing its face, kneading or batting at an imaginary butterfly. **Every action/effect and its real trigger is listed in Studio → Actions; hard-to-wait effects (pet purr, startle hop, ear scratch, butterfly catch, hold yarn, busy spinner) can also be played with a button.**
 
 **v1.5.4** gives the kitten a steadier crouch before a pounce, clearer swats and planted steps through turns. It stretches as it wakes from a nap. Try the triple swat in Studio to see the left paw, right paw and both paws land in sequence.
 
 ---
 
-## 🐱 12 Seamless 3D Plush Coats
+## 🐱 15 Seamless 3D Plush Coats
 
 Real-time articulated 3D projection with **C1 polynomial smooth-max limb fusion** eliminates shoulder and hip creases while flowing every stripe, saddle, shaded tipping, and bicolor patch continuously across the body:
 
 <div align="center">
   <img src="docs/coats.png" alt="12 coats: Black Cat, Orange Tabby, White Heart, Calico, Silver Tabby, Mackerel Tabby, Siamese, Tuxedo Cat, Ragdoll, British Blue, Golden Shaded, and Silver Shaded" width="900"/>
+  <p><sub>The image shows the original 12 coats. The Devon Black, Devon Left Mask and Huang Wuyi additions in this branch are described in <a href="LOCAL_CHANGES.md">LOCAL_CHANGES.md</a>.</sub></p>
 </div>
 
 ---
@@ -56,11 +59,12 @@ Real-time articulated 3D projection with **C1 polynomial smooth-max limb fusion*
 No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt + Middle-Click`, or click the tray icon) to open the frameless rounded Studio window:
 
 - **Live 60fps 3D Interactive Stage** on the left — preview coats, toy cursors, gestures, and live eye-tracking
-- Clean 4-tab layout for **12 Coats (+ Surprise Me) & Size / Toy Cursor Pointers (Laser Dot, Dried Fish, Yarn Ball, Feather, Toy Mouse & Custom Import) / 12 Action Previews / Volume, Yarn, Capture Hide & 5 Languages**
+- Clean tabbed layout for **15 Coats (+ Surprise Me) & Size / Toy Cursor Pointers (Laser Dot, Dried Fish, Yarn Ball, Feather, Toy Mouse & Custom Import) / 21 Action Cards with real triggers / Volume, Yarn, Capture Hide, Launch at Startup & 5 Languages**
 - Automatic **Windows Light & Dark theme** adaptation and crisp **100%–200% multi-monitor HiDPI** rendering
 
 <div align="center">
   <img src="docs/studio.png" alt="PawCursor Studio Light (Chinese) and Dark (English) mode showcase" width="900"/>
+  <img src="docs/local-studio-actions.png" alt="All 21 actions/effects with their real trigger hints" width="900"/>
 </div>
 
 ---
@@ -98,7 +102,7 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 
 ## 🚀 Getting Started
 
-1. Download [**`PawCursor-win-x64.zip`**](https://github.com/miniongk/PawCursor/releases/latest/download/PawCursor-win-x64.zip) (Windows 10 / 11 x64, uses built-in .NET Framework 4.8).
+1. Download [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) (Windows 10 / 11 x64, uses built-in .NET Framework 4.8).
 2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required.
 3. Press **`Alt + P`** (or **`Alt + Middle-Click`**, or click the tray icon) anytime to open **PawCursor Studio**:
    - Closing the panel (`×` or `Esc`) hides the window while your kitten stays active on the desktop.
@@ -108,7 +112,7 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 
 ## 🔒 Audio & Privacy
 
-Default volume is `35%` and can be muted anytime. PawCursor listens solely to local pointer movement, scroll wheel, volume keys, and cursor busy state. Everything is rendered and played 100% locally — **zero telemetry, zero network requests, zero Registry edits, and zero startup entries**. Toy cursors replace only the in-memory main arrow while active and automatically restore your Windows default cursor on pause or exit.
+Default volume is `35%` and can be muted anytime. PawCursor listens solely to local pointer movement, scroll wheel, volume keys, and cursor busy state. Everything is rendered and played 100% locally — **zero telemetry and zero network requests**. By default it makes no Registry edits and adds no startup entries; only when you turn on **Launch at Windows startup** does it write the `PawCursor` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` for the current user (and remove it when turned off). Toy cursors replace only the in-memory main arrow while active and automatically restore your Windows default cursor on pause or exit.
 
 Preferences are saved in `%LOCALAPPDATA%\PawCursor\settings.txt`.
 
@@ -147,13 +151,14 @@ Run from 64-bit Windows PowerShell in the repository root using the built-in 64-
 .\bin\PawCursor.exe
 ```
 
-The automated test renders **800 deterministic frames** in a hidden window and silently verifies all 12 coats, 16 core actions, timed left/right/both paw impacts, yarn dragging, queued meow during fall, 11 audio cues, and all 5 UI locales across `100%–200%` physical DPI snapshots. Additional tests simulate ordinary input at 30, 60 and 120 Hz, including long chases on a 4K display, direction changes, waking up, busy pointers, all 12 Studio actions, triple swats, gesture transitions, petting, 17 rapid clicks, recovery from a roll and paw placement. Set `PAWCURSOR_TEST_FRAMES` to an existing empty directory to export every frame as PNG.
+The automated test renders **872 deterministic frames** in a hidden window and silently verifies all 15 coats, 16 core actions, timed left/right/both paw impacts, yarn dragging, queued meow during fall, 11 audio cues, and all 5 UI locales across `100%–200%` physical DPI snapshots. Additional tests simulate ordinary input at 30, 60 and 120 Hz, including long chases on a 4K display, direction changes, waking up, busy pointers, the expanded Studio action set (including all six newly exposed effects), triple swats, gesture transitions, petting, 17 rapid clicks, recovery from a roll and paw placement; they also verify hidden-pointer debounce, the off-screen lure, a real kitten running out and returning, and the startup-entry command format. Set `PAWCURSOR_TEST_FRAMES` to an existing empty directory to export every frame as PNG.
 
 ### Project Layout
 
 - **Window, Studio UI & Localization**: [Desktop.cs](src/Desktop.cs), [StudioWindow.cs](src/StudioWindow.cs), [Locale.cs](src/Locale.cs), [Effects.cs](src/Effects.cs)
 - **Pure C# 3D Surface & Fur Renderer**: [Posture.cs](src/Posture.cs), [Cat.cs](src/Cat.cs), [Surface.cs](src/Surface.cs), [Fur.cs](src/Fur.cs), [Accents.cs](src/Accents.cs)
 - **Chasing Physics, Gait Blendspace & State Machine**: [Movement.cs](src/Movement.cs), [Gestures.cs](src/Gestures.cs), [Pursuit.cs](src/Pursuit.cs), [Footwork.cs](src/Footwork.cs), [Kitten.cs](src/Kitten.cs), [Renderer.cs](src/Renderer.cs)
+- **Huang Wuyi markings data**: [Spots.cs](src/Spots.cs)
 
 Pure C# implementation released under the [MIT License](LICENSE).
 

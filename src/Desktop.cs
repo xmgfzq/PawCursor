@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
@@ -10,6 +10,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Drawing.Drawing2D;
 using System.Collections.Generic;
+using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("PawCursor")]
 [assembly: System.Reflection.AssemblyProduct("PawCursor")]
@@ -37,6 +38,7 @@ partial class DesktopCat : Form
     }
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    const int CursorShowing = 0x0001; // CURSOR_SHOWING from GetCursorInfo
     [DllImport("user32.dll")] static extern bool GetCursorInfo(ref CursorState c);
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int k);
     [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(Point pt, int mode);
@@ -120,14 +122,19 @@ partial class DesktopCat : Form
         }
     }
 
-    static readonly string[] coats = { "黑猫", "橘猫", "白猫 · 灰心", "三花", "美短 · 银虎斑", "狸花", "暹罗猫", "奶牛猫", "布偶猫", "英短蓝猫", "金渐层", "银渐层" };
+    static readonly string[] coats = { "黑猫", "橘猫", "白猫 · 灰心", "三花", "美短 · 银虎斑", "狸花", "暹罗猫", "奶牛猫", "布偶猫", "英短蓝猫", "金渐层", "银渐层", "德文 · 纯黑", "德文 · 左眼罩", "黄五一" };
     static readonly string[] actions = { "idle", "walk", "run", "pawLeft", "pawRight", "pawBoth", "stretch", "loading", "roll", "meow", "purr360", "spinFall", "sit", "lieDown", "sleep", "wake" };
     static readonly int[] levels = { 0, 15, 35, 65, 100 };
     readonly Effects effects;
     readonly HashSet<string> seen = new HashSet<string>();
     readonly string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PawCursor", "settings.txt");
     static readonly int TestFrames = 512 + 24 * coats.Length;
-    bool paused, ready, drawing, started, yarn = true, hideFromCapture = true, laserTrail = true, toyReaction = true;
+    bool paused, ready, drawing, started, yarn = true, hideFromCapture = true, laserTrail = true, toyReaction = true, outline = true, autoStart;
+    readonly CursorHideWatch cursorWatch = new CursorHideWatch();
+    bool away, hasPointer;
+    Point lastPointer, awayTarget;
+    Rectangle awayArea;
+    int awaySide;
     int coat, lang, cursorToy, wheel, count, priorButtons, priorVol;
     string customCursorPath = "";
     double last, raise, lastVolume = -1;
@@ -161,12 +168,36 @@ partial class DesktopCat : Form
             CursorToy = cursorToy,
             Yarn = yarn,
             HideFromCapture = hideFromCapture,
+            Outline = outline,
+            AutoStart = autoStart,
             LaserTrail = laserTrail,
             ToyReaction = toyReaction,
             CustomCursorPath = customCursorPath,
             Paused = paused,
             Dpi = monitorDpi
         };
+    }
+    bool ApplyAutoStart(bool enabled)
+    {
+        // --test uses synthetic input and must never write the registry.
+        if (test) return true;
+        return AutoStartRegistration.Apply(Application.ExecutablePath, enabled);
+    }
+    void ToggleAutoStart()
+    {
+        bool wanted = !autoStart;
+        if (ApplyAutoStart(wanted))
+        {
+            autoStart = wanted;
+            SaveOptions();
+        }
+        else if (!test)
+        {
+            // Keep the switch and the saved value honest if the Run key could
+            // not be changed (locked-down policy, missing profile, etc.).
+            MessageBox.Show(studio, Locale.Get(lang).AutoStartFailed, "PawCursor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        SyncStudio();
     }
     void ApplyCaptureAffinity()
     {
@@ -252,7 +283,7 @@ partial class DesktopCat : Form
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(config));
-            string line1 = String.Join(",", coat, selected, effects.Volume, yarn ? 1 : 0, lang, hideFromCapture ? 1 : 0, cursorToy, laserTrail ? 1 : 0, toyReaction ? 1 : 0);
+            string line1 = String.Join(",", coat, selected, effects.Volume, yarn ? 1 : 0, lang, hideFromCapture ? 1 : 0, cursorToy, laserTrail ? 1 : 0, toyReaction ? 1 : 0, outline ? 1 : 0, autoStart ? 1 : 0);
             string body = String.IsNullOrEmpty(customCursorPath) ? line1 : line1 + Environment.NewLine + customCursorPath;
             File.WriteAllText(config, body);
         }
@@ -299,6 +330,12 @@ partial class DesktopCat : Form
                             laserTrail = values[7] != 0;
                         if (source == config && values.Length >= 9)
                             toyReaction = values[8] != 0;
+                        if (source == config && values.Length >= 10)
+                            outline = values[9] != 0;
+                        // 11th value: launch at Windows startup. Old 10-value
+                        // settings files keep the default (off).
+                        if (source == config && values.Length >= 11)
+                            autoStart = values[10] != 0;
                     }
                     if (source == config && lines.Length >= 2)
                     {
@@ -396,12 +433,22 @@ partial class DesktopCat : Form
             SaveOptions();
             SyncStudio();
         };
+        studio.OutlineToggled += delegate
+        {
+            outline = !outline;
+            SaveOptions();
+            SyncStudio();
+        };
         studio.CaptureHideToggled += delegate
         {
             hideFromCapture = !hideFromCapture;
             ApplyCaptureAffinity();
             SaveOptions();
             SyncStudio();
+        };
+        studio.AutoStartToggled += delegate
+        {
+            ToggleAutoStart();
         };
         studio.LangPicked += id =>
         {
@@ -450,6 +497,10 @@ partial class DesktopCat : Form
                 hotkeyRegistered = RegisterHotKey(Handle, 1, 0x0001, 0x50); // Alt + P
                 ApplyCaptureAffinity();
                 ApplyCursorToy();
+                // Reconcile HKCU Run with the saved setting once per launch,
+                // so a moved executable or stale entry is repaired. Never runs
+                // under --test, where ApplyAutoStart is a no-op.
+                ApplyAutoStart(autoStart);
             }
             timer.Start();
             await BeginRenderer();
@@ -623,6 +674,43 @@ partial class DesktopCat : Form
         priorVol = vol;
         return input;
     }
+    void BeginAway()
+    {
+        double unit = scale * dpi;
+        double sprite = side > 0 ? side : Math.Min(960, Math.Ceiling(216 * unit));
+        // Kitten.x/y are relative to the virtual screen; use absolute screen
+        // coordinates to pick the nearest horizontal edge of the whole desktop.
+        awayTarget = CursorLure.OffscreenTarget(area, area.X + kitten.x, area.Y + kitten.y, unit, sprite);
+        awayArea = area;
+        awaySide = side;
+    }
+    void UpdateCursorLure(ref Input input, Point pointer, bool showing, bool wasReady)
+    {
+        bool wasAway = away;
+        // Reset the debounce timers on the first frame after startup, pause,
+        // resume or a size change, but keep an existing away state.
+        away = cursorWatch.Step(showing, input.dt, !wasReady);
+        if (away && (!wasAway || awayArea != area || awaySide != side))
+            BeginAway();
+        if (away)
+        {
+            // A stationary lure just beyond the edge keeps the cat outside. The
+            // hidden pointer's buttons/wheel/volume keys must not make it swat
+            // or roll at an invisible target; normal input resumes on return.
+            input.pointer = awayTarget;
+            input.press = 0;
+            input.scroll = 0;
+            input.grab = false;
+            input.volume = 0;
+            // A hidden pointer moving to another monitor must not reset the cat
+            // back onto the lure target mid-run.
+            if (wasReady) input.reset = false;
+        }
+        else
+        {
+            input.pointer = pointer;
+        }
+    }
     async void Tick(object sender, EventArgs args)
     {
         if (quit.WaitOne(0))
@@ -641,22 +729,36 @@ partial class DesktopCat : Form
         drawing = true;
         try
         {
+            // A save in the standalone spot editor should show up on the cat
+            // without restarting PawCursor.
+            SpotStore.PollExternalChange();
             var cursor = new CursorState { size = Marshal.SizeOf(typeof(CursorState)) };
-            bool visible = GetCursorInfo(ref cursor) && cursor.flags == 1;
-            if (!test && !visible)
+            // Some applications hide the system pointer while typing or during
+            // playback. Instead of blinking the overlay away, briefly confirm
+            // the hide and then let the kitten chase a lure just off the virtual
+            // screen; when the pointer is visibly back for a moment, it runs in
+            // again. --test keeps using synthetic input and skips all of this.
+            bool cursorInfo = GetCursorInfo(ref cursor);
+            bool cursorShowing = cursorInfo && (cursor.flags & CursorShowing) != 0;
+            Point pointer = cursor.pos;
+            if (cursorInfo)
             {
-                if (Visible)
-                    Hide();
-                laserOverlay.HideOverlay();
-                ready = false;
-                effects.Stop();
-                timer.Interval = 80;
-                return;
+                lastPointer = cursor.pos;
+                hasPointer = true;
             }
+            else if (hasPointer)
+            {
+                pointer = lastPointer;
+            }
+            cursor.pos = pointer;
             var input = Sample(cursor);
-            var mon = MonitorFromPoint(input.pointer, 2);
-            input.reset |= !ready || mon != monitor;
-            if (input.reset || count % 100 == 0)
+            // The real pointer (not the off-screen lure) decides monitor / DPI
+            // and window resets, so luring the cat never teleports it.
+            var mon = MonitorFromPoint(test ? input.pointer : pointer, 2);
+            bool wasReady = ready;
+            bool reset = !ready || mon != monitor;
+            input.reset = reset;
+            if (reset || count % 100 == 0)
             {
                 monitor = mon;
                 area = SystemInformation.VirtualScreen;
@@ -665,13 +767,15 @@ partial class DesktopCat : Form
                 CreateSurface();
             }
             ready = true;
+            if (!test)
+                UpdateCursorLure(ref input, pointer, cursorShowing, wasReady);
             Pose pose = await Render(input);
             if (IsDisposed || paused || !ready)
                 return;
             effects.Step(pose.state, input.time, coat == 1, pose.hit, pose.voice);
             bool laserActive = !test && !paused && cursorToy == CursorToys.Laser && laserTrail;
             if (!test)
-                laserOverlay.Step(input.pointer, input.time, dpi, laserActive, hideFromCapture);
+                laserOverlay.Step(pointer, input.time, dpi, laserActive, hideFromCapture);
             bool calm = (pose.state == "idle" || pose.state == "sit") && input.press == 0 && input.scroll == 0 && !input.grab;
             timer.Interval = test ? 1 : laserActive ? 10 : pose.state == "sleep" ? 48 : calm ? 22 : 10;
             if (!test && input.time > raise && !studio.Visible && pose.state != "roll")
@@ -720,10 +824,31 @@ partial class DesktopCat : Form
                 float[] testDpis = { 1f, 1.25f, 1.5f, 1.75f, 2f };
                 for (int id = 0; id < Locale.Count; id++)
                 {
-                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 4, id % 2 == 1))
+                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 4, id % 2 == 1))
                     {
                         if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
                             throw new InvalidDataException("StudioWindow render failed for locale " + id);
+                    }
+                }
+                // Settings page: all five locales at their DPI, with the startup
+                // toggle both off and on. Everything must fit the 732x520 logical
+                // window (1098x780 at 150% DPI).
+                for (int id = 0; id < Locale.Count; id++)
+                {
+                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = 0, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = 0, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, AutoStart = id % 2 == 1, Dpi = testDpis[id] }, 3, id % 2 == 0))
+                    {
+                        if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
+                            throw new InvalidDataException("StudioWindow settings render failed for locale " + id);
+                    }
+                }
+                // The coat grid / mini icons must render for every coat, including
+                // the local Devon and Huang Wuyi entries.
+                for (int c = 0; c < coats.Length; c++)
+                {
+                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = c, Size = 1, VolumeIndex = 2, Lang = 0, CursorToy = 0, Yarn = true, HideFromCapture = true, Outline = (c % 2) == 0, LaserTrail = true, ToyReaction = true, Dpi = 1f }, 0, false))
+                    {
+                        if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
+                            throw new InvalidDataException("StudioWindow coat render failed for coat " + c);
                     }
                 }
                 Close();
@@ -800,6 +925,138 @@ partial class DesktopCat : Form
         finally
         {
             CursorToys.Restore();
+        }
+    }
+}
+
+// Debounces raw GetCursorInfo visibility. A hidden pointer must stay hidden
+// for HideDelay before the kitten is lured off-screen; it must stay visible
+// for ShowDelay before the kitten is allowed to come back. Brief hide/show
+// flips (fullscreen transitions, typing, playback controls) do nothing.
+internal sealed class CursorHideWatch
+{
+    public const double HideDelay = .40;
+    public const double ShowDelay = .22;
+    double hiddenFor, visibleFor;
+    public bool Away { get; private set; }
+
+    // fresh restarts both timers without clearing Away (used after pause,
+    // resume or a recreated surface).
+    public bool Step(bool visible, double dt, bool fresh = false)
+    {
+        if (fresh)
+        {
+            hiddenFor = 0;
+            visibleFor = 0;
+        }
+        if (dt > 0)
+        {
+            if (visible)
+            {
+                hiddenFor = 0;
+                if (Away)
+                {
+                    visibleFor += dt;
+                    if (visibleFor >= ShowDelay)
+                    {
+                        Away = false;
+                        visibleFor = 0;
+                    }
+                }
+                else visibleFor = 0;
+            }
+            else
+            {
+                visibleFor = 0;
+                if (!Away)
+                {
+                    hiddenFor += dt;
+                    if (hiddenFor >= HideDelay)
+                    {
+                        Away = true;
+                        hiddenFor = 0;
+                    }
+                }
+            }
+        }
+        return Away;
+    }
+}
+
+// Places the off-screen lure far enough past the virtual screen edge that the
+// kitten's whole square render surface settles outside. The kitten rests up to
+// RestRadius (max 54, see Kitten.cs) behind its target, and the sprite is side
+// pixels wide, so gap = 54*unit + side/2 + 60 covers the Kitten settle plus
+// rounding/gait overshoot. The target keeps the cat's current height (clamped
+// inside the desktop) so it runs horizontally off the nearest side.
+internal static class CursorLure
+{
+    public const double MaxRestRadius = 54.0;
+    public const double EdgeClearance = 60.0;
+
+    public static Point OffscreenTarget(Rectangle area, double catScreenX, double catScreenY, double unit, double side)
+    {
+        if (area.Width <= 0 || area.Height <= 0)
+            return new Point((int)Math.Round(catScreenX), (int)Math.Round(catScreenY));
+        if (unit <= 0) unit = 1;
+        if (side <= 0) side = Math.Min(960.0, Math.Ceiling(216.0 * unit));
+        double gap = MaxRestRadius * unit + side * .5 + EdgeClearance;
+        bool left = catScreenX < area.Left + area.Width * .5;
+        double pad = Math.Min(96.0, Math.Max(24.0, area.Height * .12));
+        double low = area.Top + pad, high = area.Bottom - pad;
+        double y = high < low ? area.Top + area.Height * .5 : Math.Max(low, Math.Min(high, catScreenY));
+        return new Point((int)Math.Round(left ? area.Left - gap : area.Right + gap), (int)Math.Round(y));
+    }
+}
+
+// HKCU\...\Run entry for the current executable. Other Run values are never
+// touched. Every registry failure is reported as false so the UI can keep the
+// saved setting honest instead of crashing. Callers must skip this under --test.
+internal static class AutoStartRegistration
+{
+    public const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    public const string ValueName = "PawCursor";
+
+    public static string Command(string executablePath)
+    {
+        if (String.IsNullOrEmpty(executablePath) || executablePath.IndexOf('"') >= 0)
+            return null;
+        // No arguments: the registered command is exactly the quoted exe path,
+        // so flags used for a one-off launch (for example --test) never leak in.
+        return "\"" + executablePath + "\"";
+    }
+
+    public static bool Apply(string executablePath, bool enabled)
+    {
+        try
+        {
+            if (enabled)
+            {
+                string command = Command(executablePath);
+                if (command == null) return false;
+                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(RunKey))
+                {
+                    if (key == null) return false;
+                    string existing = key.GetValue(ValueName) as string;
+                    if (!String.Equals(existing, command, StringComparison.Ordinal))
+                        key.SetValue(ValueName, command, RegistryValueKind.String);
+                }
+            }
+            else
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RunKey, true))
+                {
+                    if (key != null)
+                        key.DeleteValue(ValueName, false);
+                }
+            }
+            return true;
+        }
+        catch (Exception)
+        {
+            // UnauthorizedAccessException / SecurityException / IOException and
+            // malformed registry views all fail soft; the setting is unchanged.
+            return false;
         }
     }
 }

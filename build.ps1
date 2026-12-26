@@ -14,12 +14,13 @@ try {
     }
     & $compiler /nologo /unsafe /codepage:65001 /optimize+ /platform:x64 /target:winexe /win32icon:src\cat.ico "/out:$out\PawCursor.exe" @resources @sources
     if ($LASTEXITCODE) { throw 'Build failed. Close any running copy in bin before rebuilding.' }
+
     if ($Test) {
         $check = Start-Process -FilePath "$out\PawCursor.exe" -ArgumentList '--test' -WindowStyle Hidden -PassThru
         if (!$check.WaitForExit(60000)) { $check.Kill(); throw 'Test timed out' }
         if ($check.ExitCode -ne 0) { throw "Animation or audio test failed ($($check.ExitCode))" }
-        Write-Output 'PASS: 800 frames / 12 coats / 16 actions / 3 timed paw hits / 11 cues'
-        Write-Output 'PASS: live motion at 30, 60 and 120 Hz / short and long chases, turns, wake-up, busy cursor, 12 Studio actions, triple swat, gesture switching, pet, 17-click burst, roll and paw placement'
+        Write-Output 'PASS: 872 frames / 15 coats / 16 actions / 3 timed paw hits / 11 cues'
+        Write-Output 'PASS: live motion at 30, 60 and 120 Hz / short and long chases, turns, wake-up, busy cursor, 21 Studio actions, triple swat, gesture switching, pet, 17-click burst, roll and paw placement'
     }
     Get-FileHash "$out\PawCursor.exe"
 } finally {

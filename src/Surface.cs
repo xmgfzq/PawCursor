@@ -353,10 +353,10 @@ internal sealed partial class Cat
 
     // Direct zero-copy desktop path: renders soft shadow + supersampled 3D surface directly
     // into DesktopCat's premultiplied ARGB DIBSection with ZERO GDI+ calls on normal frames!
-    public unsafe void DrawDirect(IntPtr dibPixels, int side, Graphics g, float drawX, float drawY, float unit, int id, Posture pose, double clock)
+    public unsafe void DrawDirect(IntPtr dibPixels, int side, Graphics g, float drawX, float drawY, float unit, int id, Posture pose, double clock, bool outline = true)
     {
         p = pose;
-        coat = id; beat = clock;
+        coat = id; beat = clock; showOutline = outline;
         Clear();
         Solve();
         Palette();
@@ -368,7 +368,7 @@ internal sealed partial class Cat
         if (xMin <= xMax && yMin <= yMax)
         {
             Soften();
-            Outline(border);
+            if (showOutline) Outline(border);
             int pad = radius + softD + 2;
             dirtyX0 = xMin - pad; dirtyX1 = xMax + pad;
             dirtyY0 = yMin - pad; dirtyY1 = yMax + pad;
@@ -555,6 +555,7 @@ internal sealed partial class Cat
 
     static double CreaseWeightFast(byte i, byte j, float dz)
     {
+        if (i == Ruff || j == Ruff) return 0;
         if (j == 0 || i == j || j == Ear || i == Ear || (i >= Tail && j >= Tail)) return 0;
         if (i >= Leg && i < Tail && j >= Leg && j < Tail && ((i - Leg) & 3) == ((j - Leg) & 3)) return 0;
         if (i == Yarn || j == Yarn) return Ease.Ramp(dz, 1.8, 4.6) * .88;
@@ -590,7 +591,7 @@ internal sealed partial class Cat
                     float inv = 1f / (float)Math.Sqrt(dzx * dzx + dzy * dzy + nz * nz);
                     double shade = (.24f * dzx + .62f * dzy + .74f * nz) * inv - .58;
                     int color = Pigment(qx, qy, zc, id, shade);
-                    if (id != Trunk && id != Ear)
+                    if (id != Trunk && id != Ear && id != Ruff)
                     {
                         byte n1 = bp[gap], n2 = bp[-gap], n3 = bp[gapW], n4 = bp[-gapW];
                         if (n1 != id || n2 != id || n3 != id || n4 != id)
@@ -613,7 +614,7 @@ internal sealed partial class Cat
     {
         if (xMin > xMax || yMin > yMax) return;
         Soften();
-        Outline(border);
+        if (showOutline) Outline(border);
         int pad = radius + softD + 2;
         dirtyX0 = xMin - pad; dirtyX1 = xMax + pad;
         dirtyY0 = yMin - pad; dirtyY1 = yMax + pad;

@@ -13,12 +13,15 @@ internal sealed partial class Cat
         return unchecked((int)0xff000000)|(r<<16)|(g<<8)|v;
     }
     const int Siamese=6, Cow=7, Ragdoll=8, Blue=9, Golden=10, Silver=11;
-    static readonly int[] Furs={0x181622,0xff9d49,0xfffdf8,0xfff1d8,0xc8cfd8,0xc0906b,0xf5dfc0,0xfffdf9,0xfffaf2,0x768296,0xffdfb0,0xf7f9fc};
-    static readonly int[] Marks={0x050505,0xc15b27,0x868a94,0x322b37,0x424855,0x4d3027,0x422d32,0x221f2b,0x6a4a3b,0x525d70,0x9e602e,0x757f90};
-    static readonly int[] Irises={0xffcc53,0xffedaf,0x55c8c5,0xe6ba50,0xc1df74,0xcfde78,0x5dcafa,0x88df74,0x48b0fa,0xf5a638,0x5ad67c,0x50d68a};
-    static readonly int[] Rims={0x3d364b,0xb4520f,0x716f78,0x844b32,0x384354,0x55301f,0x825f55,0x4f4b5c,0x8a6d5e,0x465062,0x8c5b34,0x667082};
+    const int DevonBlack=12, DevonLeftMask=13, HuangWuyi=14;
+    static readonly int[] Furs={0x181622,0xff9d49,0xfffdf8,0xfff1d8,0xc8cfd8,0xc0906b,0xf5dfc0,0xfffdf9,0xfffaf2,0x768296,0xffdfb0,0xf7f9fc,0x2d2426,0xfff8f0,0xfff8f0};
+    static readonly int[] Marks={0x050505,0xc15b27,0x868a94,0x322b37,0x424855,0x4d3027,0x422d32,0x221f2b,0x6a4a3b,0x525d70,0x9e602e,0x757f90,0x171314,0x2e2425,0x1d181a};
+    static readonly int[] Irises={0xffcc53,0xffedaf,0x55c8c5,0xe6ba50,0xc1df74,0xcfde78,0x5dcafa,0x88df74,0x48b0fa,0xf5a638,0x5ad67c,0x50d68a,0xffd35e,0xa8d987,0xb9c690};
+    static readonly int[] Rims={0x3d364b,0xb4520f,0x716f78,0x844b32,0x384354,0x55301f,0x825f55,0x4f4b5c,0x8a6d5e,0x594740,0x6e4c35,0x5d4f48,0x4c3d3a,0x715c50,0x5b4a43};
     int fur,stripe,seam,iris,lid,border,pupil,muzzle,peach,apricot,shadeLo,shadeHi;
-    V leftEye,rightEye,brow,bodyFwd,bodyAcr;
+    V leftEye,rightEye,leftEyeRest,rightEyeRest,brow,bodyFwd,bodyAcr;
+    bool mouthVisible;
+    double mouthX,mouthY,mouthW,mouthH;
     double eyeSize,invLen,invHead,velvetHiK,velvetLoK;
     double eyeOpen,eyeRSq,invEyeR,pupilRSq,uNarrowSq,glintSq,glint2Sq,irisX,irisY;
     double yarnCa,yarnSa,invYarnR;
@@ -29,20 +32,37 @@ internal sealed partial class Cat
     {
         fur=RGB(Furs[coat]);stripe=RGB(Marks[coat]);
         iris=RGB(Irises[coat]);seam=RGB(Rims[coat]);
-        border=RGB(coat==2?0x827c91:coat==3?0x8b695b:coat==Siamese?0x896760:coat==Cow?0x585364:coat==Ragdoll?0x8b7064:coat==Golden?0x8e6340:coat==Silver?0x6d7688:0xf6f6f3);
+        border=RGB(coat==DevonBlack?0x4b3a35:coat==DevonLeftMask?0x6c584d:coat==HuangWuyi?0x5a473f:coat==2?0x827c91:coat==3?0x8b695b:coat==Siamese?0x896760:coat==Cow?0x585364:coat==Ragdoll?0x8b7064:coat==Blue?0x5e4a43:coat==Golden?0x6e4c35:coat==Silver?0x5d4f48:0xf6f6f3);
         pupil=RGB(coat==0?0x0d0b17:coat==1?0x1d0d04:coat==Siamese||coat==Ragdoll?0x191422:0x241f28);
         muzzle=RGB(coat==4?0xf3f4f5:0xffda9e);
         apricot=RGB(0xf48c45);peach=RGB(0xff918b);
-        shadeLo=RGB(coat==0?0x090810:coat==1?0xc96228:coat==2?0xd7d6e6:coat==3?0xd4b6a4:coat==4?0x8f9aad:coat==5?0x8d6347:coat==Cow?0xd5d4e2:coat==Ragdoll?0xdcc8ba:coat==Blue?0x4b5568:coat==Golden?0xd6a468:coat==Silver?0xc9d2df:0xc7a387);
-        shadeHi=RGB(coat==0?0x3a3552:coat==2||coat==Cow||coat==Silver?0xffffff:coat==Blue?0xb4c2d8:0xfff9ee);
-        lid=coat==0?iris:coat==Siamese||coat==Ragdoll?RGB(0xa5dbfd):coat==Blue?RGB(0x282e3b):RGB(0x36222b);
-        velvetHiK=coat==0?.46:coat==2?0:coat==Cow||coat==Silver?.14:coat==Blue?.34:.22;
-        velvetLoK=coat==0?.18:coat==2?.30:coat==Blue?.28:coat==Cow?.26:.24;
+        shadeLo=RGB(coat==DevonBlack?0x0c0a0e:coat==DevonLeftMask?0xd9d2cf:coat==HuangWuyi?0xd7d0ce:coat==0?0x090810:coat==1?0xc96228:coat==2?0xd7d6e6:coat==3?0xd4b6a4:coat==4?0x8f9aad:coat==5?0x8d6347:coat==Cow?0xd5d4e2:coat==Ragdoll?0xdcc8ba:coat==Blue?0x4b5568:coat==Golden?0xd6a468:coat==Silver?0xc9d2df:0xc7a387);
+        shadeHi=RGB(coat==DevonBlack?0x493d3f:coat==DevonLeftMask||coat==HuangWuyi?0xffffff:coat==0?0x3a3552:coat==2||coat==Cow||coat==Silver?0xffffff:coat==Blue?0xb4c2d8:0xfff9ee);
+        lid=coat==0||coat==DevonBlack?iris:coat==Siamese||coat==Ragdoll?RGB(0xa5dbfd):coat==Blue?RGB(0x282e3b):RGB(0x36222b);
+        velvetHiK=coat==0?.46:coat==DevonBlack?.45:coat==2?0:coat==DevonLeftMask||coat==HuangWuyi?.14:coat==Cow||coat==Silver?.14:coat==Blue?.34:.22;
+        velvetLoK=coat==0?.18:coat==DevonBlack?.19:coat==2?.30:coat==DevonLeftMask||coat==HuangWuyi?.22:coat==Blue?.28:coat==Cow?.26:.24;
 
-        eyeSize=5.53+.28*p.spark;
+        eyeSize=(5.53+.28*p.spark)*(coat==HuangWuyi?.84:coat>=DevonBlack&&coat<=HuangWuyi?1.12:coat>=Blue&&coat<=Silver?.94:1.0);
         eyeRSq=eyeSize*eyeSize;
         invEyeR=1.0/eyeSize;
         eyeOpen=Ease.Limit(p.open*(1-1.15*p.happy));
+        // Rest eye centres, used to let editable eye-mask shapes follow gaze
+        // while keeping their stored absolute coordinates.
+        double restH=Math.Sqrt(1-1.95*1.95/256.0);
+        leftEyeRest=new V(20.8*restH*Math.Sin(.485),1.95,17.2*restH*Math.Cos(.485));
+        rightEyeRest=new V(20.8*restH*Math.Sin(-.485),1.95,17.2*restH*Math.Cos(-.485));
+        // Mouth overlay settings (Huang Wuyi only; all other coats keep the
+        // original shared mouth geometry).
+        mouthVisible=true; mouthX=0; mouthY=0; mouthW=1; mouthH=1;
+        if(coat==HuangWuyi)
+        {
+            MouthStyle mouth=SpotStore.ActiveMouth;
+            mouthVisible=mouth.Enabled;
+            mouthX=mouth.X;
+            mouthY=mouth.Y;
+            mouthW=Math.Max(.2,Math.Min(3.0,mouth.Width));
+            mouthH=Math.Max(.2,Math.Min(3.0,mouth.Height));
+        }
         double pVal=Ease.Bound(p.pupil,-.6,1.0);
         double pr=eyeSize-1.54+.64*pVal;
         pupilRSq=pr*pr;
@@ -73,11 +93,13 @@ internal sealed partial class Cat
 
         for(int j=0;j<=Segments;j++)
         {
-            if(coat==0 || coat==2 || coat==Blue)tailBase[j]=fur;
+            if(coat==0 || coat==2 || coat==Blue || coat==DevonBlack)tailBase[j]=fur;
             else
             {
                 double f=(double)j/Segments;
-                if(coat==Siamese)tailBase[j]=Blend(RGB(0x916650),stripe,Ease.Ramp(f,0,.56));
+                if(coat==DevonLeftMask)tailBase[j]=Blend(fur,stripe,Ease.Ramp(f,.06,.26));
+                else if(coat==HuangWuyi)tailBase[j]=stripe;
+                else if(coat==Siamese)tailBase[j]=Blend(RGB(0x916650),stripe,Ease.Ramp(f,0,.56));
                 else if(coat==Cow)tailBase[j]=Blend(stripe,fur,Ease.Ramp(f,.76,.90));
                 else if(coat==Ragdoll)tailBase[j]=Blend(RGB(0xa6836c),stripe,Ease.Ramp(f,.05,.65));
                 else if(coat==Golden)tailBase[j]=Blend(Blend(fur,RGB(0xd29452),.35),stripe,Ease.Ramp(f,.22,.85));
@@ -144,11 +166,107 @@ internal sealed partial class Cat
         return spot>0?Blend(fur,stripe,spot):fur;
     }
 
+    int DevonMaskBody(double rx,double ry,double rz)
+    {
+        double u=(rx*bodyFwd.x+ry*bodyFwd.y+rz*bodyFwd.z)*invLen;
+        double high=rx*brow.x+ry*brow.y+rz*brow.z;
+        // The leftmask Devon has a white coat, a black eye mask / ears, a dark
+        // saddle across the back and a dark tail. Keep the bib and legs white.
+        double saddle=Ease.Ramp(high,.8,7.2)*Ease.Ramp(u,.80,.54)*Ease.Ramp(u,-.14,.10);
+        return saddle>0?Blend(fur,stripe,saddle):fur;
+    }
+
+    static double BodySpotPatch(FurSpot s,double u,double high,double side,double wave)
+    {
+        // Rotate the (u, side) ellipse around the high axis; Rot=0 is identical
+        // to the old axis-aligned patch.
+        double du=u-s.X, ds=side-s.Z;
+        if(s.Rot!=0)
+        {
+            double a=s.Rot*Math.PI/180.0, ca=Math.Cos(a), sa=Math.Sin(a);
+            double ru=du*ca+ds*sa, rs=-du*sa+ds*ca;
+            du=ru; ds=rs;
+        }
+        double au=(du+(s.Wave?wave*.03:0))/s.RX;
+        double ah=(high-s.Y+(s.Wave?wave*1.2:0))/s.RY;
+        double asd=ds/s.RZ;
+        return Ease.Ramp(au*au+ah*ah+asd*asd,s.EdgeIn,s.EdgeOut);
+    }
+
+    int HuangBody(double rx,double ry,double rz)
+    {
+        double u=(rx*bodyFwd.x+ry*bodyFwd.y+rz*bodyFwd.z)*invLen;
+        double high=rx*brow.x+ry*brow.y+rz*brow.z;
+        double side=rx*bodyAcr.x+ry*bodyAcr.y+rz*bodyAcr.z;
+        // Black is the main coat: it wraps the whole back, sides and rump and
+        // runs into the black hind thighs. Only the throat/chest bib and a
+        // narrow lower-belly strip stay white. The bib edge is deliberately
+        // wavy and uneven rather than a straight band.
+        double wave=.08*Math.Sin(side*.19+.3)+.06*Math.Sin(u*7.5+.7)+.04*Math.Cos(high*.26);
+        // White only faces the front/chest side. Rear-facing surfaces - nape,
+        // rump and butt - stay black even when the cat sits or turns around.
+        double qx=rx+hips.x, qy=ry+hips.y, qz=rz+hips.z;
+        double frontChest=(qx-chest.x)*body.nose.x+(qy-chest.y)*body.nose.y+(qz-chest.z)*body.nose.z;
+        double frontFade=Ease.Ramp(frontChest,-1.0,3.5);
+        // The bib is separated from the rear coat by the forward coordinate,
+        // not absolute height: the neck/chest sits far above the hips.
+        double bibSide=Math.Abs(side)+1.6*Math.Sin(u*7.0+.5)+1.1*Math.Sin(high*.31+1.2);
+        // The bib is forward of the nape: the white throat/chest sits at higher
+        // u, while the back of the neck stays black and joins the head and back.
+        double bib=Ease.Ramp(u,1.10,1.28)*Ease.Ramp(bibSide,17.0,10.5)*frontFade;
+        double belly=Ease.Ramp(-high-wave*2.0,5.2,9.6)*Ease.Ramp(Math.Abs(side),9.6,5.0)*frontFade;
+        // A white band on the ventral belly, kept above the very bottom of the
+        // rump so the sitting cat's rear stays black. It is hidden upright and
+        // shows when the cat rolls/falls over and exposes its belly.
+        double underside=Ease.Ramp(-high-wave*1.8,9.0,12.5)*Ease.Ramp(high,-17.5,-16.0)*Ease.Ramp(Math.Abs(side),10.5,6.0)*Ease.Ramp(u,-.30,-.10);
+        if(underside>belly)belly=underside;
+        double white=bib>belly?bib:belly;
+        double cape=1-white;
+        int coatColor=cape>0?Blend(fur,stripe,cape):fur;
+        // Editable body/colour shapes in SpotStore. Defaults are the two
+        // underside dark patches and keep the old "max patch, blend once"
+        // result exactly. As soon as any body shape uses a custom colour, the
+        // shapes are painted in list order so colour overlays layer visibly.
+        var bodySpots=SpotStore.Active;
+        bool allDark=true;
+        for(int i=0;i<bodySpots.Count;i++)
+        {
+            FurSpot s=bodySpots[i];
+            if(!s.Enabled || s.Kind!=SpotKind.Body)continue;
+            if(s.Color!=FurSpot.DefaultColor){allDark=false;break;}
+        }
+        if(allDark)
+        {
+            double patch=0;
+            for(int i=0;i<bodySpots.Count;i++)
+            {
+                FurSpot s=bodySpots[i];
+                if(!s.Enabled || s.Kind!=SpotKind.Body)continue;
+                double p=BodySpotPatch(s,u,high,side,wave);
+                if(p>patch)patch=p;
+            }
+            if(patch>0)coatColor=Blend(coatColor,stripe,patch);
+        }
+        else
+        {
+            for(int i=0;i<bodySpots.Count;i++)
+            {
+                FurSpot s=bodySpots[i];
+                if(!s.Enabled || s.Kind!=SpotKind.Body)continue;
+                double p=BodySpotPatch(s,u,high,side,wave);
+                if(p>0)coatColor=Blend(coatColor,s.Color,p);
+            }
+        }
+        return coatColor;
+    }
+
     int TrunkCoat(double qx,double qy,double qz)
     {
-        if(coat==0 || coat==2 || coat==Blue)return fur;
+        if(coat==0 || coat==2 || coat==Blue || coat==DevonBlack)return fur;
         double rx=qx-hips.x, ry=qy-hips.y, rz=qz-hips.z;
         if(coat==3)return CalicoBody(rx,ry,rz);
+        if(coat==DevonLeftMask)return DevonMaskBody(rx,ry,rz);
+        if(coat==HuangWuyi)return HuangBody(rx,ry,rz);
         if(coat==Cow)return CowBody(rx,ry,rz);
         double u=(rx*bodyFwd.x+ry*bodyFwd.y+rz*bodyFwd.z)*invLen;
         double high=rx*brow.x+ry*brow.y+rz*brow.z;
@@ -225,6 +343,13 @@ internal sealed partial class Cat
     int Pigment(double qx,double qy,double qz,int id,double shade)
     {
         if(id==Trunk)return Velvet(TrunkCoat(qx,qy,qz),shade);
+        if(id==Ruff)
+        {
+            // The old small neck curls keep their previous geometry; for
+            // Huang Wuyi they use the current white throat color.
+            int ruffColor=coat==HuangWuyi?fur:TrunkCoat(qx,qy,qz);
+            return Velvet(ruffColor,shade);
+        }
         if(id>=Tail)return Velvet(tailBase[id-Tail],shade);
         if(id==Skull)
         {
@@ -241,14 +366,19 @@ internal sealed partial class Cat
             double ty=(dx*face.up.x+dy*face.up.y+dz*face.up.z)*invHead;
             double tz=(dx*face.nose.x+dy*face.nose.y+dz*face.nose.z)*invHead;
             int baseColor=coat==3?(tx<0?stripe:apricot):coat==Cow||coat==Ragdoll?stripe:fur;
-            if(coat==Siamese)baseColor=Blend(fur,stripe,Ease.Ramp(ty,7,19));
+            if(coat==DevonLeftMask)baseColor=tx>0?stripe:fur;
+            else if(coat==HuangWuyi)baseColor=stripe;
+            else if(coat==Siamese)baseColor=Blend(fur,stripe,Ease.Ramp(ty,7,19));
             else if(coat==Golden)baseColor=Blend(fur,stripe,Ease.Ramp(ty,8,25)*.82);
             else if(coat==Silver)baseColor=Blend(fur,stripe,Ease.Ramp(ty,10,26)*.72);
             if(ty>16 && ty<28.5 && tz>1.7)
             {
                 double ax=Math.Abs(tx)-12.4;
                 if(Math.Abs(ax)<(28.6-ty)*.34 && ax*ax+(ty-20)*(ty-20)*.23<13)
-                    return Blend(baseColor,peach,coat==0?.7:coat==Blue?.48:.64);
+                {
+                    int inner=coat==HuangWuyi?RGB(0x463c3d):peach;
+                    return Blend(baseColor,inner,coat==HuangWuyi?.90:coat==0||coat==DevonBlack?.7:coat==Blue?.48:.64);
+                }
             }
             return Velvet(baseColor,shade);
         }
@@ -260,7 +390,106 @@ internal sealed partial class Cat
         double mdx=qx-m.x, mdy=qy-m.y, mdz=qz-m.z;
         double mSq=mdx*mdx+mdy*mdy+mdz*mdz;
         double rootBlend=mSq>=225?0:mSq<=25?1:Ease.Ramp(Math.Sqrt(mSq),15.0,5.0);
-        if(coat==Siamese)
+        if(coat==DevonBlack)
+        {
+            lcol=fur;
+        }
+        else if(coat==DevonLeftMask)
+        {
+            if(rootBlend>0)lcol=Blend(fur,DevonMaskBody(qx-hips.x,qy-hips.y,qz-hips.z),rootBlend*.85);
+        }
+        else if(coat==HuangWuyi)
+        {
+            if(leg<2)
+            {
+                // Front legs are white. Back-of-leg patches, near-paw dots and
+                // paw patches are editable FurSpot entries in SpotStore.
+                lcol=fur;
+                if(id<Tip)
+                {
+                    V anchor=chest;
+                    V a=V.Mix(mounts[leg],anchor,.28), b=paws[leg];
+                    V hinge=V.Mix(a,b,.5)+(knees[leg]-V.Mix(a,b,.5))*1.62;
+                    double thigh=(11.5+.7*stand)*BreedLegGirth;
+                    double elbow=7.55*BreedLegGirth;
+                    V outer=body.side*(leg==0?1:-1);
+                    var spots=SpotStore.Active;
+                    for(int i=0;i<spots.Count;i++)
+                    {
+                        FurSpot spot=spots[i];
+                        if(!spot.Enabled || spot.Leg!=leg)continue;
+                        // Angle 0 points to the back of the leg, +90 to the outer
+                        // side, 180 to the front and 270 to the inner side.
+                        double angle=spot.Y*Math.PI/180.0, ca=Math.Cos(angle), sa=Math.Sin(angle);
+                        if(spot.Kind==SpotKind.LegBack)
+                        {
+                            // One editor entry draws the original three
+                            // overlapping spheres that make a large soft patch.
+                            for(int k=-1;k<=1;k++)
+                            {
+                                double t=spot.X+k*.13;
+                                double r=Ease.Mix(Ease.Mix(thigh,elbow,t),Ease.Mix(elbow,5.1,t),t);
+                                V p0=V.Quad(a,hinge,b,t);
+                                V tang=((hinge-a)*(1-t)+(b-hinge)*t).Unit(V.Y);
+                                V facing=body.nose.Reject(tang).Unit(body.nose);
+                                V radial=(facing*(-ca)+outer*sa).Unit(facing);
+                                V c=p0+radial*(r*spot.Z);
+                                double dx=qx-c.x, dy=qy-c.y, dz=qz-c.z;
+                                double sr=spot.RX-(k==-1?.25:0);
+                                if(dx*dx+dy*dy+dz*dz<sr*sr)lcol=spot.Color;
+                            }
+                        }
+                        else if(spot.Kind==SpotKind.LegDot)
+                        {
+                            double t=spot.X;
+                            double r=Ease.Mix(Ease.Mix(thigh,elbow,t),Ease.Mix(elbow,5.1,t),t);
+                            V p0=V.Quad(a,hinge,b,t);
+                            V tang=((hinge-a)*(1-t)+(b-hinge)*t).Unit(V.Y);
+                            V facing=body.nose.Reject(tang).Unit(body.nose);
+                            V radial=(facing*(-ca)+outer*sa).Unit(facing);
+                            V c=p0+radial*(r*spot.Z);
+                            double dx=qx-c.x, dy=qy-c.y, dz=qz-c.z;
+                            if(dx*dx+dy*dy+dz*dz<spot.RX*spot.RX)lcol=spot.Color;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                // Black upper thigh, connected to the dark rump, fading to the
+                // white lower leg and white foot. Keep a ragged fur edge.
+                double d=Math.Sqrt(mSq)+.9*Math.Sin(qx*.37+qy*.29+qz*.31+leg*1.9);
+                double sleeve=Ease.Ramp(d,24.0,14.5);
+                lcol=Blend(fur,stripe,sleeve);
+                if(rootBlend>0)lcol=Blend(lcol,HuangBody(qx-hips.x,qy-hips.y,qz-hips.z),rootBlend*.6);
+            }
+            // Editable paw spots (default: one large patch on the right paw).
+            if(id>=Tip)
+            {
+                var pawSpots=SpotStore.Active;
+                for(int i=0;i<pawSpots.Count;i++)
+                {
+                    FurSpot spot=pawSpots[i];
+                    if(!spot.Enabled || spot.Kind!=SpotKind.Paw || spot.Leg!=leg)continue;
+                    V pc=pawCenters[leg];
+                    Axes pa=pawAxes[leg];
+                    double px=qx-pc.x, py=qy-pc.y, pz=qz-pc.z;
+                    double lx=(px*pa.side.x+py*pa.side.y+pz*pa.side.z)*(1/1.055);
+                    double ly=(px*pa.up.x+py*pa.up.y+pz*pa.up.z)*(1/1.055);
+                    double lz=(px*pa.nose.x+py*pa.nose.y+pz*pa.nose.z)*(1/1.055);
+                    double dx=lx-spot.X, dy=ly-spot.Y;
+                    if(spot.Rot!=0)
+                    {
+                        double a=spot.Rot*Math.PI/180.0, ca=Math.Cos(a), sa=Math.Sin(a);
+                        double rx=dx*ca+dy*sa, ry=-dx*sa+dy*ca;
+                        dx=rx; dy=ry;
+                    }
+                    double ux=dx/spot.RX, uy=dy/spot.RY, uz=(lz-spot.Z)/spot.RZ;
+                    if(ux*ux+uy*uy+uz*uz<1)lcol=spot.Color;
+                }
+            }
+        }
+        else if(coat==Siamese)
         {
             double pdx=qx-pw.x, pdy=qy-pw.y, pdz=qz-pw.z;
             double along=Math.Sqrt(pdx*pdx+pdy*pdy+pdz*pdz);
@@ -318,7 +547,7 @@ internal sealed partial class Cat
                     double toeR=(lx+2.76)*(lx+2.76)*(1/1.22)+(lz-2.54)*(lz-2.54)*(1/1.34);
                     if(mainPad<1||toeC<1||toeL<1||toeR<1)
                     {
-                        int pad=coat==0?RGB(0x664e5f):coat==Siamese?RGB(0x7c4e53):coat==Blue?RGB(0x565466):coat==Golden?RGB(0x5c3e34):coat==Silver?RGB(0x585664):RGB(0xff9ea7);
+                        int pad=coat==0||coat==DevonBlack?RGB(0x664e5f):coat==DevonLeftMask||coat==HuangWuyi?RGB(0xff9ea7):coat==Siamese?RGB(0x7c4e53):coat==Blue?RGB(0x565466):coat==Golden?RGB(0x5c3e34):coat==Silver?RGB(0x585664):RGB(0xff9ea7);
                         double lifted=leg==0?p.wristL:leg==1?p.wristR:0;
                         if(lifted>0)pad=Blend(pad,RGB(0xff9baf),lifted*.90);
                         return Blend(Velvet(lcol,shade),pad,Ease.Ramp(sole,.12,.45));
@@ -329,9 +558,83 @@ internal sealed partial class Cat
         return Velvet(lcol,shade);
     }
 
+    int DevonLeftMaskFace(double tx,double ty,double tz)
+    {
+        // Asymmetric left-eye mask (the cat's own left appears on the right
+        // side of a front view). Keep the blaze, muzzle and right eye white.
+        double bx=(tx-11.5)/13.5, by=(ty-5.5)/13.5, bz=(tz-4.5)/22.0;
+        double mask=Ease.Ramp(bx*bx+by*by+bz*bz,1.32,.55);
+        mask*=Ease.Ramp(tx,.2,4.0);
+        mask*=Ease.Ramp(tz,.5,5.0);
+        mask*=Ease.Ramp(ty,-3.2,1.2);
+        return mask>0?Blend(fur,stripe,mask):fur;
+    }
+
+    int HuangFace(double tx,double ty,double tz)
+    {
+        double x=Math.Abs(tx);
+        // Black head and eye masks are the base; only the central heart/flame
+        // blaze and muzzle are white. The blaze starts below a black crown
+        // between the ears, narrows to a white bridge at the eyes, then flares
+        // into the white muzzle/chin. Rear surfaces stay black, so no white
+        // band appears under the head when the cat sits facing away.
+        double front=Ease.Ramp(tz,1.0,7.5);
+        double topCut=1.0-Ease.Ramp(ty+.26*x,11.8,12.8);
+        // Heart/flame forehead blaze narrowing to the bridge, then flaring
+        // into the muzzle and broad white lower cheeks/whisker pads.
+        double bw=2.6+5.8*Ease.Ramp(ty,2.0,8.0)-4.2*Ease.Ramp(ty,8.0,12.8)+4.0*Ease.Ramp(-ty,0.0,1.2)+7.0*Ease.Ramp(-ty,2.4,4.8);
+        double blaze=Ease.Ramp(x,bw,bw+1.6);
+        double white=front*topCut*(1.0-blaze);
+        double k=1.0-white;
+        // Fully surround both eyes with black; the mask runs out over both
+        // cheeks because the rest of the head is black as well.
+        V eye=tx>0?leftEye:rightEye;
+        double ex=tx-eye.x, ey=ty-eye.y, er=eyeSize+0.65;
+        // The broad black eye masks are editable Face shapes (default entries
+        // "眼罩·左/右") drawn in the overlay loop below, so their colour, size,
+        // rotation and position can be changed. A thin dark ring stays around
+        // each eye socket as the eye outline.
+        if(ex*ex+ey*ey<er*er)k=1.0;
+        int faceColor=k>0?Blend(fur,stripe,k):fur;
+        {
+            // Editable face paint in list order: default eye masks, nose spots
+            // and bridges, plus any coloured shapes the user adds. A shape can
+            // be rotated and have any colour. Eye masks (FollowEye) apply on
+            // the whole head like the old hard-coded mask; other face shapes
+            // apply on the front face only.
+            var faceSpots=SpotStore.Active;
+            for(int i=0;i<faceSpots.Count;i++)
+            {
+                FurSpot s=faceSpots[i];
+                if(!s.Enabled || s.Kind!=SpotKind.Face)continue;
+                // Front-face paint (including forehead/cheek patches) covers the
+                // front hemisphere. Eye masks wrap a little further round the
+                // temples so they track the old hard-coded mask, but never paint
+                // the back of the head when recoloured.
+                double minTz=s.FollowEye!=0?5.0:7.5;
+                if(tz<=minTz)continue;
+                double cx=s.X, cy=s.Y;
+                if(s.FollowEye==1){cx+=leftEye.x-leftEyeRest.x; cy+=leftEye.y-leftEyeRest.y;}
+                else if(s.FollowEye==2){cx+=rightEye.x-rightEyeRest.x; cy+=rightEye.y-rightEyeRest.y;}
+                double dx=tx-cx, dy=ty-cy;
+                if(s.Rot!=0)
+                {
+                    double a=s.Rot*Math.PI/180.0, ca=Math.Cos(a), sa=Math.Sin(a);
+                    double rx=dx*ca+dy*sa, ry=-dx*sa+dy*ca;
+                    dx=rx; dy=ry;
+                }
+                double sx=dx/s.RX, sy=dy/s.RY;
+                if(sx*sx+sy*sy<1.0)return s.Color;
+            }
+        }
+        return faceColor;
+    }
+
     int Markings(double tx,double ty,double tz)
     {
         double x=Math.Abs(tx);
+        if(coat==DevonBlack)return fur;
+        if(coat==DevonLeftMask)return DevonLeftMaskFace(tx,ty,tz);
         if(coat==Siamese)
         {
             if(tz<=1)return fur;
@@ -363,6 +666,7 @@ internal sealed partial class Cat
             int col=kGing>0?Blend(fur,apricot,kGing):fur;
             return kChar>0?Blend(col,stripe,kChar):col;
         }
+        if(coat==HuangWuyi)return HuangFace(tx,ty,tz);
         if(coat==Cow)
         {
             // Classic adorable cow-cat / hachiware parted bangs ("八字刘海"):
@@ -385,7 +689,8 @@ internal sealed partial class Cat
             if(bangsR>k)k=bangsR;
             // Keep lower white muzzle & cheeks super clean
             k*=Ease.Ramp(ty,-2.0,2.6);
-            return k>0?Blend(fur,stripe,k):fur;
+            int faceColor=k>0?Blend(fur,stripe,k):fur;
+            return faceColor;
         }
         if(coat==Ragdoll)
         {
@@ -474,14 +779,23 @@ internal sealed partial class Cat
                 }
             }
         }
-        if(p.mouth>.08 && ax<6 && ty<-2)
+        // Open mouth. Huang Wuyi can lower/hide/scale the mouth; other coats
+        // keep the original geometry exactly.
+        if(mouthVisible && p.mouth>.08)
         {
-            double y=(ty+6.75)/p.mouth;
-            double m=tx*tx*(1/19.0)+y*y*(1/16.0);
-            if(m<1)
+            double mtx,mty;
+            if(coat==HuangWuyi){mtx=(tx-mouthX)/mouthW; mty=(ty-mouthY)/mouthH;}
+            else {mtx=tx; mty=ty;}
+            double mxa=Math.Abs(mtx);
+            if(mxa<6 && mty<-2)
             {
-                if(y>1.55&&Math.Abs(ax-2.25)<.58*(y-1.55))return RGB(0xfff6e6);
-                return y<-.35+.12*tx*tx?peach:RGB(coat==0?0xa32a38:0x7c3235);
+                double y=(mty+6.75)/p.mouth;
+                double m=mtx*mtx*(1/19.0)+y*y*(1/16.0);
+                if(m<1)
+                {
+                    if(y>1.55&&Math.Abs(mxa-2.25)<.58*(y-1.55))return RGB(0xfff6e6);
+                    return y<-.35+.12*mtx*mtx?peach:RGB(coat==0?0xa32a38:0x7c3235);
+                }
             }
         }
         if(ty<-.8 && ty>-9 && ax>7.7)
@@ -492,9 +806,18 @@ internal sealed partial class Cat
         if(ax<3.5 && ty<-1.5 && ty>-6.7)
         {
             if(ty>-3.95 && ty<-1.96 && ax<(ty+4.08)*.94 && ax<1.65)
-                return coat==0||coat==Siamese?RGB(0xfca6a1):coat==Cow||coat==Ragdoll?RGB(0xf29098):coat==Blue?RGB(0x434857):coat==Golden||coat==Silver?RGB(0xd8706e):RGB(0xae625f);
-            if(p.mouth<.13&&Math.Abs(ty+4.1+p.smile*.58-.44*(ax-1.5)*(ax-1.5))<.48 && ax<2.94)
-                return coat==0||coat==Siamese?RGB(0xf7b6a4):coat==Blue?RGB(0x3a3f4d):RGB(0x673f39);
+                return coat==HuangWuyi?RGB(0x242022):coat==0||coat==DevonBlack||coat==Siamese?RGB(0xfca6a1):coat==Cow||coat==DevonLeftMask||coat==Ragdoll?RGB(0xf29098):coat==Blue?RGB(0x434857):coat==Golden||coat==Silver?RGB(0xd8706e):RGB(0xae625f);
+        }
+        // Closed mouth. Shift/scale for Huang Wuyi (negative Y moves it down);
+        // the same X/Y/width/height settings also move the open mouth above.
+        if(mouthVisible && p.mouth<.13)
+        {
+            double mtx,mty;
+            if(coat==HuangWuyi){mtx=(tx-mouthX)/mouthW; mty=(ty-mouthY)/mouthH;}
+            else {mtx=tx; mty=ty;}
+            double mxa=Math.Abs(mtx);
+            if(Math.Abs(mty+4.1+p.smile*.58-.44*(mxa-1.5)*(mxa-1.5))<.48 && mxa<2.94)
+                return coat==0||coat==DevonBlack||coat==Siamese?RGB(0xf7b6a4):coat==Blue?RGB(0x3a3f4d):RGB(0x673f39);
         }
         return baseColor;
     }

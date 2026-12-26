@@ -6,7 +6,7 @@ using System.Drawing.Drawing2D;
 // All dimensions are in model units. Projected joints carry depth as well as xy.
 internal sealed partial class Cat : IDisposable
 {
-    const int Trunk=1, Skull=2, Ear=3, Leg=4, Tip=8, Yarn=14, Tail=16;
+    const int Trunk=1, Skull=2, Ear=3, Leg=4, Tip=8, Yarn=14, Ruff=15, Tail=16;
     const int Segments=26;
     readonly V[] paws=new V[4], knees=new V[4], tail=new V[Segments+1];
     readonly V[] mounts=new V[4], pawCenters=new V[4];
@@ -16,6 +16,18 @@ internal sealed partial class Cat : IDisposable
     Axes body,face;
     Posture p;
     int coat;
+    bool showOutline=true;
+    bool DevonShape { get { return coat>=12 && coat<=14; } }
+    bool BritishShape { get { return coat>=9 && coat<=11; } }
+    // Strong breed silhouettes: Devon Rex is tall, narrow and big-eared;
+    // British Shorthair is low, round and very short-eared.
+    double BreedHeadSize { get { return DevonShape?.92:BritishShape?1.10:1.0; } }
+    double BreedBodyWidth { get { return DevonShape?.82:BritishShape?1.18:1.0; } }
+    double BreedEarLength { get { return DevonShape?1.38:BritishShape?.58:1.0; } }
+    double BreedEarBase { get { return DevonShape?1.12:BritishShape?.73:1.0; } }
+    double BreedLegGirth { get { return DevonShape?.85:BritishShape?1.17:1.0; } }
+    double BreedTailLength { get { return DevonShape?61:BritishShape?35:52; } }
+    double BreedTailGirth { get { return DevonShape?.88:BritishShape?1.23:1.0; } }
     public V Grip { get { return (paws[0]+paws[1])*.5; } }
 
     V Place(V q)
@@ -44,7 +56,7 @@ internal sealed partial class Cat : IDisposable
         double arch=Ease.Mix(Ease.Bound(1.2+.13*(29-length),-.8,3.2),-2.6,rolled);
         spine=V.Mix(p.hips,p.chest,.5)+back*arch;
         face=body.Turn(p.look.x,p.look.y,p.look.z);
-        headSize=1.066+.012*p.spark;
+        headSize=(1.066+.012*p.spark)*BreedHeadSize;
         // Leave a little neck above the shoulders, including at the top
         // of a stride. The floor guard below takes care of tucked poses.
         head=Place(p.HeadCenter);
@@ -63,6 +75,25 @@ internal sealed partial class Cat : IDisposable
             V carry=rise*p.tuck;
             center+=carry;hips+=carry;chest+=carry;
         }
+        // Breed height / neck length only while the torso is horizontal and
+        // supported above the floor, so sitting and sleeping poses stay intact.
+        V torso=p.chest-p.hips;
+        double upright=Math.Abs(torso.y)/Math.Max(1,torso.Length);
+        double legExt=(1-Ease.Ramp(upright,.18,.62))*Ease.Ramp((p.hips.y+p.chest.y)*.5,20,27);
+        double breedLift=(DevonShape?2.6:BritishShape?-1.8:0.0)*legExt;
+        if(breedLift<0)
+        {
+            double floor=8+5.4*rolled;
+            double lowest=Math.Min(hips.Dot(Axes.Camera.up),chest.Dot(Axes.Camera.up))-p.offset.y;
+            breedLift=Math.Max(breedLift,floor-lowest);
+        }
+        double neckLift=(DevonShape?1.8:BritishShape?-.5:0.0)*legExt;
+        if(breedLift!=0)
+        {
+            V breedShift=Axes.Camera.up*breedLift;
+            center+=breedShift;hips+=breedShift;chest+=breedShift;head+=breedShift;
+        }
+        if(neckLift!=0)head+=Axes.Camera.up*neckLift;
         for(int i=0;i<4;i++) SolveLeg(i,flat);
         SolveTail(flat);
     }
@@ -155,7 +186,7 @@ internal sealed partial class Cat : IDisposable
         double floorWeight=p.ground*(1-p.tuck);
         point+=Axes.Camera.up*(floorWeight*Math.Max(0,floor-altitude));
         tail[0]=point;
-        double step=52.0/Segments;
+        double step=BreedTailLength/Segments;
         V flatMotion=body.Transform(aim).Reject(Axes.Camera.up).Unit(body.nose*(-1));
         for(int j=1;j<=Segments;j++)
         {
@@ -207,7 +238,8 @@ internal sealed partial class Cat : IDisposable
     {
         double width=Ease.Bound(Math.Pow(29/length,.25),.93,1.13);
         double rolled=Ease.Ramp(Math.Abs(p.roll),.45,1.45);
-        double ha=(14.75+4.2*stand)*width,waist=(14.55+4.55*stand+2.0*rolled)*width,shoulder=(14.65+1.75*stand)*width;
+        double form=BreedBodyWidth;
+        double ha=(14.75+4.2*stand)*width*form,waist=(14.55+4.55*stand+2.0*rolled)*width*form,shoulder=(14.65+1.75*stand)*width*form;
         V ctrl=Place(spine*2-(p.hips+p.chest)*.5);
         for(int i=0;i<=14;i++)
         {
@@ -228,8 +260,8 @@ internal sealed partial class Cat : IDisposable
         V anchor=front?chest:hips;
         V a=V.Mix(mounts[i],anchor,.28),b=paws[i];
         V hinge=V.Mix(a,b,.5)+(knees[i]-V.Mix(a,b,.5))*1.62;
-        double thigh=front?11.5+.7*stand:12.8+1.5*stand;
-        double elbow=front?7.55:8.55+1.0*stand;
+        double thigh=(front?11.5+.7*stand:12.8+1.5*stand)*BreedLegGirth;
+        double elbow=(front?7.55:8.55+1.0*stand)*BreedLegGirth;
         int steps=Math.Max(10,(int)((b-a).Length*.55));
         for(int j=0;j<=steps;j++)
         {
@@ -270,12 +302,14 @@ internal sealed partial class Cat : IDisposable
         double fold=sign==1?p.earL:p.earR;
         double outwards=sign==1?p.spreadL:p.spreadR;
         double size=headSize*.965;
+        double earLen=BreedEarLength;
+        double earBase=BreedEarBase;
         for(int n=0;n<=20;n++)
         {
             double u=n/20.0;
-            double height=19.65-27.8*u, hinge=Math.Max(height,0);
+            double height=(19.65-27.8*u)*earLen, hinge=Math.Max(height,0);
             double fan=1-Math.Pow(1-u,1.72);
-            double radius=size*(1.16+8.6*Math.Pow(fan,.86));
+            double radius=size*(1.16+8.6*Math.Pow(fan,.86))*earBase;
             double x=12.25-fan*1.1+hinge*Math.Sin(outwards);
             double y=12.8+height+hinge*(Math.Cos(outwards)*Math.Cos(fold)-1);
             double z=-1.5-hinge*Math.Sin(fold);
@@ -286,8 +320,25 @@ internal sealed partial class Cat : IDisposable
     void Build()
     {
         for(int i=0;i<=Segments;i++)
-            Round(tail[i],4.55-2.72*Math.Pow((double)i/Segments,.9),Tail+i);
+            Round(tail[i],(4.55-2.72*Math.Pow((double)i/Segments,.9))*BreedTailGirth,Tail+i);
         Spine();
+        if(DevonShape && coat!=HuangWuyi)
+        {
+            // Small overlapping curls on both sides of the throat give the
+            // Devon Rex its characteristic wavy chest/neck silhouette.
+            V ruffNeck=V.Mix(chest,head,.42)+body.Transform(forward)*3;
+            double shoulderR=(14.65+1.75*stand)*Ease.Bound(Math.Pow(29/length,.25),.93,1.13)*BreedBodyWidth;
+            for(int side=-1;side<=1;side+=2)
+            for(int k=0;k<3;k++)
+            {
+                double t=.24+.2*k;
+                double nr=Ease.Mix(shoulderR,11+1.6*stand,Math.Sqrt(t));
+                V spot=V.Quad(chest,ruffNeck,head,t)
+                    +body.Transform(across)*(side*(nr*.96+1.2))
+                    +body.Transform(forward)*((k-1)*1.4);
+                Round(spot,3.3-.3*k,Ruff);
+            }
+        }
         for(int leg=0;leg<4;leg++)DrawLeg(leg);
         double sit=Ease.Ramp(p.hips.y,18,14)*Ease.Ramp(Math.Abs(p.roll),.6,.15);
         if(sit>0)
@@ -322,10 +373,10 @@ internal sealed partial class Cat : IDisposable
             Ball(yarnPos,(float)yarnRadius,Yarn);
         }
     }
-    public void Draw(Graphics g,int id,Posture pose,double clock)
+    public void Draw(Graphics g,int id,Posture pose,double clock,bool outline=true)
     {
         p=pose;
-        coat=id;beat=clock;
+        coat=id;beat=clock;showOutline=outline;
         Clear();
         Solve();
         Palette();

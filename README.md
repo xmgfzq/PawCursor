@@ -1,3 +1,5 @@
+> **定制版（基于 v1.5.4，本仓库是 [miniongk/PawCursor](https://github.com/miniongk/PawCursor) 的定制分支）**：新增描边开关、德文·纯黑 / 德文·左眼罩 / 黄五一三种花色，保留暖褐描边/接缝；黄五一采用当前已烘焙的外观（大黑眼罩、额斑、双鼻斑、宽白下颊、腹底黑斑、右前爪大斑、左右近爪点等，默认隐藏嘴巴）。系统指针隐藏时小猫会自然跑出屏幕、指针恢复后再跑回来；新增开机自启动开关。**动作预览一次展示全部 21 个动作/效果，并逐项标注真实触发方式**，难等的隐藏效果可以直接点按钮演示。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md)。
+
 <div align="center">
 
 # 🐾 PawCursor
@@ -7,15 +9,15 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Release](https://img.shields.io/badge/Release-v1.5.4-E87A2E?style=for-the-badge)](https://github.com/miniongk/PawCursor/releases/latest)
-[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/miniongk/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.5.4--custom-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
 [![License](https://img.shields.io/badge/License-MIT-6E7681?style=for-the-badge)](LICENSE)
 
 <br/>
 
-**[⬇️ 立即下载 Windows x64 正式版 (v1.5.4)](https://github.com/miniongk/PawCursor/releases/latest/download/PawCursor-win-x64.zip)** &nbsp;·&nbsp; [📦 历史版本](https://github.com/miniongk/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/miniongk/PawCursor/issues)
+**[⬇️ 立即下载 Windows x64 定制版 (v1.5.4-custom)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)** &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -29,24 +31,25 @@
 
 PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只会追着光标跑、停下来又会打盹的小猫，我们也想把这份陪伴带到 Windows 桌面上。
 
-一路做下来，PawCursor 有了自己的动作系统、12 种花色、逗猫玩具和 Studio 控制面板。两款产品在功能和交互体验上已经有了很大差异，我们依然非常感谢 Bitan 带来的最初灵感。
+一路做下来，PawCursor 有了自己的动作系统、15 种花色（含本分支新增的德文与黄五一）、逗猫玩具和 Studio 控制面板。两款产品在功能和交互体验上已经有了很大差异，我们依然非常感谢 Bitan 带来的最初灵感。
 
 如果你也喜欢这个创意，欢迎[前往 Cat Cursor 官网购买原作，支持 Bitan](https://www.catcursor.space/)。
 
 ## 试试这样逗猫
 
-把鼠标移远，看它从小跑加速到飞扑。等它坐下，再把指针移到头顶轻轻来回摸。点击左键、右键或中键，可以分别看到左爪、右爪和双爪拍击。偶尔停一会儿，还能看到洗脸、踩奶或抬爪扑蝴蝶。
+把鼠标移远，看它从小跑加速到飞扑。等它坐下，再把指针移到头顶慢慢来回抚摸。点击左键、右键，或左右键几乎同时按下，可以分别看到左爪、右爪和双爪拍击。偶尔停一会儿，还能看到洗脸、踩奶或抬爪扑蝴蝶。**所有动作/效果和触发方式都列在 Studio → 动作预览里；难等的隐藏效果（抚摸呼噜、受惊小跳、挠耳朵、抓蝴蝶、抱毛线球、忙碌转圈）也可以直接点按钮演示。**
 
 **v1.5.4** 调整了飞扑蓄力、抬爪拍击和转圈时的脚步。小猫打盹后会先伸个懒腰再起身。打开控制台试试“三连拍”，左爪、右爪、双爪会依次拍下。
 
 ---
 
-## 🐱 12 种 3D 无缝毛绒花色
+## 🐱 15 种 3D 无缝毛绒花色
 
 纯 C# 实时 3D 关节投影 + **多项式平滑深度融合（Smooth-Max）**，彻底消除肩部与大腿根折痕，毛纹跨肩臀自然延续，转身、翻滚、抬爪绝不穿模、不脱色：
 
 <div align="center">
   <img src="docs/coats.png" alt="12 种花色：黑猫、橘猫、白猫·灰心、三花、美短·银虎斑、狸花、暹罗猫、奶牛猫、布偶猫、英短蓝猫、金渐层、银渐层" width="900"/>
+  <p><sub>图中为原版 12 种；本分支新增的德文·纯黑、德文·左眼罩与黄五一见 <a href="LOCAL_CHANGES.md">LOCAL_CHANGES.md</a>。</sub></p>
 </div>
 
 ---
@@ -56,11 +59,12 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 告别粗糙的任务栏右键菜单！随时按全局快捷键 **`Alt + P`**（或 `Alt + 中键`、单击托盘猫头）即可呼出无边框圆角控制面板：
 
 - 左侧内置 **60fps 真实 3D 互动舞台**，切花色、换指针、点预览、视线跟随实时可见
-- 右侧四大分区管理 **12 种花色（含随机换猫） / 逗猫鼠标指针（激光红点·小鱼干·毛线球·逗猫羽毛·小老鼠·自定义导入） / 12 项动作预览 / 音量·毛线球·截图隐身·5 国语言**
+- 右侧分区管理 **15 种花色（含随机换猫） / 逗猫鼠标指针（激光红点·小鱼干·毛线球·逗猫羽毛·小老鼠·自定义导入） / 21 项动作图鉴（逐项标注触发方式） / 音量·毛线球·截图隐身·开机自动启动·5 国语言**
 - 原生自动适配 **Windows 浅色 / 深色主题** 与 **100% ~ 200% 多屏高 DPI**
 
 <div align="center">
   <img src="docs/studio.png" alt="PawCursor Studio 浅色中文与深色英文界面对比" width="900"/>
+  <img src="docs/local-studio-actions.png" alt="动作图鉴：全部 21 个动作/效果及触发方式" width="900"/>
 </div>
 
 ---
@@ -98,19 +102,19 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 
 ## 🚀 快速开始
 
-1. 下载最新压缩包 [**`PawCursor-win-x64.zip`**](https://github.com/miniongk/PawCursor/releases/latest/download/PawCursor-win-x64.zip)（支持 Windows 10 / 11 x64，依赖系统自带 .NET Framework 4.8）。
+1. 下载最新压缩包 [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)（支持 Windows 10 / 11 x64，依赖系统自带 .NET Framework 4.8）。
 2. 解压后直接双击 **`PawCursor.exe`**，无需安装、无需管理员权限。
 3. 随时按 **`Alt + P`**（或 **`Alt + 鼠标中键`**、单击托盘猫头）呼出 **PawCursor Studio** 控制面板：
    - 点击右上角 `×` 或按 `Esc` 仅隐藏面板，小猫继续在桌面陪伴；
    - 点击左下角 **退出 PawCursor**（或双击托盘图标）完全退出程序。
 
-> 💡 动画在无焦点、鼠标穿透的透明置顶层绘制，不影响任何点击与办公操作。独占全屏游戏或隐藏系统光标的应用可能会遮挡小猫。
+> 💡 动画在无焦点、鼠标穿透的透明置顶层绘制，不影响任何点击与办公操作。独占全屏游戏可能遮挡小猫；隐藏系统光标的应用会让小猫自己跑出屏幕，光标恢复后再跑回来。
 
 ---
 
 ## 🔒 音效与隐私
 
-默认音量为 `35%`，可随时静音。程序仅响应本机鼠标、滚轮、音量键与系统光标状态，所有 3D 渲染与音效均 100% 本地完成——**不记录轨迹、不发起任何网络请求、不写注册表、不添加开机启动项**；开启逗猫指针时仅临时替换内存中的主箭头光标，切回默认、暂停或退出时自动瞬间恢复系统原生指针。
+默认音量为 `35%`，可随时静音。程序仅响应本机鼠标、滚轮、音量键与系统光标状态，所有 3D 渲染与音效均 100% 本地完成——**不记录轨迹、不发起任何网络请求**；默认不写注册表、不添加开机启动项，只有你在设置里打开「开机自动启动」时，才会写入当前用户启动项 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `PawCursor` 值（关闭时删除）。开启逗猫指针时仅临时替换内存中的主箭头光标，切回默认、暂停或退出时自动瞬间恢复系统原生指针。
 
 偏好设置仅保存在 `%LOCALAPPDATA%\PawCursor\settings.txt`。
 
@@ -149,13 +153,14 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 .\bin\PawCursor.exe
 ```
 
-自测会在隐藏窗口渲染 **800 帧**，检查 12 种花色、16 种核心动作、三种拍击的落爪时刻、拖动毛线球、跌倒后补播喵叫、11 个音效事件，以及 5 种语言和不同 DPI 下的 Studio 界面。还会按 30、60、120 Hz 模拟日常操作，检查 4K 屏幕内的长距离追赶、途中改向、睡醒起跑、忙碌光标、控制台全部 12 个动作、三连拍、动作切换、摸头、连续 17 次点击、翻滚后的恢复和拍击落点。将环境变量 `PAWCURSOR_TEST_FRAMES` 指向已有空目录即可导出 PNG 序列。
+自测会在隐藏窗口渲染 **872 帧**，检查 15 种花色、16 种核心动作、三种拍击的落爪时刻、拖动毛线球、跌倒后补播喵叫、11 个音效事件，以及 5 种语言和不同 DPI 下的 Studio 界面。还会按 30、60、120 Hz 模拟日常操作，检查 4K 屏幕内的长距离追赶、途中改向、睡醒起跑、忙碌光标、扩展后的工作室动作（含全部 6 个新公开效果）、三连拍、动作切换、摸头、连续 17 次点击、翻滚后的恢复和拍击落点；同时验证隐藏指针去抖、屏幕外目标、真实 Kitten 跑出/回程和启动项命令格式。将环境变量 `PAWCURSOR_TEST_FRAMES` 指向已有空目录即可导出 PNG 序列。
 
 ### 代码结构
 
 - **窗口、控制中心与本地化**：[Desktop.cs](src/Desktop.cs)、[StudioWindow.cs](src/StudioWindow.cs)、[Locale.cs](src/Locale.cs)、[Effects.cs](src/Effects.cs)
 - **纯 C# 3D 表面与毛色渲染**：[Posture.cs](src/Posture.cs)、[Cat.cs](src/Cat.cs)、[Surface.cs](src/Surface.cs)、[Fur.cs](src/Fur.cs)、[Accents.cs](src/Accents.cs)
 - **物理追踪、步态与状态机**：[Movement.cs](src/Movement.cs)、[Gestures.cs](src/Gestures.cs)、[Pursuit.cs](src/Pursuit.cs)、[Footwork.cs](src/Footwork.cs)、[Kitten.cs](src/Kitten.cs)、[Renderer.cs](src/Renderer.cs)
+- **黄五一花纹数据**：[Spots.cs](src/Spots.cs)
 
 本项目采用纯 C# 实现，遵循 [MIT 许可](LICENSE)。
 

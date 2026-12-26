@@ -24,7 +24,8 @@ sealed class StudioWindow : Form
     public sealed class State
     {
         public int Coat, Size, VolumeIndex, Lang, CursorToy;
-        public bool Yarn, HideFromCapture, Paused, LaserTrail, ToyReaction;
+        public bool Yarn, HideFromCapture, Paused, LaserTrail, ToyReaction, AutoStart;
+        public bool Outline = true;
         public string CustomCursorPath;
         public float Dpi;
     }
@@ -39,6 +40,8 @@ sealed class StudioWindow : Form
     public event Action<int> VolumePicked;
     public event Action YarnToggled;
     public event Action CaptureHideToggled;
+    public event Action AutoStartToggled;
+    public event Action OutlineToggled;
     public event Action<int> LangPicked;
     public event Action PauseToggled;
     public event Action QuitRequested;
@@ -55,6 +58,14 @@ sealed class StudioWindow : Form
         "wash", "knead", "pounce", "meow",
         "pawLeft", "pawRight", "pawBoth", "roll",
         "purr360", "spinFall", "sleep", "wake"
+    };
+    static readonly string[] AllActionKeys =
+    {
+        "wash", "knead", "pounce", "meow",
+        "pawLeft", "pawRight", "pawBoth", "roll",
+        "purr360", "spinFall", "sleep", "wake",
+        "pet", "startle", "earScratch", "peekBug", "stretch", "loading",
+        "idle", "sit", "lieDown"
     };
     static readonly int[] VolLevels = { 0, 15, 35, 65, 100 };
 
@@ -261,22 +272,26 @@ sealed class StudioWindow : Form
         Color[] furs = {
             Color.FromArgb(29,26,41), Color.FromArgb(255,157,73), Color.FromArgb(255,253,248), Color.FromArgb(255,241,216),
             Color.FromArgb(200,207,216), Color.FromArgb(192,144,107), Color.FromArgb(245,223,192), Color.FromArgb(255,253,249),
-            Color.FromArgb(255,250,242), Color.FromArgb(118,130,150), Color.FromArgb(255,223,176), Color.FromArgb(247,249,252)
+            Color.FromArgb(255,250,242), Color.FromArgb(118,130,150), Color.FromArgb(255,223,176), Color.FromArgb(247,249,252),
+            Color.FromArgb(45,36,38), Color.FromArgb(255,248,240), Color.FromArgb(255,248,240)
         };
         Color[] marks = {
             Color.FromArgb(13,11,23), Color.FromArgb(193,91,39), Color.FromArgb(134,138,148), Color.FromArgb(50,43,55),
             Color.FromArgb(66,72,85), Color.FromArgb(77,48,39), Color.FromArgb(66,45,50), Color.FromArgb(34,31,43),
-            Color.FromArgb(106,74,59), Color.FromArgb(82,93,112), Color.FromArgb(158,96,46), Color.FromArgb(117,127,144)
+            Color.FromArgb(106,74,59), Color.FromArgb(82,93,112), Color.FromArgb(158,96,46), Color.FromArgb(117,127,144),
+            Color.FromArgb(23,18,20), Color.FromArgb(46,36,37), Color.FromArgb(29,24,26)
         };
         Color[] eyes = {
             Color.FromArgb(255,204,83), Color.FromArgb(255,237,175), Color.FromArgb(85,200,197), Color.FromArgb(230,186,80),
             Color.FromArgb(175,212,92), Color.FromArgb(190,214,100), Color.FromArgb(93,202,250), Color.FromArgb(136,223,116),
-            Color.FromArgb(72,176,250), Color.FromArgb(245,166,56), Color.FromArgb(90,214,124), Color.FromArgb(80,214,138)
+            Color.FromArgb(72,176,250), Color.FromArgb(245,166,56), Color.FromArgb(90,214,124), Color.FromArgb(80,214,138),
+            Color.FromArgb(255,211,94), Color.FromArgb(168,217,135), Color.FromArgb(169,221,134)
         };
         Color[] rims = {
             Color.FromArgb(244,244,240), Color.FromArgb(255,245,234), Color.FromArgb(130,124,145), Color.FromArgb(139,105,91),
             Color.FromArgb(88,98,114), Color.FromArgb(107,71,53), Color.FromArgb(137,103,96), Color.FromArgb(88,83,100),
-            Color.FromArgb(139,112,100), Color.FromArgb(232,236,242), Color.FromArgb(142,99,64), Color.FromArgb(109,118,136)
+            Color.FromArgb(139,112,100), Color.FromArgb(232,236,242), Color.FromArgb(142,99,64), Color.FromArgb(109,118,136),
+            Color.FromArgb(76,61,58), Color.FromArgb(113,92,80), Color.FromArgb(91,74,67)
         };
 
         var st = g.Save();
@@ -289,9 +304,20 @@ sealed class StudioWindow : Form
         Color apricot = Color.FromArgb(244, 140, 69);
         Color earL = coat == 6 || coat == 3 || coat == 7 || coat == 8 ? mark : fur;
         Color earR = coat == 6 || coat == 7 || coat == 8 ? mark : coat == 3 ? apricot : fur;
+        if (coat == 13) { earL = fur; earR = mark; }
+        else if (coat == 14) { earL = mark; earR = mark; }
 
         PointF[] leftEar = { new PointF(15, 29), new PointF(14, 11), new PointF(28, 20) };
         PointF[] rightEar = { new PointF(49, 29), new PointF(50, 11), new PointF(36, 20) };
+        // Devon Rex icons get noticeably larger ears; British Shorthairs smaller ones.
+        float earSx = coat >= 12 ? 1.07f : coat >= 9 && coat <= 11 ? .87f : 1f;
+        float earSy = coat >= 12 ? 1.24f : coat >= 9 && coat <= 11 ? .82f : 1f;
+        if (earSx != 1f || earSy != 1f)
+        {
+            foreach (var pts in new[] { leftEar, rightEar })
+                for (int k = 0; k < pts.Length; k++)
+                    pts[k] = new PointF(32 + (pts[k].X - 32) * earSx, 29 + (pts[k].Y - 29) * earSy);
+        }
 
         using (var rimPen = new Pen(rim, 3.2f) { LineJoin = LineJoin.Round })
         {
@@ -309,7 +335,19 @@ sealed class StudioWindow : Form
             using (var m = new SolidBrush(Color.FromArgb(236, mark)))
                 g.FillEllipse(m, 18.5f, 27f, 27f, 19f);
         }
-        else if (coat == 7 || coat == 8)
+        else if (coat == 13)
+        {
+            using (var clip = new GraphicsPath())
+            {
+                clip.AddEllipse(12, 19, 40, 34);
+                var st2 = g.Save();
+                g.SetClip(clip, CombineMode.Intersect);
+                using (var b1 = new SolidBrush(mark))
+                    g.FillEllipse(b1, 31.5f, 11f, 27f, 29f);
+                g.Restore(st2);
+            }
+        }
+        else if (coat == 7 || coat == 8 || coat == 14)
         {
             using (var clip = new GraphicsPath())
             {
@@ -318,7 +356,7 @@ sealed class StudioWindow : Form
                 g.SetClip(clip, CombineMode.Intersect);
                 using (var b1 = new SolidBrush(mark))
                 {
-                    // Classic parted tuxedo / Ragdoll seal bicolor inverted-V mask
+                    // Classic parted tuxedo / Ragdoll / Huang Wuyi inverted-V mask
                     g.FillEllipse(b1, 7, 11, 26, 22);
                     g.FillEllipse(b1, 31, 11, 26, coat == 7 ? 23 : 22);
                 }
@@ -387,8 +425,11 @@ sealed class StudioWindow : Form
             g.FillEllipse(bl, 15, 39.2f, 6.4f, 3.6f);
             g.FillEllipse(bl, 42.6f, 39.2f, 6.4f, 3.6f);
         }
-        using (var nb = new SolidBrush(coat == 0 || coat == 6 ? Color.FromArgb(252, 166, 161) : coat == 7 || coat == 8 ? Color.FromArgb(242, 144, 152) : coat == 9 ? Color.FromArgb(67, 72, 87) : coat == 10 || coat == 11 ? Color.FromArgb(216, 112, 110) : Color.FromArgb(181, 101, 98)))
+        using (var nb = new SolidBrush(coat == 0 || coat == 6 ? Color.FromArgb(252, 166, 161) : coat == 7 || coat == 8 ? Color.FromArgb(242, 144, 152) : coat == 9 ? Color.FromArgb(67, 72, 87) : coat == 10 || coat == 11 ? Color.FromArgb(216, 112, 110) : coat == 13 ? Color.FromArgb(252, 166, 161) : coat == 14 ? Color.FromArgb(32, 27, 30) : Color.FromArgb(181, 101, 98)))
             g.FillPolygon(nb, new[] { new PointF(30, 39.2f), new PointF(34, 39.2f), new PointF(32, 41.6f) });
+        if (coat == 14)
+            using (var dot = new SolidBrush(mark))
+                g.FillEllipse(dot, 35.0f, 38.4f, 2.6f, 2.1f);
 
         g.Restore(st);
     }
@@ -450,6 +491,7 @@ sealed class StudioWindow : Form
         using (var tabFont = new Font("Microsoft YaHei UI", 13f, FontStyle.Bold, GraphicsUnit.Pixel))
         using (var itemFont = new Font("Microsoft YaHei UI", 13f, FontStyle.Bold, GraphicsUnit.Pixel))
         using (var noteFont = new Font("Microsoft YaHei UI", 11.5f, FontStyle.Regular, GraphicsUnit.Pixel))
+        using (var hintFont = new Font("Microsoft YaHei UI", 10.2f, FontStyle.Regular, GraphicsUnit.Pixel))
         using (var inkB = new SolidBrush(ink))
         using (var mutedB = new SolidBrush(muted))
         using (var fmtL = new StringFormat(StringFormatFlags.NoWrap) { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
@@ -511,7 +553,7 @@ sealed class StudioWindow : Form
                 g.SetClip(clip, CombineMode.Intersect);
                 g.TranslateTransform(stageR.X + stageR.Width * .5f, stageR.Y + stageR.Height * .73f);
                 g.ScaleTransform(1.24f, 1.24f);
-                previewCat.Draw(g, current.Coat, previewKitten.pose, watch.Elapsed.TotalSeconds);
+                previewCat.Draw(g, current.Coat, previewKitten.pose, watch.Elapsed.TotalSeconds, current.Outline);
                 g.Restore(st);
             }
 
@@ -568,15 +610,32 @@ sealed class StudioWindow : Form
                 if (recordZones) AddZone(tr, "tab", i);
             }
 
-            float contentY = tabBarR.Bottom + 18;
+            float contentY = tabBarR.Bottom + 14;
 
             if (activeTab == 0)
             {
-                // Tab 0: 12 Coats 3x4 Grid + Compact Random Pill in Header + Size 3-segment selector
+                // Tab 0: coat grid (15 coats in 3x5) + random & outline pills + size selector
                 g.DrawString(loc.CoatSection, secFont, mutedB, new RectangleF(rx, contentY, rw * 0.5f, 20), fmtL);
 
                 float randW = Math.Max(84f, g.MeasureString(loc.RandomCoat, noteFont).Width + 32f);
                 var randR = new RectangleF(rx + rw - randW, contentY - 3, randW, 24);
+
+                // Outlined / unoutlined cat rendering. Kept beside the coat picker
+                // so the effect can be previewed immediately in the stage.
+                float outlineW = Math.Max(78f, g.MeasureString(loc.OutlineLabel, noteFont).Width + 48f);
+                var outlineR = new RectangleF(randR.X - 8f - outlineW, contentY - 3, outlineW, 24);
+                bool oHov = IsHover("outline", 0);
+                FillRound(g, outlineR, 8f, oHov ? accentSoft : stagePane, oHov ? accent : border, oHov ? 1.25f : 1f);
+                var outlineSwitch = new RectangleF(outlineR.Right - 38f, outlineR.Y + 4f, 30f, 16f);
+                FillRound(g, outlineSwitch, 8f, current.Outline ? accent : border, Color.Transparent, 0);
+                float outlineKnobX = current.Outline ? outlineSwitch.Right - 14f : outlineSwitch.X + 2f;
+                using (var okb = new SolidBrush(Color.White))
+                    g.FillEllipse(okb, outlineKnobX, outlineSwitch.Y + 2f, 12f, 12f);
+                using (var otb = new SolidBrush(oHov ? accent : ink))
+                    g.DrawString(loc.OutlineLabel, noteFont, otb,
+                        new RectangleF(outlineR.X + 9f, outlineR.Y, outlineR.Width - 45f, outlineR.Height), fmtL);
+                if (recordZones) AddZone(outlineR, "outline", 0);
+
                 bool rHov = IsHover("randomCoat", 0);
                 FillRound(g, randR, 8f, rHov ? accentSoft : stagePane, rHov ? accent : border, rHov ? 1.25f : 1f);
                 float dx = randR.X + 13, dy = randR.Y + randR.Height * .5f;
@@ -596,17 +655,17 @@ sealed class StudioWindow : Form
                     g.DrawString(loc.RandomCoat, noteFont, tb, new RectangleF(randR.X + 24, randR.Y, randR.Width - 28, randR.Height), fmtL);
                 if (recordZones) AddZone(randR, "randomCoat", 0);
 
-                float cy = contentY + 26, cGap = 9f, rGap = 9f;
-                float cw = (rw - cGap * 2f) / 3f, ch = 55f;
+                float cy = contentY + 26, cGap = 9f, rGap = 6f;
+                float cw = (rw - cGap * 2f) / 3f, ch = 43f;
                 using (var coatFont = new Font("Microsoft YaHei UI", 11.8f, FontStyle.Bold, GraphicsUnit.Pixel))
                 {
-                    for (int i = 0; i < 12; i++)
+                    for (int i = 0; i < loc.Coats.Length; i++)
                     {
                         int col = i % 3, row = i / 3;
                         var cr = new RectangleF(rx + col * (cw + cGap), cy + row * (ch + rGap), cw, ch);
                         bool sel = current.Coat == i, hov = IsHover("coat", i);
                         FillRound(g, cr, 12f, sel ? accentSoft : hov ? cardHover : card, sel ? accent : hov ? accent : border, sel ? 1.8f : 1.05f);
-                        DrawMiniCat(g, cr.X + 21, cr.Y + ch * .5f, 29, i);
+                        DrawMiniCat(g, cr.X + 21, cr.Y + ch * .5f, 26, i);
                         using (var tb = new SolidBrush(sel ? (darkMode ? Color.White : Color.FromArgb(148, 66, 18)) : ink))
                             g.DrawString(loc.Coats[i], coatFont, tb, new RectangleF(cr.X + 39, cr.Y, cr.Width - 43, ch), fmtL);
                         if (recordZones) AddZone(cr, "coat", i);
@@ -695,36 +754,45 @@ sealed class StudioWindow : Form
             }
             else if (activeTab == 2)
             {
-                // Tab 2: 12 Action Preview Buttons (2 cols x 6 rows)
-                float ay = contentY, cGap = 12f, rGap = 11f;
-                float aw = (rw - cGap) / 2f, ah = 51f;
-                for (int i = 0; i < ActionKeys.Length; i++)
+                // Tab 2: complete action catalogue (3 cols x 7 rows): the 12
+                // classic actions, the 6 hidden/ambient effects and 3 base
+                // behaviours. Every card shows how it is triggered in real use.
+                float ay = contentY, cGap = 8f, rGap = 4f;
+                float aw = (rw - cGap * 2) / 3f, ah = 44f;
+                for (int i = 0; i < AllActionKeys.Length; i++)
                 {
-                    int col = i % 2, row = i / 2;
+                    int col = i % 3, row = i / 3;
                     var ar = new RectangleF(rx + col * (aw + cGap), ay + row * (ah + rGap), aw, ah);
                     bool hov = IsHover("action", i);
-                    FillRound(g, ar, 13f, hov ? accentSoft : card, hov ? accent : border, hov ? 1.5f : 1.05f);
+                    FillRound(g, ar, 11f, hov ? accentSoft : card, hov ? accent : border, hov ? 1.4f : 1.05f);
                     Color pCol = hov ? accent : muted;
                     using (var pb = new SolidBrush(pCol))
-                        g.FillPolygon(pb, new[] { new PointF(ar.X + 18, ar.Y + ah * .5f - 5), new PointF(ar.X + 18, ar.Y + ah * .5f + 5), new PointF(ar.X + 27, ar.Y + ah * .5f) });
+                        g.FillPolygon(pb, new[] { new PointF(ar.X + 8, ar.Y + 8), new PointF(ar.X + 8, ar.Y + 17), new PointF(ar.X + 15, ar.Y + 12.5f) });
+                    string label = i < 12 ? loc.StudioActions[i] : i < 18 ? loc.MoreActions[i - 12] : loc.BaseActions[i - 18];
                     using (var tb = new SolidBrush(hov ? (darkMode ? Color.White : Color.FromArgb(148, 66, 18)) : ink))
-                        g.DrawString(loc.StudioActions[i], itemFont, tb, new RectangleF(ar.X + 38, ar.Y, ar.Width - 46, ah), fmtL);
+                        g.DrawString(label, itemFont, tb, new RectangleF(ar.X + 21, ar.Y + 2, ar.Width - 27, 19), fmtL);
+                    using (var hb = new SolidBrush(hov ? accent : muted))
+                        g.DrawString(loc.ActionHints[i], hintFont, hb, new RectangleF(ar.X + 9, ar.Y + 21, ar.Width - 15, 17), fmtL);
                     if (recordZones) AddZone(ar, "action", i);
                 }
+                using (var footerFmt = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center })
+                    g.DrawString(loc.ActionFootnote, hintFont, mutedB, new RectangleF(rx, 464f, rw, 48f), footerFmt);
             }
             else
             {
-                // Tab 2: Volume + Yarn Toggle + Capture-Hide Toggle + 5 Languages + Hotkey Hint
-                var volCard = new RectangleF(rx, contentY, rw, 86);
+                // Tab 3: Volume + 3 toggle cards + 5 Languages + Hotkey Hint
+                // Compact geometry keeps every card inside the 732x520 logical
+                // window (1098x780 at 150% DPI) even after adding Auto Start.
+                var volCard = new RectangleF(rx, contentY, rw, 78);
                 FillRound(g, volCard, 14f, card, border, 1.05f);
-                g.DrawString(loc.VolumeSection, secFont, mutedB, new RectangleF(volCard.X + 16, volCard.Y + 10, 180, 20), fmtL);
+                g.DrawString(loc.VolumeSection, secFont, mutedB, new RectangleF(volCard.X + 16, volCard.Y + 7, 180, 20), fmtL);
                 string volText = VolLevels[current.VolumeIndex] == 0 ? loc.Mute : VolLevels[current.VolumeIndex] + "%";
-                g.DrawString(volText, itemFont, inkB, new RectangleF(volCard.Right - 96, volCard.Y + 10, 80, 20), fmtR);
+                g.DrawString(volText, itemFont, inkB, new RectangleF(volCard.Right - 96, volCard.Y + 7, 80, 20), fmtR);
 
                 float vw = (rw - 32 - 32) / 5f;
                 for (int i = 0; i < 5; i++)
                 {
-                    var vr = new RectangleF(volCard.X + 16 + i * (vw + 8), volCard.Y + 38, vw, 34);
+                    var vr = new RectangleF(volCard.X + 16 + i * (vw + 8), volCard.Y + 30, vw, 34);
                     bool sel = current.VolumeIndex == i, hov = IsHover("vol", i);
                     FillRound(g, vr, 10f, sel ? accent : hov ? cardHover : stagePane, sel ? accent : border, 1f);
                     string lbl = i == 0 ? loc.Mute : VolLevels[i] + "%";
@@ -734,18 +802,18 @@ sealed class StudioWindow : Form
                 }
 
                 // Yarn toggle card
-                var yarnCard = new RectangleF(rx, volCard.Bottom + 10, rw, 50);
+                var yarnCard = new RectangleF(rx, volCard.Bottom + 8, rw, 46);
                 bool yHov = IsHover("yarn", 0);
                 FillRound(g, yarnCard, 14f, yHov ? cardHover : card, yHov ? accent : border, 1.05f);
                 using (var yp = new Pen(Color.FromArgb(236, 92, 138), 1.8f) { StartCap = LineCap.Round })
                 {
-                    float yx = yarnCard.X + 26, yy = yarnCard.Y + 25;
+                    float yx = yarnCard.X + 26, yy = yarnCard.Y + 23;
                     g.DrawEllipse(yp, yx - 7, yy - 7, 14, 14);
                     g.DrawArc(yp, yx - 5.5f, yy - 4, 11, 7, 15, 150);
                     g.DrawBezier(yp, yx + 5, yy + 5, yx + 8.5f, yy + 7.5f, yx + 9.5f, yy + 2, yx + 12.5f, yy + 5);
                 }
                 g.DrawString(loc.YarnLabel, itemFont, inkB, new RectangleF(yarnCard.X + 48, yarnCard.Y, rw - 116, yarnCard.Height), fmtL);
-                var togR = new RectangleF(yarnCard.Right - 58, yarnCard.Y + 12, 44, 26);
+                var togR = new RectangleF(yarnCard.Right - 58, yarnCard.Y + 10, 44, 26);
                 FillRound(g, togR, 13f, current.Yarn ? accent : border, Color.Transparent, 0);
                 float knobX = current.Yarn ? togR.Right - 22 : togR.X + 3;
                 using (var kb = new SolidBrush(Color.White))
@@ -753,13 +821,13 @@ sealed class StudioWindow : Form
                 if (recordZones) AddZone(yarnCard, "yarn", 0);
 
                 // Hide from screenshots / recording toggle card
-                var capCard = new RectangleF(rx, yarnCard.Bottom + 10, rw, 50);
+                var capCard = new RectangleF(rx, yarnCard.Bottom + 8, rw, 46);
                 bool cHideHov = IsHover("captureHide", 0);
                 FillRound(g, capCard, 14f, cHideHov ? cardHover : card, cHideHov ? accent : border, 1.05f);
                 Color camCol = current.HideFromCapture ? accent : muted;
                 using (var cp = new Pen(camCol, 1.75f) { StartCap = LineCap.Round, LineJoin = LineJoin.Round })
                 {
-                    float cx = capCard.X + 26, cy2 = capCard.Y + 25;
+                    float cx = capCard.X + 26, cy2 = capCard.Y + 23;
                     using (var cr = RoundedRect(new RectangleF(cx - 8.5f, cy2 - 5.5f, 17, 11.5f), 2.5f))
                         g.DrawPath(cp, cr);
                     g.DrawEllipse(cp, cx - 3f, cy2 - 2.5f, 6f, 6f);
@@ -767,22 +835,41 @@ sealed class StudioWindow : Form
                         g.DrawLine(cp, cx - 9.5f, cy2 + 7.5f, cx + 9.5f, cy2 - 7.5f);
                 }
                 g.DrawString(loc.CaptureHideLabel, itemFont, inkB, new RectangleF(capCard.X + 48, capCard.Y, rw - 116, capCard.Height), fmtL);
-                var capTog = new RectangleF(capCard.Right - 58, capCard.Y + 12, 44, 26);
+                var capTog = new RectangleF(capCard.Right - 58, capCard.Y + 10, 44, 26);
                 FillRound(g, capTog, 13f, current.HideFromCapture ? accent : border, Color.Transparent, 0);
                 float capKnob = current.HideFromCapture ? capTog.Right - 22 : capTog.X + 3;
                 using (var kb = new SolidBrush(Color.White))
                     g.FillEllipse(kb, capKnob, capTog.Y + 3, 20, 20);
                 if (recordZones) AddZone(capCard, "captureHide", 0);
 
+                // Launch at Windows startup toggle card (HKCU Run value "PawCursor")
+                var autoCard = new RectangleF(rx, capCard.Bottom + 8, rw, 46);
+                bool autoHov = IsHover("autoStart", 0);
+                FillRound(g, autoCard, 14f, autoHov ? cardHover : card, autoHov ? accent : border, 1.05f);
+                Color powerCol = current.AutoStart ? accent : muted;
+                using (var pp = new Pen(powerCol, 1.75f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                {
+                    float px = autoCard.X + 26, py = autoCard.Y + 23;
+                    g.DrawArc(pp, px - 6.5f, py - 6.5f, 13f, 13f, -55, 290);
+                    g.DrawLine(pp, px, py - 7.5f, px, py - 1.5f);
+                }
+                g.DrawString(loc.AutoStartLabel, itemFont, inkB, new RectangleF(autoCard.X + 48, autoCard.Y, rw - 116, autoCard.Height), fmtL);
+                var autoTog = new RectangleF(autoCard.Right - 58, autoCard.Y + 10, 44, 26);
+                FillRound(g, autoTog, 13f, current.AutoStart ? accent : border, Color.Transparent, 0);
+                float autoKnob = current.AutoStart ? autoTog.Right - 22 : autoTog.X + 3;
+                using (var kb = new SolidBrush(Color.White))
+                    g.FillEllipse(kb, autoKnob, autoTog.Y + 3, 20, 20);
+                if (recordZones) AddZone(autoCard, "autoStart", 0);
+
                 // Language card
-                var langCard = new RectangleF(rx, capCard.Bottom + 10, rw, 102);
+                var langCard = new RectangleF(rx, autoCard.Bottom + 8, rw, 90);
                 FillRound(g, langCard, 14f, card, border, 1.05f);
-                g.DrawString(loc.LanguageSection, secFont, mutedB, new RectangleF(langCard.X + 16, langCard.Y + 10, 220, 20), fmtL);
+                g.DrawString(loc.LanguageSection, secFont, mutedB, new RectangleF(langCard.X + 16, langCard.Y + 8, 220, 20), fmtL);
                 float lw = (rw - 32 - 16) / 3f;
                 for (int i = 0; i < Locale.Count; i++)
                 {
                     int col = i % 3, row = i / 3;
-                    var lr = new RectangleF(langCard.X + 16 + col * (lw + 8), langCard.Y + 34 + row * 32, lw, 27);
+                    var lr = new RectangleF(langCard.X + 16 + col * (lw + 8), langCard.Y + 30 + row * 27, lw, 25);
                     bool sel = current.Lang == i, hov = IsHover("lang", i);
                     FillRound(g, lr, 9f, sel ? accent : hov ? cardHover : stagePane, sel ? accent : border, 1f);
                     using (var lb = new SolidBrush(sel ? Color.White : ink))
@@ -791,7 +878,7 @@ sealed class StudioWindow : Form
                 }
 
                 // Hotkey tip note
-                var tipR = new RectangleF(rx, langCard.Bottom + 10, rw, 44);
+                var tipR = new RectangleF(rx, langCard.Bottom + 8, rw, 40);
                 FillRound(g, tipR, 12f, stagePane, border, 1f);
                 using (var fmtWrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center })
                     g.DrawString(loc.HotkeyHint, noteFont, mutedB, new RectangleF(tipR.X + 14, tipR.Y + 4, tipR.Width - 28, tipR.Height - 8), fmtWrap);
@@ -872,12 +959,20 @@ sealed class StudioWindow : Form
         if (tag == "hide") { HidePanel(); return; }
         if (tag == "pause") { if (PauseToggled != null) PauseToggled(); return; }
         if (tag == "quit") { HidePanel(); if (QuitRequested != null) QuitRequested(); return; }
-        if (tag == "tab") { activeTab = idx; Invalidate(); return; }
+        if (tag == "tab")
+        {
+            activeTab = idx;
+            Invalidate();
+            return;
+        }
         if (tag == "stage") { queuedPreviewDemo = "pawLeft"; currentActionLabel = loc.StudioActions[4]; return; }
         if (tag == "coat") { if (CoatPicked != null) CoatPicked(idx); currentActionLabel = ""; return; }
+        if (tag == "outline") { if (OutlineToggled != null) OutlineToggled(); return; }
         if (tag == "randomCoat")
         {
-            int next = (current.Coat + 1 + new Random(Environment.TickCount).Next(11)) % 12;
+            int count = loc.Coats.Length;
+            if (count < 1) return;
+            int next = (current.Coat + 1 + new Random(Environment.TickCount).Next(Math.Max(1, count - 1))) % count;
             if (CoatPicked != null) CoatPicked(next);
             currentActionLabel = "";
             return;
@@ -898,11 +993,15 @@ sealed class StudioWindow : Form
         if (tag == "vol") { if (VolumePicked != null) VolumePicked(idx); return; }
         if (tag == "yarn") { if (YarnToggled != null) YarnToggled(); return; }
         if (tag == "captureHide") { if (CaptureHideToggled != null) CaptureHideToggled(); return; }
+        if (tag == "autoStart") { if (AutoStartToggled != null) AutoStartToggled(); return; }
         if (tag == "lang") { if (LangPicked != null) LangPicked(idx); return; }
         if (tag == "quick" || tag == "action")
         {
-            string key = (tag == "quick" && idx == 2) ? "swats3" : ActionKeys[idx];
-            currentActionLabel = tag == "quick" ? loc.QuickChips[idx] : loc.StudioActions[idx];
+            string key = tag == "quick" ? (idx == 2 ? "swats3" : ActionKeys[idx]) : AllActionKeys[idx];
+            currentActionLabel = tag == "quick" ? loc.QuickChips[idx]
+                : idx < 12 ? loc.StudioActions[idx]
+                : idx < 18 ? loc.MoreActions[idx - 12]
+                : loc.BaseActions[idx - 18];
             queuedPreviewDemo = key;
             if (ActionPicked != null) ActionPicked(key);
             Invalidate();

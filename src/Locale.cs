@@ -8,10 +8,12 @@ sealed class Locale
     public string TrayText;
     public string StudioTitle, StageTitle, HotkeyHint;
     public string TabLook, TabCursor, TabActions, TabSettings;
-    public string CoatSection, RandomCoat, SizeSection, VolumeSection, YarnLabel, CaptureHideLabel, LanguageSection;
+    public string CoatSection, RandomCoat, SizeSection, VolumeSection, YarnLabel, CaptureHideLabel, OutlineLabel, LanguageSection;
+    public string AutoStartLabel, AutoStartFailed;
     public string CursorSection, CursorSafeNote, CursorImport, LaserTrailLabel, ToyReactionLabel, CursorDialogTitle;
     public string Pause, Resume, Quit, Mute, Timeout, RunningNote, PausedNote;
-    public string[] Coats, Cursors, Sizes, StudioActions, QuickChips;
+    public string[] Coats, Cursors, Sizes, StudioActions, QuickChips, MoreActions, BaseActions, ActionHints;
+    public string MoreEffects, ActionFootnote;
 
     static readonly Locale[] All =
     {
@@ -38,6 +40,9 @@ sealed class Locale
             VolumeSection = "音效音量",
             YarnLabel = "拖动鼠标时显示毛线球",
             CaptureHideLabel = "截图 / 录屏 / 投屏时隐藏小猫",
+            AutoStartLabel = "开机自动启动",
+            AutoStartFailed = "无法更新开机启动项，请检查当前用户的启动权限后重试。",
+            OutlineLabel = "描边",
             LanguageSection = "界面语言",
             Pause = "暂停跟随",
             Resume = "继续跟随",
@@ -46,11 +51,22 @@ sealed class Locale
             Timeout = "启动超时",
             RunningNote = "正在桌面陪伴中",
             PausedNote = "已暂停桌面跟随",
-            Coats = new[] { "黑猫", "橘猫", "白猫·灰心", "三花", "美短银虎", "狸花", "暹罗猫", "奶牛猫", "布偶猫", "英短蓝猫", "金渐层", "银渐层" },
+            Coats = new[] { "黑猫", "橘猫", "白猫·灰心", "三花", "美短银虎", "狸花", "暹罗猫", "奶牛猫", "布偶猫", "英短蓝猫", "金渐层", "银渐层", "德文·纯黑", "德文·左眼罩", "黄五一" },
             Cursors = new[] { "系统默认", "激光红点", "小鱼干", "毛线球", "逗猫羽毛", "小老鼠", "自定义指针" },
             Sizes = new[] { "小号", "中号", "大号" },
             StudioActions = new[] { "洗脸", "踩奶", "飞扑跳跃", "喵一声", "左爪拍击", "右爪拍击", "双爪拍击", "团身翻滚", "开心转圈", "转晕跌倒", "睡觉打盹", "伸懒腰醒来" },
-            QuickChips = new[] { "洗脸", "踩奶", "三连拍" }
+            QuickChips = new[] { "洗脸", "踩奶", "三连拍" },
+            MoreEffects = "更多效果",
+            MoreActions = new[] { "抚摸呼噜", "受惊小跳", "挠耳朵", "抓蝴蝶", "抱毛线球", "忙碌转圈" },
+            BaseActions = new[] { "待机", "坐下", "趴下" },
+            ActionHints = new[] {
+                "坐着休息时随机", "坐着休息时随机", "离得远自动扑", "音量键 / 音量档位",
+                "左键单击", "右键单击", "左右键同按", "鼠标滚轮",
+                "来回甩约 3 次", "猛甩 4 下", "静止约 10 秒", "移动 / 点击",
+                "慢慢来回抚摸", "快速冲向休息的猫", "坐着休息时随机", "坐着休息时随机",
+                "按住左键拖动", "系统忙时自动", "默认 / 光标停下", "光标停下约 1.5 秒", "坐久 / 静止更久"
+            },
+            ActionFootnote = "按钮同时驱动桌面猫（暂停仅舞台）；点击舞台＝左爪预览。移动鼠标会跟随/小跑；隐藏光标跑开、恢复后跑回。飞扑按钮原地，自动才真扑。",
         },
         // 1: Traditional Chinese (zh-TW)
         new Locale
@@ -75,6 +91,9 @@ sealed class Locale
             VolumeSection = "音效音量",
             YarnLabel = "拖動滑鼠時顯示毛線球",
             CaptureHideLabel = "截圖 / 錄影 / 投屏時隱藏小貓",
+            AutoStartLabel = "開機自動啟動",
+            AutoStartFailed = "無法更新開機啟動項，請檢查目前使用者的啟動權限後重試。",
+            OutlineLabel = "描邊",
             LanguageSection = "介面語言",
             Pause = "暫停跟隨",
             Resume = "繼續跟隨",
@@ -83,11 +102,22 @@ sealed class Locale
             Timeout = "啟動逾時",
             RunningNote = "正在桌面陪伴中",
             PausedNote = "已暫停桌面跟隨",
-            Coats = new[] { "黑貓", "橘貓", "白貓·灰心", "三花", "美短銀虎", "狸花", "暹羅貓", "乳牛貓", "布偶貓", "英短藍貓", "金漸層", "銀漸層" },
+            Coats = new[] { "黑貓", "橘貓", "白貓·灰心", "三花", "美短銀虎", "狸花", "暹羅貓", "乳牛貓", "布偶貓", "英短藍貓", "金漸層", "銀漸層", "德文·純黑", "德文·左眼罩", "黃五一" },
             Cursors = new[] { "系統預設", "雷射紅點", "小魚乾", "毛線球", "逗貓羽毛", "小老鼠", "自訂指標" },
             Sizes = new[] { "小號", "中號", "大號" },
             StudioActions = new[] { "洗臉", "踩奶", "飛撲跳躍", "喵一聲", "左爪拍擊", "右爪拍擊", "雙爪拍擊", "團身翻滾", "開心轉圈", "轉暈跌倒", "睡覺打盹", "伸懶腰醒來" },
-            QuickChips = new[] { "洗臉", "踩奶", "三連拍" }
+            QuickChips = new[] { "洗臉", "踩奶", "三連拍" },
+            MoreEffects = "更多效果",
+            MoreActions = new[] { "撫摸呼嚕", "受驚小跳", "撓耳朵", "抓蝴蝶", "抱毛線球", "忙碌轉圈" },
+            BaseActions = new[] { "待機", "坐下", "趴下" },
+            ActionHints = new[] {
+                "坐著休息時隨機", "坐著休息時隨機", "離得遠自動撲", "音量鍵 / 音量檔位",
+                "左鍵單擊", "右鍵單擊", "左右鍵同按", "滑鼠滾輪",
+                "來回甩約 3 次", "猛甩 4 下", "靜止約 10 秒", "移動 / 點擊",
+                "慢慢來回撫摸", "快速衝向休息的貓", "坐著休息時隨機", "坐著休息時隨機",
+                "按住左鍵拖動", "系統忙時自動", "預設 / 游標停下", "游標停下約 1.5 秒", "坐久 / 靜止更久"
+            },
+            ActionFootnote = "按鈕同時驅動桌面貓（暫停僅舞台）；點擊舞台＝左爪預覽。移動滑鼠會跟隨/小跑；隱藏游標跑開、恢復後跑回。飛撲按鈕原地，自動才真撲。",
         },
         // 2: English (en)
         new Locale
@@ -112,6 +142,9 @@ sealed class Locale
             VolumeSection = "Sound Volume",
             YarnLabel = "Show yarn ball when dragging",
             CaptureHideLabel = "Hide from screenshots & recording",
+            AutoStartLabel = "Launch at Windows startup",
+            AutoStartFailed = "Couldn't update the Windows startup entry. Check your startup permissions and try again.",
+            OutlineLabel = "Outline",
             LanguageSection = "Interface Language",
             Pause = "Pause",
             Resume = "Resume",
@@ -120,11 +153,22 @@ sealed class Locale
             Timeout = "Startup timed out",
             RunningNote = "Active on desktop",
             PausedNote = "Paused on desktop",
-            Coats = new[] { "Black Cat", "Orange", "White Heart", "Calico", "Silver Tabby", "Mackerel", "Siamese", "Tuxedo", "Ragdoll", "British Blue", "Golden", "Silver Mist" },
+            Coats = new[] { "Black Cat", "Orange", "White Heart", "Calico", "Silver Tabby", "Mackerel", "Siamese", "Tuxedo", "Ragdoll", "British Blue", "Golden", "Silver Mist", "Devon Black", "Devon Mask", "Huang Wuyi" },
             Cursors = new[] { "System Default", "Laser Dot", "Dried Fish", "Yarn Ball", "Feather Toy", "Toy Mouse", "Custom Image" },
             Sizes = new[] { "Small", "Medium", "Large" },
             StudioActions = new[] { "Wash Face", "Knead", "Pounce Leap", "Meow", "Left Swat", "Right Swat", "Both Swat", "Roll Over", "Happy Spin", "Dizzy Fall", "Take a Nap", "Stretch Wake" },
-            QuickChips = new[] { "Wash", "Knead", "3 Swats" }
+            QuickChips = new[] { "Wash", "Knead", "3 Swats" },
+            MoreEffects = "More effects",
+            MoreActions = new[] { "Pet Purr", "Startle Hop", "Ear Scratch", "Catch Butterfly", "Hold Yarn", "Busy Spinner" },
+            BaseActions = new[] { "Idle", "Sit", "Lie Down" },
+            ActionHints = new[] {
+                "Idle random", "Idle random", "Auto when far", "Volume keys",
+                "Left click", "Right click", "Both click", "Mouse wheel",
+                "Shake ~3x", "Hard shake 4x", "Idle ~10s", "Move / click",
+                "Slow stroke", "Fast dash", "Idle random", "Idle random",
+                "Hold + drag", "OS busy", "Default / stop", "Stop ~1.5s", "Rest longer"
+            },
+            ActionFootnote = "Buttons also drive the desktop cat (paused = stage only); stage click = left-swat preview. Move to follow/trot; hidden cursor runs away and returns. Pounce here is in place; auto-pounce leaps.",
         },
         // 3: Japanese (ja)
         new Locale
@@ -149,6 +193,9 @@ sealed class Locale
             VolumeSection = "効果音の音量",
             YarnLabel = "ドラッグ時に毛糸玉を表示",
             CaptureHideLabel = "スクショ・録画・画面共有に映らない",
+            AutoStartLabel = "Windows 起動時に自動起動",
+            AutoStartFailed = "スタートアップ項目を更新できませんでした。権限を確認して再試行してください。",
+            OutlineLabel = "アウトライン",
             LanguageSection = "表示言語",
             Pause = "一時停止",
             Resume = "再開",
@@ -157,11 +204,22 @@ sealed class Locale
             Timeout = "起動がタイムアウトしました",
             RunningNote = "デスクトップで稼働中",
             PausedNote = "一時停止中",
-            Coats = new[] { "黒猫", "茶トラ", "白猫ハート", "三毛猫", "アメショ", "キジトラ", "シャム猫", "ハチワレ", "ラグドール", "ブリブルー", "金シェード", "銀シェード" },
+            Coats = new[] { "黒猫", "茶トラ", "白猫ハート", "三毛猫", "アメショ", "キジトラ", "シャム猫", "ハチワレ", "ラグドール", "ブリブルー", "金シェード", "銀シェード", "デボン黒", "デボン左仮面", "黄五一" },
             Cursors = new[] { "システム標準", "レーザー赤点", "煮干し", "毛糸玉", "猫じゃらし", "ネズミ玩具", "カスタム画像" },
             Sizes = new[] { "小", "中", "大" },
             StudioActions = new[] { "顔洗い", "ふみふみ", "飛びつき", "にゃー", "左パンチ", "右パンチ", "両手パンチ", "ごろりん", "ハッピー回転", "めまい転び", "おやすみ", "のび〜起床" },
-            QuickChips = new[] { "顔洗い", "ふみ", "3連打" }
+            QuickChips = new[] { "顔洗い", "ふみ", "3連打" },
+            MoreEffects = "その他の効果",
+            MoreActions = new[] { "なでなで", "びっくり小跳", "耳をかく", "蝶々キャッチ", "毛糸だっこ", "忙しいくるくる" },
+            BaseActions = new[] { "待機", "おすわり", "ふせ" },
+            ActionHints = new[] {
+                "座って休むとランダム", "座って休むとランダム", "遠いと自動で飛びつく", "音量キー / 音量設定",
+                "左クリック", "右クリック", "左右同時押し", "マウスホイール",
+                "往復3回ほど", "強く4回", "約10秒静止", "移動 / クリック",
+                "ゆっくり撫でる", "速く近づく", "座って休むとランダム", "座って休むとランダム",
+                "左ドラッグで保持", "OSビジー時", "デフォルト / 停止", "止まって約1.5秒", "長く休むと"
+            },
+            ActionFootnote = "ボタンはデスクトップの猫も動かします（一時停止中は舞台のみ）。舞台クリックは左パンチのプレビュー。マウス移動で追従、カーソル非表示で逃げて復帰。飛びつきは原地、自動のみ本物。",
         },
         // 4: Korean (ko)
         new Locale
@@ -186,6 +244,9 @@ sealed class Locale
             VolumeSection = "효과음 음량",
             YarnLabel = "드래그 시 실타래 표시",
             CaptureHideLabel = "스크린샷 · 녹화 · 화면 공유에서 숨기기",
+            AutoStartLabel = "Windows 시작 시 자동 실행",
+            AutoStartFailed = "Windows 시작 항목을 업데이트하지 못했습니다. 시작 권한을 확인한 뒤 다시 시도하세요.",
+            OutlineLabel = "외곽선",
             LanguageSection = "인터페이스 언어",
             Pause = "일시정지",
             Resume = "다시 시작",
@@ -194,11 +255,22 @@ sealed class Locale
             Timeout = "시작 시간 초과",
             RunningNote = "바탕화면에서 활동 중",
             PausedNote = "일시정지됨",
-            Coats = new[] { "검은 냥이", "치즈 태비", "하트 백냥", "삼색 냥이", "실버 태비", "고등어냥", "샴 고양이", "턱시도냥", "랙돌", "블루 숏헤어", "골드 셰이드", "실버 셰이드" },
+            Coats = new[] { "검은 냥이", "치즈 태비", "하트 백냥", "삼색 냥이", "실버 태비", "고등어냥", "샴 고양이", "턱시도냥", "랙돌", "블루 숏헤어", "골드 셰이드", "실버 셰이드", "데본 블랙", "데본 왼마스크", "황우이" },
             Cursors = new[] { "시스템 기본", "레이저 포인트", "말린 생선", "털실 공", "깃털 낚시대", "장난감 쥐", "사용자 이미지" },
             Sizes = new[] { "작게", "보통", "크게" },
             StudioActions = new[] { "세수하기", "꾹꾹이", "점프 덮치기", "야옹", "왼발 펀치", "오른발 펀치", "양발 펀치", "구르기", "신난 회전", "어질 꽈당", "낮잠 자기", "기지개 기상" },
-            QuickChips = new[] { "세수", "꾹꾹이", "3연타" }
+            QuickChips = new[] { "세수", "꾹꾹이", "3연타" },
+            MoreEffects = "더 많은 효과",
+            MoreActions = new[] { "쓰담쓰담", "깜짝 점프", "귀 긁기", "나비 잡기", "털실 안기", "바쁜 빙글" },
+            BaseActions = new[] { "대기", "앉기", "엎드리기" },
+            ActionHints = new[] {
+                "앉아 쉴 때 무작위", "앉아 쉴 때 무작위", "멀면 자동 도약", "볼륨 키 / 설정",
+                "왼쪽 클릭", "오른쪽 클릭", "좌우 동시 클릭", "마우스 휠",
+                "3회 정도 흔들기", "세게 4회", "약 10초 정지", "이동 / 클릭",
+                "천천히 쓰다듬기", "빠르게 다가가기", "앉아 쉴 때 무작위", "앉아 쉴 때 무작위",
+                "왼쪽 드래그로 들기", "OS 사용 중", "기본 / 정지", "정지 후 1.5초", "오래 쉬면"
+            },
+            ActionFootnote = "버튼은 데스크톱 고양이도 움직입니다(일시정지 시 무대만). 무대 클릭은 왼발 미리보기. 마우스 이동 시 따라가고, 커서가 숨으면 도망갔다 돌아옵니다. 도약 버튼은 제자리, 자동만 진짜 도약.",
         }
     };
 
@@ -243,6 +315,11 @@ sealed class Locale
                 throw new InvalidOperationException("Studio action mismatch for locale " + i);
             if (loc.Sizes == null || loc.Sizes.Length != 3)
                 throw new InvalidOperationException("Size label mismatch for locale " + i);
+            if (String.IsNullOrEmpty(loc.AutoStartLabel) || String.IsNullOrEmpty(loc.AutoStartFailed))
+                throw new InvalidOperationException("Auto-start label missing for locale " + i);
+            if (loc.MoreActions == null || loc.MoreActions.Length != 6 || loc.BaseActions == null || loc.BaseActions.Length != 3 ||
+                loc.ActionHints == null || loc.ActionHints.Length != 21 || String.IsNullOrEmpty(loc.ActionFootnote))
+                throw new InvalidOperationException("Action trigger labels missing for locale " + i);
         }
     }
 }
