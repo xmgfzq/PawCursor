@@ -132,7 +132,10 @@ partial class DesktopCat : Form
     readonly HashSet<string> seen = new HashSet<string>();
     readonly string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PawCursor", "settings.txt");
     static readonly int TestFrames = 512 + 24 * coats.Length;
-    bool paused, ready, drawing, started, yarn = true, hideFromCapture = true, laserTrail = true, toyReaction = true, outline = true, autoStart;
+    // Release defaults mirror the author's daily setup (Huang Wuyi small,
+    // Playful, capture-hide on, auto-start on, 35% volume) so a clean install
+    // behaves like the published 1.6 build; every item remains editable.
+    bool paused, ready, drawing, started, yarn = true, hideFromCapture = true, laserTrail = true, toyReaction = true, outline = true, autoStart = true;
     readonly CursorHideWatch cursorWatch = new CursorHideWatch();
     bool away, hasPointer;
     Point lastPointer, awayTarget;
@@ -330,9 +333,10 @@ partial class DesktopCat : Form
             else if (File.Exists(legacy))
                 source = legacy;
         }
-        // Fresh installs get 2.2's Smart companion; existing 1.5.4 settings
-        // keep the old close-following feel (Playful) until the user opts in.
-        spot = File.Exists(source) ? Partner.Playful : Partner.Smart;
+        // Both fresh installs and upgraded 1.5.4 settings start on Playful,
+        // the close-following behaviour the author uses daily. Smart is opt-in
+        // from the Interact settings page.
+        spot = Partner.Playful;
         if (!test && File.Exists(source))
         {
             try

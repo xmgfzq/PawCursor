@@ -1,6 +1,6 @@
-> **Windows 1.6 本地测试版（未上传 GitHub）**：在 1.5.4 定制版基础上加入 2.2 的互动功能（智能陪伴 / 贴身互动 / 靠边休息、跟随距离、拖选时跟远或侧跳推毛线、松手拍爪、飞扑/贴近三圈转晕、F2/3 秒取点、减少动作、全屏自动收起、暂停快捷键）；隐藏光标与全屏自动收起都改为跑出/跑回过渡；“互动”和“音效设置”合并为 4 个页签之一，控制台保持 732×520，设置页按使用目的重排为一张面板三个分区（陪伴方式 / 行为与隐私 / 声音与界面）；贴身模式拖选会腾空跳到拖动方向垂直的一侧平行推毛线（靠边自动换边、无站立前后摇）、短距离即跟、绕圈会跟、连续滚轮保持滚动状态并周期腾空跳跃；保留 21 动作图鉴、描边、截图隐身、开机自启与 15 种花色（含黄五一、德文×2）。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.6 节；旧设置升级默认贴身互动，全新安装默认智能陪伴。
+> **Windows 1.6 正式版（v1.6.0-huangwuyi）**：在 1.5.4 定制版基础上加入 2.2 的互动陪伴（智能陪伴 / 贴身互动 / 靠边休息、跟随距离、拖选侧跳推毛线、松手拍爪、飞扑/贴近三圈转晕、F2/3 秒取点、减少动作、全屏自动收起、暂停快捷键）；隐藏光标与全屏自动收起都改为跑出/跑回过渡；“互动”和“音效设置”合并为 4 个页签之一，控制台保持 732×520，设置页按使用目的重排为一张面板三个分区（陪伴方式 / 行为与隐私 / 声音与界面）；贴身模式拖选会腾空跳到拖动方向垂直的一侧平行推毛线（靠边自动换边、无站立前后摇）、短距离即跟、绕圈会跟、连续滚轮保持滚动状态并周期腾空跳跃；保留 21 动作图鉴、描边、截图隐身、开机自启与 15 种花色（含黄五一、德文×2）。**发布默认值**与作者日常配置一致，仅音量固定为 35%：全新安装默认黄五一小号、贴身互动、35% 音量、描边开、截图隐身开、开机自启开。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.6 节。 [⬇️ 下载 v1.6.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.6.0-huangwuyi)
 
-> **macOS / Linux 黄五一版（基于 2.2）**：已发布 [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi) 与 [Linux / Ubuntu 26.04 版](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux)，首次启动默认黄五一（小号）；界面和动作为 2.2 新版，与你当前 Windows 1.5.4 定制版不同。详见 [Mac 安装说明](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md) 和 [Linux 安装说明](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md)。
+> **macOS / Linux 黄五一版（基于 2.2）**：已发布 [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi) 与 [Linux / Ubuntu 26.04 版](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux)，首次启动默认黄五一（小号）；界面和动作为 2.2 新版，与 Windows 1.6 的 1.5.4 定制引擎不同。详见 [Mac 安装说明](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md) 和 [Linux 安装说明](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md)。
 
 > **黄五一**（基于 [miniongk/PawCursor](https://github.com/miniongk/PawCursor) v1.5.4）：新增描边开关、德文·纯黑 / 德文·左眼罩 / 黄五一三种花色，保留暖褐描边/接缝；黄五一采用当前已烘焙的外观（大黑眼罩、额斑、双鼻斑、宽白下颊、腹底黑斑、右前爪大斑、左右近爪点等，默认隐藏嘴巴）。系统指针隐藏时小猫会自然跑出屏幕、指针恢复后再跑回来；新增开机自启动开关。**动作预览一次展示全部 21 个动作/效果，并逐项标注真实触发方式**，难等的隐藏效果可以直接点按钮演示。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md)。
 
@@ -13,7 +13,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Release](https://img.shields.io/badge/Release-v1.5.4%20%E9%BB%84%E4%BA%94%E4%B8%80-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.6.0%20%E9%BB%84%E4%BA%94%E4%B8%80-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -21,7 +21,7 @@
 
 <br/>
 
-**[⬇️ 直接下载 PawCursor.exe（黄五一，v1.5.4）](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 下载压缩包](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ 直接下载 PawCursor.exe（黄五一，v1.6.0）](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 下载压缩包](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -63,12 +63,14 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 告别粗糙的任务栏右键菜单！随时按全局快捷键 **`Alt + P`**（或 `Alt + 中键`、单击托盘猫头）即可呼出无边框圆角控制面板：
 
 - 左侧内置 **60fps 真实 3D 互动舞台**，切花色、换指针、点预览、视线跟随实时可见
-- 右侧分区管理 **15 种花色（含随机换猫） / 逗猫鼠标指针（激光红点·小鱼干·毛线球·逗猫羽毛·小老鼠·自定义导入） / 21 项动作图鉴（逐项标注触发方式） / 音量·毛线球·截图隐身·开机自动启动·5 国语言**
+- 4 个页签：**外观花色**（15 种花色 + 体型）/ **鼠标指针**（激光红点·小鱼干·毛线球·逗猫羽毛·小老鼠·自定义导入）/ **动作预览**（21 项动作图鉴，逐项标注触发方式）/ **互动设置**（陪伴方式、跟随距离、固定位置、行为与隐私、音量、界面语言）
+- 1.6 起控制台保持 **732×520**，互动设置按用途重排为「陪伴方式 / 行为与隐私 / 声音与界面」三个分区
 - 原生自动适配 **Windows 浅色 / 深色主题** 与 **100% ~ 200% 多屏高 DPI**
 
 <div align="center">
   <img src="docs/studio.png" alt="PawCursor Studio 浅色中文与深色英文界面对比" width="900"/>
   <img src="docs/local-studio-actions.png" alt="动作图鉴：全部 21 个动作/效果及触发方式" width="900"/>
+  <img src="docs/local-studio-settings.png" alt="1.6 互动设置：陪伴方式 / 行为与隐私 / 声音与界面" width="900"/>
 </div>
 
 ---
@@ -86,6 +88,20 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 
 ---
 
+## 🆕 1.6 新增：2.2 互动陪伴
+
+- **三种陪伴方式**：智能陪伴（保持距离、松手才拍爪、滚动翻一圈、拖选跟远）/ 贴身互动（紧跟鼠标，骑在拖选侧上方推毛线）/ 靠边休息（左上/右上/左下/右下/自由定位，可摸头）。
+- **跟随距离**：近一点 / 适中 / 多留空间；支持 3 秒倒计时取点或控制台聚焦时按 `F2` 取点。
+- **拖选文字推毛线（贴身互动）**：拖动时小猫会做一个腾空跳跃，跳到与拖动方向垂直的一侧（横向拖默认上方，竖向拖默认左侧；靠近屏幕边缘自动改跳远离边缘的一侧），再保持这个偏移平行推毛线球，不挡选区和手；在文本光标上按下不会先挥爪。
+- **连续滚轮**：保持滚动姿态，约每两圈直接叠加一次腾空跳跃，落地立刻继续滚；没有站立前摇/后摇和停顿。
+- **转晕**：智能陪伴下贴近小猫小范围连续绕 3 圈才会转晕（单圈/大圈不会）；任何模式猛甩 4 下仍会转晕。
+- **减少动作**：强制安静智能跟随，关闭点击/滚轮/飞扑/抚摸/随机小动作与音效。
+- **全屏时自动收起**（默认关闭）：前台全屏时小猫跑出屏幕，退出后跑回；与隐藏光标独立，全屏优先。
+- **暂停快捷键**：默认 `Alt+Shift+P`，可改 `Ctrl+Alt+P` 或关闭；`Alt+P` / `Alt+中键` / 托盘猫头打开控制台保持不变。
+- 详细行为、设置字段和兼容性见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.6 节。
+
+---
+
 ## 🎮 互动玩法速查
 
 | 你的操作 | 小猫的真实反应 |
@@ -95,10 +111,13 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 | **鼠标拉得很远** | 加速助跑进入扑击距离，按自然概率顿一下俯身蓄力 → 抛物线飞扑到光标旁 |
 | **极高速直冲安静的小猫** | 触发稀有彩蛋：瞬间小弓背轻跳半步 + 飞机耳 + 炸毛竖尾 + 瞳孔放大 |
 | **点击左键 / 右键 / 中键** | 左爪、右爪或双爪举到脸旁蓄力划弧拍下，落爪时播放音效与冲击线 |
-| **按住左键拖动** | 压低身子抱住粉色毛线球并交替轻拍，松手放开（可在 Studio 关闭） |
-| **滚动鼠标滚轮** | 团成一球优雅前滚翻 |
+| **按住左键拖动** | 压低身子抱住粉色毛线球并交替轻拍，松手放开（可在 Studio 关闭）；贴身互动下拖选文字会先腾空跳到拖动方向垂直的一侧再平行推球 |
+| **滚动鼠标滚轮** | 团成一球翻滚；连续滚动时约每两圈在滚动姿态中腾空跳一下，落地立刻继续滚 |
+| **贴近绕猫画圈** | 智能陪伴下贴近小范围连续 3 圈才转晕；贴身互动会一直跟着鼠标转 |
 | **按键盘音量键** | 抬头张嘴喵叫并弹出 `MEOW!` 漫画气泡 |
 | **左右轻晃 / 快速狂晃鼠标** | 开心转圈飘爱心 / 转晕跌倒仰肚绕晕星 |
+| **按 `Alt+Shift+P`** | 暂停 / 继续陪伴（可在 互动设置 改为 `Ctrl+Alt+P` 或关闭） |
+| **系统隐藏指针 / 前台全屏** | 小猫跑出屏幕，指针恢复或退出全屏后再从屏幕外跑回来 |
 | **停下鼠标片刻** | 保持自然朝向站立 → 端坐（近处晃鼠标会光转头盯着看，偶尔洗脸/踩奶/轻拍/挠耳朵/扑蝴蝶）→ 趴下入睡飘 `Zzz` |
 | **睡着后轻碰几像素 / 大幅移动** | 轻碰仅耳尖微动、睁条眼缝偷瞄一眼继续睡；明显移动后大伸懒腰打哈欠醒来 |
 
@@ -107,10 +126,14 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 ## 🚀 快速开始
 
 1. 直接下载 [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)，或下载完整压缩包 [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)（支持 Windows 10 / 11 x64，依赖系统自带 .NET Framework 4.8）。
-2. 解压后直接双击 **`PawCursor.exe`**，无需安装、无需管理员权限。**首次启动默认选中「黄五一」（小号）**，无需任何配置即可看到同款外观；可在 Studio → 外观花色切换其他花色或体型。
+2. 解压后直接双击 **`PawCursor.exe`**，无需安装、无需管理员权限。**首次启动（没有 `settings.txt`）默认**：黄五一（小号）、**贴身互动**、**35% 音量**、描边开、拖动毛线球、截图隐身开、**开机自启开**；全部可在 **互动设置** 里改。已有 `settings.txt` 的老用户保持自己的花色/音量/模式等设置。
 3. 随时按 **`Alt + P`**（或 **`Alt + 鼠标中键`**、单击托盘猫头）呼出 **PawCursor Studio** 控制面板：
    - 点击右上角 `×` 或按 `Esc` 仅隐藏面板，小猫继续在桌面陪伴；
    - 点击左下角 **退出 PawCursor**（或双击托盘图标）完全退出程序。
+4. **从旧版升级（v1.5.4 / 更早）**：PawCursor 是单文件程序，设置单独保存在 `%LOCALAPPDATA%\PawCursor\settings.txt`，**直接覆盖 exe 不会丢设置**。推荐做法：
+   - 先退出旧版（托盘图标双击、或 Studio → 退出 PawCursor），把新版 `PawCursor.exe` 覆盖到旧 exe 同一路径后启动；或者
+   - 直接双击新版 `PawCursor.exe`，旧版会收到退出信号自动关闭；确认新版运行后，再删除旧 exe。
+   - 启动时程序会把开机自启的注册表路径自动修正为新 exe 位置（若旧版路径还在且仍开启自启，请确认启动项已指向新版；也可在 互动设置 关闭再打开一次「开机自启」）。旧设置文件会自动迁移，新功能默认贴身互动。
 
 > 💡 动画在无焦点、鼠标穿透的透明置顶层绘制，不影响任何点击与办公操作。独占全屏游戏可能遮挡小猫；隐藏系统光标的应用会让小猫自己跑出屏幕，光标恢复后再跑回来。
 
@@ -118,9 +141,9 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 
 ## 🔒 音效与隐私
 
-默认音量为 `35%`，可随时静音。程序仅响应本机鼠标、滚轮、音量键与系统光标状态，所有 3D 渲染与音效均 100% 本地完成——**不记录轨迹、不发起任何网络请求**；默认不写注册表、不添加开机启动项，只有你在设置里打开「开机自动启动」时，才会写入当前用户启动项 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `PawCursor` 值（关闭时删除）。开启逗猫指针时仅临时替换内存中的主箭头光标，切回默认、暂停或退出时自动瞬间恢复系统原生指针。
+默认音量为 `35%`，可随时静音。程序仅响应本机鼠标、滚轮、音量键与系统光标状态，所有 3D 渲染与音效均 100% 本地完成——**不记录轨迹、不发起任何网络请求**。1.6 起首次启动默认开启「开机自动启动」（与作者配置一致），会在当前用户启动项 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 写入 `PawCursor` 值；可在 **互动设置 → 行为与隐私** 关闭，关闭时自动删除该值。开启逗猫指针时仅临时替换内存中的主箭头光标，切回默认、暂停或退出时自动瞬间恢复系统原生指针。
 
-偏好设置仅保存在 `%LOCALAPPDATA%\PawCursor\settings.txt`。
+偏好设置仅保存在 `%LOCALAPPDATA%\PawCursor\settings.txt`；覆盖/更换 exe 不会修改它。全屏自动收起默认关闭，需要时在互动设置打开。
 
 ---
 

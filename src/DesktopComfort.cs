@@ -10,8 +10,8 @@ partial class DesktopCat
 {
     bool pauseRegistered, reducedMotion, fullscreen, fullscreenAway, systemMenu;
     bool middleShortcut=true, studioShortcut=true, hideFullscreen, findSpace;
-    int spot=Partner.Smart, distance, pauseKey=1;
-    Point pin;
+    int spot=Partner.Playful, distance, pauseKey=1;
+    Point pin = new Point(2474, 71);
     double checkScreenAt, inspectAt;
     RectangleF caret;
     IntPtr foreground;

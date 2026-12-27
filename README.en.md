@@ -1,6 +1,8 @@
+> **Windows 1.6 release (v1.6.0-huangwuyi)**: builds on the 1.5.4 custom edition with the 2.2 companion features (Smart / Playful / Rest modes, follow distance, side-hop yarn drag, release-to-swat, pounce and close 3-lap orbit, F2 / 3-second pinning, calm mode, full-screen auto-hide, pause hotkey). Hidden-pointer and full-screen auto-hide both use an animated run-out/run-in. "Interact" and "Sound settings" are merged into one of 4 tabs; Studio stays at **732×520** with a purpose-based settings panel (Companion / Behavior & privacy / Sound & interface). Playful text-drag makes a real airborne hop perpendicular to the drag direction (auto-picks the side away from a screen edge) and pushes the yarn ball in parallel; continuous scrolling keeps the roll pose and overlays a real hop every couple of turns. All 21 action cards, outline toggle, capture hiding, auto-start and 15 coats (including Huang Wuyi and both Devons) remain. **Release defaults match the author's daily setup, with volume fixed at 35%**: fresh installs start on Huang Wuyi (small), Playful, 35% volume, outline on, capture hiding on and launch-at-startup on. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md) §1.6. [⬇️ Download v1.6.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.6.0-huangwuyi)
+
 > **Huang Wuyi for macOS / Linux (based on 2.2)**: a [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi) and a [Linux / Ubuntu 26.04 build](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux) are available; both start on Huang Wuyi (small) and use the 2.2 UI/actions. See [macOS install notes](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md) and [Linux install notes](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md).
 
-> **Huang Wuyi** (based on [miniongk/PawCursor](https://github.com/miniongk/PawCursor) v1.5.4): This version adds an Outline toggle, three coats (Devon Black, Devon Left Mask, Huang Wuyi), warm-brown outline/seam colors, and the baked current Huang Wuyi look (large tilted black eye masks, forehead patches, paired nose spots, wide white lower cheeks, underside belly patch, right paw patch, near-paw dots, and a hidden mouth by default). It restores the hidden-pointer behavior as a natural run off-screen and back, adds a launch-at-Windows-startup toggle, and shows **all 21 actions/effects with real trigger instructions** in Studio's Actions tab; hard-to-wait hidden effects can be played with a button. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md).
+> **Huang Wuyi** (based on [miniongk/PawCursor](https://github.com/miniongk/PawCursor) v1.5.4): This Windows edition adds an Outline toggle, three coats (Devon Black, Devon Left Mask, Huang Wuyi), warm-brown outline/seam colors, and the baked current Huang Wuyi look (large tilted black eye masks, forehead patches, paired nose spots, wide white lower cheeks, underside belly patch, right paw patch, near-paw dots, and a hidden mouth by default). It restores the hidden-pointer behavior as a natural run off-screen and back, adds launch-at-startup, and shows **all 21 actions/effects with real trigger instructions** in Studio's Actions tab; hard-to-wait hidden effects can be played with a button. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md).
 
 <div align="center">
 
@@ -11,7 +13,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 [简体中文](README.md) · **English**
 
-[![Release](https://img.shields.io/badge/Release-v1.5.4%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.6.0%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -19,7 +21,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 <br/>
 
-**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.5.4)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.6.0)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -61,12 +63,14 @@ Real-time articulated 3D projection with **C1 polynomial smooth-max limb fusion*
 No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt + Middle-Click`, or click the tray icon) to open the frameless rounded Studio window:
 
 - **Live 60fps 3D Interactive Stage** on the left — preview coats, toy cursors, gestures, and live eye-tracking
-- Clean tabbed layout for **15 Coats (+ Surprise Me) & Size / Toy Cursor Pointers (Laser Dot, Dried Fish, Yarn Ball, Feather, Toy Mouse & Custom Import) / 21 Action Cards with real triggers / Volume, Yarn, Capture Hide, Launch at Startup & 5 Languages**
+- 4 tabs: **Coats** (15 coats + size) / **Cursor** (Laser Dot, Dried Fish, Yarn Ball, Feather, Toy Mouse & Custom Import) / **Actions** (21 action cards with real triggers) / **Interact** (companion mode, follow distance, fixed position, behavior & privacy, volume, language)
+- Studio stays at **732×520**; the 1.6 Interact tab is one compact panel grouped by purpose: Companion / Behavior & privacy / Sound & interface
 - Automatic **Windows Light & Dark theme** adaptation and crisp **100%–200% multi-monitor HiDPI** rendering
 
 <div align="center">
   <img src="docs/studio.png" alt="PawCursor Studio Light (Chinese) and Dark (English) mode showcase" width="900"/>
   <img src="docs/local-studio-actions.png" alt="All 21 actions/effects with their real trigger hints" width="900"/>
+  <img src="docs/local-studio-settings.png" alt="1.6 Interact settings: Companion / Behavior & privacy / Sound & interface" width="900"/>
 </div>
 
 ---
@@ -84,6 +88,20 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 
 ---
 
+## 🆕 New in 1.6: 2.2 Companion Features
+
+- **Three companion modes**: Smart (keeps distance, swats on release, one roll per scroll burst, follows wider on text drag) / Playful (follows closely, hops aside while pushing the yarn ball) / Rest (fixed corners or custom pin; petting still works).
+- **Follow distance**: Close / Medium / Extra space; pin with a 3-second countdown or `F2` while Studio is focused.
+- **Playful text-drag with yarn**: the cat makes a real airborne hop perpendicular to the drag direction (above for a horizontal drag, left for a vertical one; near a screen edge it automatically picks the side away from that edge), then pushes the yarn ball in parallel so the selection stays visible. No press-time swat over a text cursor.
+- **Continuous scrolling**: keeps the rolling pose and overlays a real airborne hop about every two turns, landing straight back into the roll with no standing wind-up/recovery or dead pause.
+- **Dizzy orbit (Smart)**: three close laps around a mostly stationary cat trigger the dizzy fall; one lap or wide circles do not. A hard 4-shake still triggers dizziness in any mode.
+- **Calm mode**: quiet Smart following; ignores clicks, scroll, pounces, petting, idle quirks and audio.
+- **Full-screen auto-hide** (off by default): the cat runs off-screen when a foreground app covers the monitor, and runs back in on exit; independent of hidden-pointer logic, full-screen wins when both apply.
+- **Pause hotkey**: default `Alt+Shift+P`, configurable to `Ctrl+Alt+P` or off. `Alt+P` / `Alt+Middle-Click` / tray icon still open Studio.
+- Full behavior, settings fields and compatibility notes: [LOCAL_CHANGES.md](LOCAL_CHANGES.md) §1.6.
+
+---
+
 ## 🎮 Interactive Guide
 
 | Your Input | Kitten Reaction |
@@ -93,10 +111,13 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 | **Move mouse very far away** | Sprints into striking range, then probabilistically pauses in a hunter crouch and leaps parabolically onto your cursor |
 | **Dart cursor rapidly right onto resting cat** | Rare Easter egg: startled arched-back mini-hop, airplane ears, puffed tail & dilated hunter pupils |
 | **Left / Right / Middle click** | Winds up left, right, or both paws and arc-swats onto cursor with sound & comic impact rays |
-| **Left-click & drag** | Crouches and playfully bats a rolling pink yarn ball (toggleable in Studio) |
-| **Scroll mouse wheel** | Tucks into a ball and somersault-rolls |
+| **Left-click & drag** | Crouches and playfully bats a rolling pink yarn ball (toggleable in Studio); in Playful mode, dragging over text first hops perpendicular to the drag and pushes the ball from that side |
+| **Scroll mouse wheel** | Tucks into a ball and somersault-rolls; continuous scrolling adds a real airborne hop about every two turns and continues rolling immediately |
+| **Circle close around the cat** | Smart: three close laps make it dizzy; Playful keeps following the pointer instead of freezing |
 | **Press volume keys** | Looks up, meows aloud & pops a `MEOW!` speech bubble |
 | **Gentle / Rapid mouse shake** | Happy 360° spin with hearts / Dizzy tumble onto belly with orbiting stars |
+| **Press `Alt+Shift+P`** | Pause / resume the companion (configurable in Interact settings) |
+| **System pointer hides / full-screen app** | The cat runs off-screen and runs back in after the pointer returns or full screen ends |
 | **Pause mouse** | Keeps natural arrival angle → sits (watches nearby cursor moves; occasionally washes, kneads, pokes, scratches ear or bats invisible butterflies) → curls up & sleeps (`Zzz`) |
 | **Tiny nudge vs. clear move while asleep** | Tiny nudge triggers a lazy ear-twitch & eye-slit peek; moving away wakes it with a big stretch & yawn |
 
@@ -105,18 +126,22 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 ## 🚀 Getting Started
 
 1. Download [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe) directly, or grab the full [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) (Windows 10 / 11 x64, uses built-in .NET Framework 4.8).
-2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required. **Fresh installs start on Huang Wuyi (small size)**, so the same look appears immediately with no configuration; switch coats or size in Studio → Coats.
+2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required. **Fresh-install defaults (no `settings.txt`)**: Huang Wuyi (small), **Playful**, **35% volume**, outline on, yarn on, capture hiding on, **launch at startup on**; everything is editable under **Interact**. Existing `settings.txt` users keep their coats/volume/mode.
 3. Press **`Alt + P`** (or **`Alt + Middle-Click`**, or click the tray icon) anytime to open **PawCursor Studio**:
    - Closing the panel (`×` or `Esc`) hides the window while your kitten stays active on the desktop.
    - Click **Quit PawCursor** (or double-click the tray icon) to exit completely.
+4. **Upgrading from an older version (v1.5.4 or earlier)**: PawCursor is a single exe and preferences live separately in `%LOCALAPPDATA%\PawCursor\settings.txt`, so **replacing the exe keeps your settings**. Recommended:
+   - Quit the old version (tray double-click or Studio → Quit PawCursor), replace the old exe with the new one at the same path, then launch; or
+   - Launch the new `PawCursor.exe` directly — the old instance receives an exit signal and closes; once the new one is running, delete the old exe.
+   - On startup the auto-start registry value is reconciled to the running exe path (if auto-start is on). Old settings migrate automatically; the 2.2 features default to Playful.
 
 ---
 
 ## 🔒 Audio & Privacy
 
-Default volume is `35%` and can be muted anytime. PawCursor listens solely to local pointer movement, scroll wheel, volume keys, and cursor busy state. Everything is rendered and played 100% locally — **zero telemetry and zero network requests**. By default it makes no Registry edits and adds no startup entries; only when you turn on **Launch at Windows startup** does it write the `PawCursor` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` for the current user (and remove it when turned off). Toy cursors replace only the in-memory main arrow while active and automatically restore your Windows default cursor on pause or exit.
+Default volume is `35%` and can be muted anytime. PawCursor listens solely to local pointer movement, scroll wheel, volume keys, and cursor busy state. Everything is rendered and played 100% locally — **zero telemetry and zero network requests**. Starting with 1.6, **launch at startup is on by default** on a fresh install (matching the author's setup) and writes the `PawCursor` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; turn it off in **Interact → Behavior & privacy** and the value is removed. Toy cursors replace only the in-memory main arrow while active and automatically restore your Windows default cursor on pause or exit.
 
-Preferences are saved in `%LOCALAPPDATA%\PawCursor\settings.txt`.
+Preferences are saved in `%LOCALAPPDATA%\PawCursor\settings.txt`; replacing the exe does not touch them. Full-screen auto-hide is off by default and can be enabled in Interact settings.
 
 ---
 
