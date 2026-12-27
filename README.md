@@ -4,13 +4,15 @@
 
 **看台区、摇滚区，还有工位区的WMLS，你们好吗？💙**
 
-把猫咪、小熊猫、卜卜和五球请到你的 Windows、Mac 或 Linux 桌面。鼠标一动，今天的加场就开始了。
+把猫咪、小熊猫、卜卜和五球请到你的 Mac 桌面。鼠标一动，今天的加场就开始了。
+
+**本分支是 macOS 黄五一版**：基于上游 2.2.0，加入同款黄五一（第 15 位伙伴），首次启动默认 **黄五一 + 小号**。Windows 黄五一版见 [main 分支](https://github.com/xmgfzq/PawCursor/tree/main)；Linux 版暂未提供。
 
 **简体中文** · [繁體中文](README.zh-Hant.md) · [English](README.en.md)
 
-**[Windows 下载](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/PawCursor-win-x64.zip) · [macOS DMG](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/PawCursor-2.2.0-macOS-Universal.dmg) · [Mac 安装说明](macos/README.md) · [Linux 下载与说明](linux/README.md)**
+**[macOS DMG](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi/PawCursor-2.2.0-macOS-Universal.dmg) · [macOS ZIP](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi/PawCursor-2.2.0-macOS-Universal.zip) · [Mac 安装说明](macos/README.md) · [Windows 黄五一版（基于 1.5.4）](https://github.com/xmgfzq/PawCursor/releases/tag/v1.5.4-huangwuyi)**
 
-[下载与版本](https://github.com/miniongk/PawCursor/releases) · [Gitee 下载](https://gitee.com/miniongk/PawCursor/releases/tag/v2.2.0) · [看控制台](docs/studio-duo.png) · [反馈与许愿](https://github.com/miniongk/PawCursor/issues)
+[下载与版本](https://github.com/xmgfzq/PawCursor/releases) · [看控制台](docs/mac-huang-wuyi.png) · [反馈与建议](https://github.com/xmgfzq/PawCursor/issues)
 
 <img src="docs/front-row.gif" width="1280" alt="五球跟着鼠标从兽球到石球接力跳，再反向跳回来，最后一起比心。"/>
 
