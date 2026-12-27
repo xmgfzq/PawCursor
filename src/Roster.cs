@@ -66,9 +66,15 @@ internal struct Partner : IEquatable<Partner>
 internal sealed class Roster
 {
     public readonly Partner[] Slots={
-        Partner.New(Partner.Cat,0),Partner.New(Partner.Bubu,0),
+        NewDefaultCat(),Partner.New(Partner.Bubu,0),
         Partner.New(Partner.Balls,40),Partner.New(Partner.Pair,0)
     };
+    static Partner NewDefaultCat()
+    {
+        Partner p=Partner.New(Partner.Cat,Cat.HuangWuyi);
+        p.Size=0;
+        return p;
+    }
     public readonly int[] Levels={2,0,0,0};
     public int Active;
     public Partner Previous;

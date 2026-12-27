@@ -19,8 +19,8 @@ internal static class FusionChecks
     public static void Verify()
     {
         var list=Gallery();
-        Check(list.Count==53,"gallery size");
-        Check(Partner.New(0,Cat.RedPanda).Valid && Partner.New(0,Cat.Cameo).Valid &&
+        Check(list.Count==54,"gallery size");
+        Check(Partner.New(0,Cat.RedPanda).Valid && Partner.New(0,Cat.Cameo).Valid && Partner.New(0,Cat.HuangWuyi).Valid &&
             !Partner.New(0,Cat.CoatCount).Valid,"companion range");
         var db=new Roster();
         var copy=new Roster();

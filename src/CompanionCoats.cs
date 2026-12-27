@@ -4,7 +4,7 @@ using System;
 // part of the depth-tested surface, including on turns and during grooming.
 internal sealed partial class Cat
 {
-    internal const int RedPanda=12, Cameo=13, CoatCount=Cameo+1;
+    internal const int RedPanda=12, Cameo=13, HuangWuyi=14, CoatCount=HuangWuyi+1;
     readonly V[] earOrigin=new V[2], tailTangent=new V[Segments+1];
     readonly Axes[] earBasis=new Axes[2];
     readonly double[] plumeRadius=new double[Segments+1];

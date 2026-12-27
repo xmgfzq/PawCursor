@@ -3,7 +3,7 @@
 #import <ImageIO/ImageIO.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
-static const NSInteger counts[] = {14,23,16,1};
+static const NSInteger counts[] = {15,23,16,1};
 static NSInteger integer(id value, NSInteger low, NSInteger high, NSInteger fallback) {
     if (![value isKindOfClass:NSNumber.class]) return fallback;
     NSInteger v = [value integerValue];
@@ -20,8 +20,9 @@ static double pinFraction(id value) {
     if (![v isKindOfClass:NSDictionary.class]) v=nil;
     PCPick *p=[PCPick new];
     p.kind=kind;
-    p.index=integer(v[@"index"],0,counts[kind]-1,kind==PCBalls ? 15 : 0);
-    p.size=integer(v[@"size"],0,2,1);
+    // First launch starts on Huang Wuyi (coat 14), small size.
+    p.index=integer(v[@"index"],0,counts[kind]-1,kind==PCBalls ? 15 : kind==PCCat ? 14 : 0);
+    p.size=integer(v[@"size"],0,2,kind==PCCat ? 0 : 1);
     p.place=integer(v[@"place"],PCSmart,PCPlayful,PCSmart);
     p.pinX=pinFraction(v[@"x"]);
     p.pinY=pinFraction(v[@"y"]);

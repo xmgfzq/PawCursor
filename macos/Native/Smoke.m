@@ -126,14 +126,15 @@ static void testSpace(void) {
     step(15);
     check(PCSnapshot(ui.stage,@"00-stage.png"),@"standalone live stage");
     snap(@"01-cats");
-    check([model names:PCCat].count==14,@"pets gallery count");
-    for (NSInteger idx=12;idx<=13;idx++) {
+    check([model names:PCCat].count==15,@"pets gallery count");
+    check(model.live.index==14 && model.live.size==0,@"first launch starts on Huang Wuyi small");
+    for (NSInteger idx=12;idx<=14;idx++) {
         PCChoice *pet=button(root,NSSelectorFromString(@"pick:"),idx);
         check(pet!=nil && pet.art.valid,@"new pet thumbnail");
         [pet performClick:nil]; step(30);
-        check(ui.draft.index==idx && model.live.index==0,@"new pet preview");
+        check(ui.draft.index==idx && model.live.index==14,@"new pet preview");
         check([PCPick load:ui.draft.values kind:PCCat].index==idx,@"new pet settings");
-        snap(idx==12 ? @"01-red-panda" : @"01-cameo");
+        snap(idx==12 ? @"01-red-panda" : idx==13 ? @"01-cameo" : @"01-huang-wuyi");
     }
     [ui look:0]; step(2);
     NSEvent *optionClick=[NSEvent mouseEventWithType:NSEventTypeLeftMouseDown
@@ -144,7 +145,7 @@ static void testSpace(void) {
     PCChoice *coat=button(root,NSSelectorFromString(@"pick:"),3);
     check(coat!=nil,@"cat click target");
     [coat performClick:nil];
-    check(ui.draft.index==3 && model.live.index==0,@"preview is not live");
+    check(ui.draft.index==3 && model.live.index==14,@"preview is not live");
     [ui page:1];
     PCChoice *meow=button(root,NSSelectorFromString(@"play:"),4);
     check(meow!=nil,@"action click target");
@@ -177,7 +178,7 @@ static void testSpace(void) {
         snap([NSString stringWithFormat:@"08-gallery-%d",lang]);
     }
     [self dismiss]; step(4);
-    check(!window.visible && model.live.kind==0 && model.live.index==0,@"dismiss cancels draft");
+    check(!window.visible && model.live.kind==0 && model.live.index==14,@"dismiss cancels draft");
     check(self.pet.visible && !self.pet.opaque && self.pet.ignoresMouseEvents &&
         !self.pet.canBecomeKeyWindow && !self.pet.hasShadow,@"transparent desktop panel");
     check(self.pet.canvas.picture.valid && self.accessory.visible && self.accessory.ignoresMouseEvents,
