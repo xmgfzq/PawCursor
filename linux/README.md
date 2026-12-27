@@ -1,13 +1,17 @@
-# PawCursor 2.2.0 · Linux
+# PawCursor 2.2.0 · Linux · 黄五一
 
-[简体中文](#开始使用) · [English](#linux-quick-start) · [GitHub 下载 / Downloads](https://github.com/miniongk/PawCursor/releases/tag/v2.2.0) · [Gitee 下载 / Downloads](https://gitee.com/miniongk/PawCursor/releases/tag/v2.2.0)
+[简体中文](#开始使用) · [English](#linux-quick-start) · [GitHub 下载 / Downloads](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux)
 
-| CPU | Linux 2.2.0 |
+**本分支是黄五一版**：在 2.2.0 基础上加入同款黄五一（第 15 位伙伴），首次启动默认选中 **黄五一 + 小号**；界面和动作用 2.2 原生功能。Ubuntu 26.04 在 GitHub Actions 的 KWin 集成任务中安装、启动和交互测试；x64 包基于 Ubuntu 22.04 构建（glibc 2.35+），可在 Ubuntu 26.04 上运行。
+
+| CPU | Linux 2.2.0 黄五一 |
 | --- | --- |
-| x86_64 | [DEB](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/pawcursor_2.2.0_amd64.deb) · [tar.gz](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/PawCursor-2.2.0-Linux-x64.tar.gz) · [RPM](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/pawcursor-2.2.0-1.x86_64.rpm) |
-| aarch64 | [DEB](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/pawcursor_2.2.0_arm64.deb) · [tar.gz](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/PawCursor-2.2.0-Linux-arm64.tar.gz) · [RPM](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/pawcursor-2.2.0-1.aarch64.rpm) |
+| x86_64 | [DEB](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor_2.2.0_amd64.deb) · [tar.gz](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/PawCursor-2.2.0-Linux-x64.tar.gz) · [RPM](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor-2.2.0-1.x86_64.rpm) |
+| aarch64 | [DEB](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor_2.2.0_arm64.deb) · [tar.gz](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/PawCursor-2.2.0-Linux-arm64.tar.gz) · [RPM](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor-2.2.0-1.aarch64.rpm) |
 
-[SHA256SUMS-Linux.txt](https://github.com/miniongk/PawCursor/releases/download/v2.2.0/SHA256SUMS-Linux.txt) · `sha256sum --check --ignore-missing SHA256SUMS-Linux.txt`
+[SHA256SUMS-Linux.txt](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/SHA256SUMS-Linux.txt) · `sha256sum --check --ignore-missing SHA256SUMS-Linux.txt`
+
+> Ubuntu 26.04 用户：优先安装 x86_64 的 `.deb` 或使用 `tar.gz`。首次启动默认就是黄五一（小号）在控制台里选中；点「换到桌面」即可。Wayland 下透明浮层/跨应用跟随取决于桌面扩展，X11 支持完整跟随和点击穿透。
 
 ## 智能陪伴
 
@@ -22,7 +26,7 @@
 - **Ubuntu、Debian 系**　用软件安装器打开对应的 `.deb`。也可以进入下载目录执行 `sudo apt install ./pawcursor_2.2.0_amd64.deb`，ARM64 改成 `arm64`。
 - **Fedora、openSUSE 系**　用软件安装器打开 `.rpm`，或用 `sudo dnf install ./pawcursor-2.2.0-1.x86_64.rpm`。openSUSE 将 `dnf` 换成 `zypper`，ARM64 将 `x86_64` 换成 `aarch64`。
 - **其他发行版**　把 `.tar.gz` 解压到可写目录，保留整个文件夹，进入后运行 `./PawCursor`。需要 glibc 2.35 或更高版本、GTK 3、X11、XCB、Xi、Xext、libjson-c.so.5、libpulse 和支持 PulseAudio 协议的音频服务。下文中的 `pawcursor` 换成 `./PawCursor` 即可。
-- **第一次打开**　点伙伴，在预览区移动和点击鼠标，试试「动作」和「指针」，最后点「换到桌面」。再次启动程序就能打开控制台。设置保存在 `~/.config/pawcursor` 或 `$XDG_CONFIG_HOME/pawcursor`。
+- **第一次打开**　控制台默认已选中 **黄五一（小号）**；在预览区移动和点击鼠标，试试「动作」和「指针」，然后点「换到桌面」。再次启动程序就能打开控制台。设置保存在 `~/.config/pawcursor` 或 `$XDG_CONFIG_HOME/pawcursor`。黄五一在「伙伴 → 猫咪与小熊猫」最后一排，也可选其他 14 位伙伴。
 
 | 桌面 | 互动方式 |
 | --- | --- |
