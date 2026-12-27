@@ -1,3 +1,5 @@
+> **Huang Wuyi for macOS (based on 2.2)**: a [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi) is available; it starts on Huang Wuyi (small) and uses the 2.2 UI/actions. See [macOS install notes](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md).
+
 > **Huang Wuyi** (based on [miniongk/PawCursor](https://github.com/miniongk/PawCursor) v1.5.4): This version adds an Outline toggle, three coats (Devon Black, Devon Left Mask, Huang Wuyi), warm-brown outline/seam colors, and the baked current Huang Wuyi look (large tilted black eye masks, forehead patches, paired nose spots, wide white lower cheeks, underside belly patch, right paw patch, near-paw dots, and a hidden mouth by default). It restores the hidden-pointer behavior as a natural run off-screen and back, adds a launch-at-Windows-startup toggle, and shows **all 21 actions/effects with real trigger instructions** in Studio's Actions tab; hard-to-wait hidden effects can be played with a button. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md).
 
 <div align="center">

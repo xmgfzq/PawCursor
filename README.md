@@ -1,3 +1,5 @@
+> **macOS 黄五一版（基于 2.2）**：已发布 [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi)，首次启动默认黄五一（小号）；界面和动作为 2.2 新版，与你当前 Windows 1.5.4 定制版不同。详见 [Mac 安装说明](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md)。
+
 > **黄五一**（基于 [miniongk/PawCursor](https://github.com/miniongk/PawCursor) v1.5.4）：新增描边开关、德文·纯黑 / 德文·左眼罩 / 黄五一三种花色，保留暖褐描边/接缝；黄五一采用当前已烘焙的外观（大黑眼罩、额斑、双鼻斑、宽白下颊、腹底黑斑、右前爪大斑、左右近爪点等，默认隐藏嘴巴）。系统指针隐藏时小猫会自然跑出屏幕、指针恢复后再跑回来；新增开机自启动开关。**动作预览一次展示全部 21 个动作/效果，并逐项标注真实触发方式**，难等的隐藏效果可以直接点按钮演示。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md)。
 
 <div align="center">
