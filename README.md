@@ -6,11 +6,11 @@
 
 把猫咪、小熊猫、卜卜和五球请到你的 Mac 桌面。鼠标一动，今天的加场就开始了。
 
-**本分支是 macOS 黄五一版**：基于上游 2.2.0，加入同款黄五一（第 15 位伙伴），首次启动默认 **黄五一 + 小号**。Windows 黄五一版见 [main 分支](https://github.com/xmgfzq/PawCursor/tree/main)；Linux 版暂未提供。
+**本分支是 macOS 黄五一版**：基于上游 2.2.0，加入同款黄五一（第 15 位伙伴），首次启动默认 **黄五一 + 小号**。Linux / Ubuntu 26.04 黄五一版也已发布：[Linux Release](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux) · [Linux 说明](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md)。Windows 黄五一版见 [main 分支](https://github.com/xmgfzq/PawCursor/tree/main)。
 
 **简体中文** · [繁體中文](README.zh-Hant.md) · [English](README.en.md)
 
-**[macOS DMG](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi/PawCursor-2.2.0-macOS-Universal.dmg) · [macOS ZIP](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi/PawCursor-2.2.0-macOS-Universal.zip) · [Mac 安装说明](macos/README.md) · [Windows 黄五一版（基于 1.5.4）](https://github.com/xmgfzq/PawCursor/releases/tag/v1.5.4-huangwuyi)**
+**[macOS DMG](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi/PawCursor-2.2.0-macOS-Universal.dmg) · [macOS ZIP](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi/PawCursor-2.2.0-macOS-Universal.zip) · [Mac 安装说明](macos/README.md) · [Linux DEB（Ubuntu 26.04 x64）](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor_2.2.0_amd64.deb) · [Linux 说明](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md) · [Windows 黄五一版（基于 1.5.4）](https://github.com/xmgfzq/PawCursor/releases/tag/v1.5.4-huangwuyi)**
 
 [下载与版本](https://github.com/xmgfzq/PawCursor/releases) · [看控制台](docs/mac-huang-wuyi.png) · [反馈与建议](https://github.com/xmgfzq/PawCursor/issues)
 
