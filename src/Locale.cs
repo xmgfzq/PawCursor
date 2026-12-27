@@ -7,7 +7,12 @@ sealed class Locale
 
     public string TrayText;
     public string StudioTitle, StageTitle, HotkeyHint;
-    public string TabLook, TabCursor, TabActions, TabSettings;
+    public string TabLook, TabCursor, TabActions, TabSettings, TabInteract;
+    public string CompanionSection, ModePlay, ModeSmart, ModePark;
+    public string ModePlayTip, ModeSmartTip, ModeParkTip;
+    public string FollowSpace, PositionLabel, PinShort, PinLater;
+    public string ReduceLabel, FullscreenLabel, PauseKeyLabel;
+    public string[] Distances, Corners, PauseKeys;
     public string CoatSection, RandomCoat, SizeSection, VolumeSection, YarnLabel, CaptureHideLabel, OutlineLabel, LanguageSection;
     public string AutoStartLabel, AutoStartFailed;
     public string CursorSection, CursorSafeNote, CursorImport, LaserTrailLabel, ToyReactionLabel, CursorDialogTitle;
@@ -28,6 +33,15 @@ sealed class Locale
             TabCursor = "鼠标指针",
             TabActions = "动作预览",
             TabSettings = "音效设置",
+            TabInteract = "互动",
+            CompanionSection = "陪伴方式",
+            ModePlay = "贴身互动", ModeSmart = "智能陪伴", ModePark = "靠边休息",
+            ModePlayTip = "紧跟鼠标，点按、滚动都有回应",
+            ModeSmartTip = "保持距离；松手才拍爪，滚动翻一圈，拖选时等你",
+            ModeParkTip = "留在选定位置，偶尔眨眼、打盹",
+            FollowSpace = "跟随距离", PositionLabel = "固定位置",
+            PinShort = "移动鼠标，按 F2 取点", PinLater = "3 秒后取点",
+            ReduceLabel = "减少动作，安静陪伴", FullscreenLabel = "全屏时自动收起", PauseKeyLabel = "暂停键",
             CoatSection = "选择花色",
             RandomCoat = "随机换一只",
             SizeSection = "猫咪体型",
@@ -54,19 +68,22 @@ sealed class Locale
             Coats = new[] { "黑猫", "橘猫", "白猫·灰心", "三花", "美短银虎", "狸花", "暹罗猫", "奶牛猫", "布偶猫", "英短蓝猫", "金渐层", "银渐层", "德文·纯黑", "德文·左眼罩", "黄五一" },
             Cursors = new[] { "系统默认", "激光红点", "小鱼干", "毛线球", "逗猫羽毛", "小老鼠", "自定义指针" },
             Sizes = new[] { "小号", "中号", "大号" },
+            Distances = new[] { "近一点", "适中", "多留空间" },
+            Corners = new[] { "左上", "右上", "左下", "右下", "自由定位" },
+            PauseKeys = new[] { "关闭", "Alt+Shift+P", "Ctrl+Alt+P" },
             StudioActions = new[] { "洗脸", "踩奶", "飞扑跳跃", "喵一声", "左爪拍击", "右爪拍击", "双爪拍击", "团身翻滚", "开心转圈", "转晕跌倒", "睡觉打盹", "伸懒腰醒来" },
             QuickChips = new[] { "洗脸", "踩奶", "三连拍" },
             MoreEffects = "更多效果",
             MoreActions = new[] { "抚摸呼噜", "受惊小跳", "挠耳朵", "抓蝴蝶", "抱毛线球", "忙碌转圈" },
             BaseActions = new[] { "待机", "坐下", "趴下" },
             ActionHints = new[] {
-                "坐着休息时随机", "坐着休息时随机", "离得远自动扑", "音量键 / 音量档位",
+                "坐着休息时随机", "坐着休息时随机", "甩远停住 / 自动扑", "音量键 / 音量档位",
                 "左键单击", "右键单击", "左右键同按", "鼠标滚轮",
-                "来回甩约 3 次", "猛甩 4 下", "静止约 10 秒", "移动 / 点击",
+                "来回甩约 3 次", "绕猫一圈 / 猛甩 4 下", "静止约 10 秒", "移动 / 点击",
                 "慢慢来回抚摸", "快速冲向休息的猫", "坐着休息时随机", "坐着休息时随机",
                 "按住左键拖动", "系统忙时自动", "默认 / 光标停下", "光标停下约 1.5 秒", "坐久 / 静止更久"
             },
-            ActionFootnote = "按钮同时驱动桌面猫（暂停仅舞台）；点击舞台＝左爪预览。移动鼠标会跟随/小跑；隐藏光标跑开、恢复后跑回。飞扑按钮原地，自动才真扑。",
+            ActionFootnote = "按钮同时驱动桌面猫（暂停仅舞台）；点击舞台＝左爪预览。移动鼠标跟随/小跑；隐藏光标跑开、恢复后跑回。飞扑按钮原地，甩远停住才真扑；途中点一下落地补拍；绕猫一圈会转晕。",
         },
         // 1: Traditional Chinese (zh-TW)
         new Locale
@@ -79,6 +96,15 @@ sealed class Locale
             TabCursor = "滑鼠指標",
             TabActions = "動作預覽",
             TabSettings = "音效設定",
+            TabInteract = "互動",
+            CompanionSection = "陪伴方式",
+            ModePlay = "貼身互動", ModeSmart = "智慧陪伴", ModePark = "靠邊休息",
+            ModePlayTip = "緊跟滑鼠，點按、捲動都有回應",
+            ModeSmartTip = "保持距離；鬆手才拍爪，捲動翻一圈，拖選時等你",
+            ModeParkTip = "留在選定位置，偶爾眨眼、打盹",
+            FollowSpace = "跟隨距離", PositionLabel = "固定位置",
+            PinShort = "移動滑鼠，按 F2 取點", PinLater = "3 秒後取點",
+            ReduceLabel = "減少動作，安靜陪伴", FullscreenLabel = "全螢幕時自動收起", PauseKeyLabel = "暫停鍵",
             CoatSection = "選擇花色",
             RandomCoat = "隨機換一隻",
             SizeSection = "貓咪體型",
@@ -105,19 +131,22 @@ sealed class Locale
             Coats = new[] { "黑貓", "橘貓", "白貓·灰心", "三花", "美短銀虎", "狸花", "暹羅貓", "乳牛貓", "布偶貓", "英短藍貓", "金漸層", "銀漸層", "德文·純黑", "德文·左眼罩", "黃五一" },
             Cursors = new[] { "系統預設", "雷射紅點", "小魚乾", "毛線球", "逗貓羽毛", "小老鼠", "自訂指標" },
             Sizes = new[] { "小號", "中號", "大號" },
+            Distances = new[] { "近一點", "適中", "多留空間" },
+            Corners = new[] { "左上", "右上", "左下", "右下", "自由定位" },
+            PauseKeys = new[] { "關閉", "Alt+Shift+P", "Ctrl+Alt+P" },
             StudioActions = new[] { "洗臉", "踩奶", "飛撲跳躍", "喵一聲", "左爪拍擊", "右爪拍擊", "雙爪拍擊", "團身翻滾", "開心轉圈", "轉暈跌倒", "睡覺打盹", "伸懶腰醒來" },
             QuickChips = new[] { "洗臉", "踩奶", "三連拍" },
             MoreEffects = "更多效果",
             MoreActions = new[] { "撫摸呼嚕", "受驚小跳", "撓耳朵", "抓蝴蝶", "抱毛線球", "忙碌轉圈" },
             BaseActions = new[] { "待機", "坐下", "趴下" },
             ActionHints = new[] {
-                "坐著休息時隨機", "坐著休息時隨機", "離得遠自動撲", "音量鍵 / 音量檔位",
+                "坐著休息時隨機", "坐著休息時隨機", "甩遠停住 / 自動撲", "音量鍵 / 音量檔位",
                 "左鍵單擊", "右鍵單擊", "左右鍵同按", "滑鼠滾輪",
-                "來回甩約 3 次", "猛甩 4 下", "靜止約 10 秒", "移動 / 點擊",
+                "來回甩約 3 次", "繞貓一圈 / 猛甩 4 下", "靜止約 10 秒", "移動 / 點擊",
                 "慢慢來回撫摸", "快速衝向休息的貓", "坐著休息時隨機", "坐著休息時隨機",
                 "按住左鍵拖動", "系統忙時自動", "預設 / 游標停下", "游標停下約 1.5 秒", "坐久 / 靜止更久"
             },
-            ActionFootnote = "按鈕同時驅動桌面貓（暫停僅舞台）；點擊舞台＝左爪預覽。移動滑鼠會跟隨/小跑；隱藏游標跑開、恢復後跑回。飛撲按鈕原地，自動才真撲。",
+            ActionFootnote = "按鈕同時驅動桌面貓（暫停僅舞台）；點擊舞台＝左爪預覽。移動滑鼠跟隨/小跑；隱藏游標跑開、恢復後跑回。飛撲按鈕原地，甩遠停住才真撲；途中點一下落地補拍；繞貓一圈會轉暈。",
         },
         // 2: English (en)
         new Locale
@@ -130,6 +159,15 @@ sealed class Locale
             TabCursor = "Cursor",
             TabActions = "Actions",
             TabSettings = "Settings",
+            TabInteract = "Interact",
+            CompanionSection = "Companion mode",
+            ModePlay = "Playful", ModeSmart = "Smart", ModePark = "Rest in place",
+            ModePlayTip = "Follow closely; clicks and scrolling react",
+            ModeSmartTip = "Keep distance; release to swat, one roll per scroll, wait while dragging",
+            ModeParkTip = "Stay put, blink and nap",
+            FollowSpace = "Following distance", PositionLabel = "Fixed position",
+            PinShort = "Move pointer, press F2", PinLater = "Pin in 3s",
+            ReduceLabel = "Reduce motion, quiet company", FullscreenLabel = "Hide in full screen", PauseKeyLabel = "Pause key",
             CoatSection = "Choose Coat",
             RandomCoat = "Surprise Me",
             SizeSection = "Kitten Size",
@@ -156,19 +194,22 @@ sealed class Locale
             Coats = new[] { "Black Cat", "Orange", "White Heart", "Calico", "Silver Tabby", "Mackerel", "Siamese", "Tuxedo", "Ragdoll", "British Blue", "Golden", "Silver Mist", "Devon Black", "Devon Mask", "Huang Wuyi" },
             Cursors = new[] { "System Default", "Laser Dot", "Dried Fish", "Yarn Ball", "Feather Toy", "Toy Mouse", "Custom Image" },
             Sizes = new[] { "Small", "Medium", "Large" },
+            Distances = new[] { "Close", "Medium", "Extra space" },
+            Corners = new[] { "Top left", "Top right", "Bottom left", "Bottom right", "Place freely" },
+            PauseKeys = new[] { "Off", "Alt+Shift+P", "Ctrl+Alt+P" },
             StudioActions = new[] { "Wash Face", "Knead", "Pounce Leap", "Meow", "Left Swat", "Right Swat", "Both Swat", "Roll Over", "Happy Spin", "Dizzy Fall", "Take a Nap", "Stretch Wake" },
             QuickChips = new[] { "Wash", "Knead", "3 Swats" },
             MoreEffects = "More effects",
             MoreActions = new[] { "Pet Purr", "Startle Hop", "Ear Scratch", "Catch Butterfly", "Hold Yarn", "Busy Spinner" },
             BaseActions = new[] { "Idle", "Sit", "Lie Down" },
             ActionHints = new[] {
-                "Idle random", "Idle random", "Auto when far", "Volume keys",
+                "Idle random", "Idle random", "Flick & stop / auto", "Volume keys",
                 "Left click", "Right click", "Both click", "Mouse wheel",
-                "Shake ~3x", "Hard shake 4x", "Idle ~10s", "Move / click",
+                "Shake ~3x", "Circle cat / shake 4x", "Idle ~10s", "Move / click",
                 "Slow stroke", "Fast dash", "Idle random", "Idle random",
                 "Hold + drag", "OS busy", "Default / stop", "Stop ~1.5s", "Rest longer"
             },
-            ActionFootnote = "Buttons also drive the desktop cat (paused = stage only); stage click = left-swat preview. Move to follow/trot; hidden cursor runs away and returns. Pounce here is in place; auto-pounce leaps.",
+            ActionFootnote = "Buttons also drive the desktop cat (paused = stage only); stage click = left-swat preview. Move to follow/trot; hidden cursor runs away and returns. Pounce here is in place; flick-and-stop pounces for real; click mid-pounce for a landing swat; circle the cat to make it dizzy.",
         },
         // 3: Japanese (ja)
         new Locale
@@ -181,6 +222,15 @@ sealed class Locale
             TabCursor = "ポインタ",
             TabActions = "アクション",
             TabSettings = "設定",
+            TabInteract = "ふれあい",
+            CompanionSection = "モード",
+            ModePlay = "いっしょに遊ぶ", ModeSmart = "おまかせ", ModePark = "指定位置で休む",
+            ModePlayTip = "ポインタの近くでクリックやスクロールに反応",
+            ModeSmartTip = "距離を保ち、離すとパンチ、スクロールで1回転、ドラッグ中は待ちます",
+            ModeParkTip = "指定位置でまばたきやお昼寝",
+            FollowSpace = "ついてくる距離", PositionLabel = "固定位置",
+            PinShort = "移動して F2 で固定", PinLater = "3 秒後に固定",
+            ReduceLabel = "動きを減らして静かに", FullscreenLabel = "全画面で自動的に隠す", PauseKeyLabel = "一時停止キー",
             CoatSection = "毛色を選ぶ",
             RandomCoat = "ランダム",
             SizeSection = "サイズ",
@@ -207,19 +257,22 @@ sealed class Locale
             Coats = new[] { "黒猫", "茶トラ", "白猫ハート", "三毛猫", "アメショ", "キジトラ", "シャム猫", "ハチワレ", "ラグドール", "ブリブルー", "金シェード", "銀シェード", "デボン黒", "デボン左仮面", "黄五一" },
             Cursors = new[] { "システム標準", "レーザー赤点", "煮干し", "毛糸玉", "猫じゃらし", "ネズミ玩具", "カスタム画像" },
             Sizes = new[] { "小", "中", "大" },
+            Distances = new[] { "近め", "ふつう", "広め" },
+            Corners = new[] { "左上", "右上", "左下", "右下", "自由配置" },
+            PauseKeys = new[] { "オフ", "Alt+Shift+P", "Ctrl+Alt+P" },
             StudioActions = new[] { "顔洗い", "ふみふみ", "飛びつき", "にゃー", "左パンチ", "右パンチ", "両手パンチ", "ごろりん", "ハッピー回転", "めまい転び", "おやすみ", "のび〜起床" },
             QuickChips = new[] { "顔洗い", "ふみ", "3連打" },
             MoreEffects = "その他の効果",
             MoreActions = new[] { "なでなで", "びっくり小跳", "耳をかく", "蝶々キャッチ", "毛糸だっこ", "忙しいくるくる" },
             BaseActions = new[] { "待機", "おすわり", "ふせ" },
             ActionHints = new[] {
-                "座って休むとランダム", "座って休むとランダム", "遠いと自動で飛びつく", "音量キー / 音量設定",
+                "座って休むとランダム", "座って休むとランダム", "振って止まる / 自動", "音量キー / 音量設定",
                 "左クリック", "右クリック", "左右同時押し", "マウスホイール",
-                "往復3回ほど", "強く4回", "約10秒静止", "移動 / クリック",
+                "往復3回ほど", "一周 / 強く4回", "約10秒静止", "移動 / クリック",
                 "ゆっくり撫でる", "速く近づく", "座って休むとランダム", "座って休むとランダム",
                 "左ドラッグで保持", "OSビジー時", "デフォルト / 停止", "止まって約1.5秒", "長く休むと"
             },
-            ActionFootnote = "ボタンはデスクトップの猫も動かします（一時停止中は舞台のみ）。舞台クリックは左パンチのプレビュー。マウス移動で追従、カーソル非表示で逃げて復帰。飛びつきは原地、自動のみ本物。",
+            ActionFootnote = "ボタンはデスクトップの猫も動かします（一時停止中は舞台のみ）。舞台クリックは左パンチのプレビュー。マウス移動で追従、カーソル非表示で逃げて復帰。飛びつきは原地、振って止まると本物。途中クリックで着地パンチ、一周すると目が回ります。",
         },
         // 4: Korean (ko)
         new Locale
@@ -232,6 +285,15 @@ sealed class Locale
             TabCursor = "커서",
             TabActions = "동작",
             TabSettings = "설정",
+            TabInteract = "교감",
+            CompanionSection = "동행 모드",
+            ModePlay = "가까이 놀기", ModeSmart = "스마트", ModePark = "자리 고정",
+            ModePlayTip = "포인터를 가까이 따라가며 클릭과 스크롤에 반응해요",
+            ModeSmartTip = "거리를 두고, 손을 떼면 앞발, 스크롤은 한 번, 드래그 중엔 기다려요",
+            ModeParkTip = "고른 자리에서 눈을 깜빡이고 낮잠을 자요",
+            FollowSpace = "따라오는 거리", PositionLabel = "고정 위치",
+            PinShort = "이동 후 F2로 고정", PinLater = "3초 후 고정",
+            ReduceLabel = "움직임 줄이고 조용히", FullscreenLabel = "전체 화면에서 숨김", PauseKeyLabel = "일시정지 키",
             CoatSection = "털 색상 선택",
             RandomCoat = "랜덤 뽑기",
             SizeSection = "고양이 크기",
@@ -258,19 +320,22 @@ sealed class Locale
             Coats = new[] { "검은 냥이", "치즈 태비", "하트 백냥", "삼색 냥이", "실버 태비", "고등어냥", "샴 고양이", "턱시도냥", "랙돌", "블루 숏헤어", "골드 셰이드", "실버 셰이드", "데본 블랙", "데본 왼마스크", "황우이" },
             Cursors = new[] { "시스템 기본", "레이저 포인트", "말린 생선", "털실 공", "깃털 낚시대", "장난감 쥐", "사용자 이미지" },
             Sizes = new[] { "작게", "보통", "크게" },
+            Distances = new[] { "가까이", "보통", "넉넉하게" },
+            Corners = new[] { "왼쪽 위", "오른쪽 위", "왼쪽 아래", "오른쪽 아래", "직접 배치" },
+            PauseKeys = new[] { "끄기", "Alt+Shift+P", "Ctrl+Alt+P" },
             StudioActions = new[] { "세수하기", "꾹꾹이", "점프 덮치기", "야옹", "왼발 펀치", "오른발 펀치", "양발 펀치", "구르기", "신난 회전", "어질 꽈당", "낮잠 자기", "기지개 기상" },
             QuickChips = new[] { "세수", "꾹꾹이", "3연타" },
             MoreEffects = "더 많은 효과",
             MoreActions = new[] { "쓰담쓰담", "깜짝 점프", "귀 긁기", "나비 잡기", "털실 안기", "바쁜 빙글" },
             BaseActions = new[] { "대기", "앉기", "엎드리기" },
             ActionHints = new[] {
-                "앉아 쉴 때 무작위", "앉아 쉴 때 무작위", "멀면 자동 도약", "볼륨 키 / 설정",
+                "앉아 쉴 때 무작위", "앉아 쉴 때 무작위", "휙 멈추면 / 자동", "볼륨 키 / 설정",
                 "왼쪽 클릭", "오른쪽 클릭", "좌우 동시 클릭", "마우스 휠",
-                "3회 정도 흔들기", "세게 4회", "약 10초 정지", "이동 / 클릭",
+                "3회 정도 흔들기", "한 바퀴 / 세게 4회", "약 10초 정지", "이동 / 클릭",
                 "천천히 쓰다듬기", "빠르게 다가가기", "앉아 쉴 때 무작위", "앉아 쉴 때 무작위",
                 "왼쪽 드래그로 들기", "OS 사용 중", "기본 / 정지", "정지 후 1.5초", "오래 쉬면"
             },
-            ActionFootnote = "버튼은 데스크톱 고양이도 움직입니다(일시정지 시 무대만). 무대 클릭은 왼발 미리보기. 마우스 이동 시 따라가고, 커서가 숨으면 도망갔다 돌아옵니다. 도약 버튼은 제자리, 자동만 진짜 도약.",
+            ActionFootnote = "버튼은 데스크톱 고양이도 움직입니다(일시정지 시 무대만). 무대 클릭은 왼발 미리보기. 마우스 이동 시 따라가고, 커서가 숨으면 도망갔다 돌아옵니다. 도약 버튼은 제자리, 휙 멈추면 진짜 도약. 도중 클릭하면 착지 후 앞발, 한 바퀴 그리면 어질해요.",
         }
     };
 
@@ -320,6 +385,16 @@ sealed class Locale
             if (loc.MoreActions == null || loc.MoreActions.Length != 6 || loc.BaseActions == null || loc.BaseActions.Length != 3 ||
                 loc.ActionHints == null || loc.ActionHints.Length != 21 || String.IsNullOrEmpty(loc.ActionFootnote))
                 throw new InvalidOperationException("Action trigger labels missing for locale " + i);
+            if (String.IsNullOrEmpty(loc.TabInteract) || String.IsNullOrEmpty(loc.CompanionSection) ||
+                String.IsNullOrEmpty(loc.ModePlay) || String.IsNullOrEmpty(loc.ModeSmart) || String.IsNullOrEmpty(loc.ModePark) ||
+                String.IsNullOrEmpty(loc.ModePlayTip) || String.IsNullOrEmpty(loc.ModeSmartTip) || String.IsNullOrEmpty(loc.ModeParkTip) ||
+                String.IsNullOrEmpty(loc.FollowSpace) || String.IsNullOrEmpty(loc.PositionLabel) ||
+                String.IsNullOrEmpty(loc.PinShort) || String.IsNullOrEmpty(loc.PinLater) ||
+                String.IsNullOrEmpty(loc.ReduceLabel) || String.IsNullOrEmpty(loc.FullscreenLabel) || String.IsNullOrEmpty(loc.PauseKeyLabel))
+                throw new InvalidOperationException("Companion labels missing for locale " + i);
+            if (loc.Distances == null || loc.Distances.Length != 3 || loc.Corners == null || loc.Corners.Length != 5 ||
+                loc.PauseKeys == null || loc.PauseKeys.Length != 3)
+                throw new InvalidOperationException("Companion choice labels missing for locale " + i);
         }
     }
 }

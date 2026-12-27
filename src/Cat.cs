@@ -6,6 +6,7 @@ using System.Drawing.Drawing2D;
 // All dimensions are in model units. Projected joints carry depth as well as xy.
 internal sealed partial class Cat : IDisposable
 {
+    public const int CoatCount=15;
     const int Trunk=1, Skull=2, Ear=3, Leg=4, Tip=8, Yarn=14, Ruff=15, Tail=16;
     const int Segments=26;
     readonly V[] paws=new V[4], knees=new V[4], tail=new V[Segments+1];

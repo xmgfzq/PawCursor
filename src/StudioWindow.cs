@@ -26,6 +26,9 @@ sealed class StudioWindow : Form
         public int Coat, Size, VolumeIndex, Lang, CursorToy;
         public bool Yarn, HideFromCapture, Paused, LaserTrail, ToyReaction, AutoStart;
         public bool Outline = true;
+        public int Spot = -1, Distance, PauseKey = 1;
+        public Point Pin;
+        public bool ReducedMotion, HideFullscreen, StudioShortcut = true, MiddleShortcut = true, FindSpace;
         public string CustomCursorPath;
         public float Dpi;
     }
@@ -44,6 +47,15 @@ sealed class StudioWindow : Form
     public event Action OutlineToggled;
     public event Action<int> LangPicked;
     public event Action PauseToggled;
+    public event Action<int> SpotPicked;
+    public event Action<Point> PinPicked;
+    public event Action<int> DistancePicked;
+    public event Action ReducedToggled;
+    public event Action FullscreenToggled;
+    public event Action<int> PauseKeyPicked;
+    public event Action StudioShortcutToggled;
+    public event Action MiddleShortcutToggled;
+    public event Action FindSpaceToggled;
     public event Action QuitRequested;
 
     struct HitZone
@@ -80,7 +92,7 @@ sealed class StudioWindow : Form
 
     float dpi = 1f;
     bool dark;
-    int activeTab; // 0 = Coats, 1 = Cursor, 2 = Actions, 3 = Settings
+    int activeTab; // 0 = Coats, 1 = Cursor, 2 = Actions, 3 = Settings, 4 = Interact
     string hoverTag = "";
     int hoverIndex = -1;
     double lastTick;
@@ -88,6 +100,7 @@ sealed class StudioWindow : Form
     PointF stagePointer = new PointF(124, 158);
     bool stageReset = true;
     string currentActionLabel = "";
+    double pinAt;
 
     public StudioWindow()
     {
@@ -190,6 +203,7 @@ sealed class StudioWindow : Form
 
         hoverTag = ""; hoverIndex = -1;
         stageReset = true;
+        pinAt = 0;
         lastTick = watch.Elapsed.TotalSeconds;
         ApplyDwmFrame();
         if (!Visible) Show();
@@ -200,14 +214,31 @@ sealed class StudioWindow : Form
 
     public void HidePanel()
     {
+        pinAt = 0;
         stageTimer.Stop();
         if (Visible) Hide();
     }
 
+    void Locate(Point screenPoint)
+    {
+        pinAt = 0;
+        if (PinPicked != null) PinPicked(screenPoint);
+        Invalidate();
+    }
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.KeyCode == Keys.F2)
+        {
+            // Like 2.2, F2 captures the current pointer position while Studio
+            // has focus; the "3s" button allows moving the pointer first.
+            if (Visible) Locate(Cursor.Position);
+            e.Handled = true;
+            return;
+        }
         if (e.KeyCode == Keys.Escape)
         {
+            if (pinAt > 0) { pinAt = 0; Invalidate(); e.Handled = true; return; }
             HidePanel();
             e.Handled = true;
             return;
@@ -221,6 +252,7 @@ sealed class StudioWindow : Form
         double now = watch.Elapsed.TotalSeconds;
         double dt = Math.Max(.008, Math.Min(.05, now - lastTick));
         lastTick = now;
+        if (pinAt > 0 && now >= pinAt) Locate(Cursor.Position);
         StepPreview(now, dt);
         Invalidate();
     }
@@ -597,9 +629,9 @@ sealed class StudioWindow : Form
             var tabBarR = new RectangleF(rx, TitleH + 18, rw, 40);
             FillRound(g, tabBarR, 13f, stagePane, border, 1f);
 
-            string[] tabLabels = { loc.TabLook, loc.TabCursor, loc.TabActions, loc.TabSettings };
-            float tabW = (rw - 8) / 4f;
-            for (int i = 0; i < 4; i++)
+            string[] tabLabels = { loc.TabLook, loc.TabCursor, loc.TabActions, loc.TabSettings, loc.TabInteract };
+            float tabW = (rw - 8) / 5f;
+            for (int i = 0; i < 5; i++)
             {
                 var tr = new RectangleF(tabBarR.X + 4 + i * tabW, tabBarR.Y + 4, tabW, 32);
                 bool active = activeTab == i, hov = IsHover("tab", i);
@@ -776,9 +808,9 @@ sealed class StudioWindow : Form
                     if (recordZones) AddZone(ar, "action", i);
                 }
                 using (var footerFmt = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center })
-                    g.DrawString(loc.ActionFootnote, hintFont, mutedB, new RectangleF(rx, 464f, rw, 48f), footerFmt);
+                    g.DrawString(loc.ActionFootnote, hintFont, mutedB, new RectangleF(rx, 460f, rw, 56f), footerFmt);
             }
-            else
+            else if (activeTab == 3)
             {
                 // Tab 3: Volume + 3 toggle cards + 5 Languages + Hotkey Hint
                 // Compact geometry keeps every card inside the 732x520 logical
@@ -883,6 +915,100 @@ sealed class StudioWindow : Form
                 using (var fmtWrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center })
                     g.DrawString(loc.HotkeyHint, noteFont, mutedB, new RectangleF(tipR.X + 14, tipR.Y + 4, tipR.Width - 28, tipR.Height - 8), fmtWrap);
             }
+            else if (activeTab == 4)
+            {
+                // Tab 4: 2.2 companion modes, placement/pin, following distance,
+                // quiet/fullscreen comfort and the pause shortcut.
+                float ix = rx, iw = rw;
+                int selMode = current.Spot == Partner.Smart ? 0 : current.Spot == Partner.Playful ? 1 : 2;
+                g.DrawString(loc.CompanionSection, secFont, mutedB, new RectangleF(ix, contentY, iw, 18), fmtL);
+                string[] modeLabels = { loc.ModeSmart, loc.ModePlay, loc.ModePark };
+                float mw = (iw - 8) / 3f;
+                for (int i = 0; i < 3; i++)
+                {
+                    var mr = new RectangleF(ix + i * (mw + 4), contentY + 22, mw, 34);
+                    bool sel = selMode == i, hov = IsHover("mode", i);
+                    FillRound(g, mr, 10f, sel ? accent : hov ? cardHover : stagePane, sel ? accent : hov ? accent : border, sel ? 0 : 1f);
+                    using (var mb = new SolidBrush(sel ? Color.White : ink))
+                        g.DrawString(modeLabels[i], chipFont, mb, mr, fmtC);
+                    if (recordZones) AddZone(mr, "mode", i);
+                }
+                string modeTip = selMode == 0 ? loc.ModeSmartTip : selMode == 1 ? loc.ModePlayTip : loc.ModeParkTip;
+                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(modeTip, hintFont, mutedB, new RectangleF(ix + 2, contentY + 60, iw - 4, 26), wrap);
+
+                float dy = contentY + 94;
+                g.DrawString(loc.FollowSpace, noteFont, mutedB, new RectangleF(ix, dy, iw, 18), fmtL);
+                float dw = (iw - 8) / 3f;
+                for (int i = 0; i < 3; i++)
+                {
+                    var dr2 = new RectangleF(ix + i * (dw + 4), dy + 20, dw, 30);
+                    bool sel = current.Distance == i, hov = IsHover("distance", i);
+                    FillRound(g, dr2, 9f, sel ? accentSoft : hov ? cardHover : stagePane, sel ? accent : hov ? accent : border, sel ? 1.6f : 1f);
+                    using (var db = new SolidBrush(sel ? (darkMode ? Color.White : Color.FromArgb(148, 66, 18)) : ink))
+                        g.DrawString(loc.Distances[i], noteFont, db, dr2, fmtC);
+                    if (recordZones) AddZone(dr2, "distance", i);
+                }
+
+                float py = dy + 62;
+                g.DrawString(loc.PositionLabel, noteFont, mutedB, new RectangleF(ix, py, iw, 18), fmtL);
+                float cw = (iw - 16) / 5f;
+                for (int i = 0; i < 5; i++)
+                {
+                    var cr2 = new RectangleF(ix + i * (cw + 4), py + 20, cw, 30);
+                    bool sel = current.Spot == i, hov = IsHover("corner", i);
+                    FillRound(g, cr2, 9f, sel ? accentSoft : hov ? cardHover : stagePane, sel ? accent : hov ? accent : border, sel ? 1.6f : 1f);
+                    using (var cb = new SolidBrush(sel ? (darkMode ? Color.White : Color.FromArgb(148, 66, 18)) : ink))
+                        g.DrawString(loc.Corners[i], hintFont, cb, cr2, fmtC);
+                    if (recordZones) AddZone(cr2, "corner", i);
+                }
+
+                float ry = py + 62;
+                var pinR = new RectangleF(ix, ry, 132, 30);
+                bool pinActive = pinAt > 0, pinHov = IsHover("pin", 0);
+                FillRound(g, pinR, 9f, pinActive ? accentSoft : pinHov ? cardHover : stagePane, pinActive || pinHov ? accent : border, 1f);
+                string pinLabel = loc.PinLater;
+                if (pinActive)
+                {
+                    int sec = Math.Max(1, (int)Math.Ceiling(pinAt - watch.Elapsed.TotalSeconds));
+                    pinLabel = pinLabel.Replace("3", sec.ToString());
+                }
+                using (var pb = new SolidBrush(pinActive ? (darkMode ? Color.White : Color.FromArgb(148, 66, 18)) : ink))
+                    g.DrawString(pinLabel, noteFont, pb, pinR, fmtC);
+                if (recordZones) AddZone(pinR, "pin", 0);
+                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(loc.PinShort, hintFont, mutedB, new RectangleF(ix + 140, ry, iw - 140, 30), wrap);
+
+                float ty = ry + 40;
+                for (int i = 0; i < 2; i++)
+                {
+                    bool on = i == 0 ? current.ReducedMotion : current.HideFullscreen;
+                    string label = i == 0 ? loc.ReduceLabel : loc.FullscreenLabel;
+                    var tr = new RectangleF(ix, ty + i * 32, iw, 26);
+                    bool hov = IsHover(i == 0 ? "reduce" : "fullscreen", 0);
+                    FillRound(g, tr, 9f, hov ? cardHover : stagePane, hov ? accent : border, 1f);
+                    using (var tb = new SolidBrush(ink))
+                        g.DrawString(label, noteFont, tb, new RectangleF(tr.X + 12, tr.Y, tr.Width - 64, tr.Height), fmtL);
+                    var sw = new RectangleF(tr.Right - 46, tr.Y + 5, 34, 16);
+                    FillRound(g, sw, 8f, on ? accent : border, Color.Transparent, 0);
+                    float kx = on ? sw.Right - 14 : sw.X + 2;
+                    using (var kb = new SolidBrush(Color.White)) g.FillEllipse(kb, kx, sw.Y + 2, 12, 12);
+                    if (recordZones) AddZone(tr, i == 0 ? "reduce" : "fullscreen", 0);
+                }
+
+                float ky = ty + 70;
+                g.DrawString(loc.PauseKeyLabel, noteFont, mutedB, new RectangleF(ix, ky, iw, 18), fmtL);
+                float pw = (iw - 8) / 3f;
+                for (int i = 0; i < 3; i++)
+                {
+                    var pr = new RectangleF(ix + i * (pw + 4), ky + 20, pw, 28);
+                    bool sel = current.PauseKey == i, hov = IsHover("pauseKey", i);
+                    FillRound(g, pr, 9f, sel ? accentSoft : hov ? cardHover : stagePane, sel ? accent : hov ? accent : border, sel ? 1.6f : 1f);
+                    using (var pb = new SolidBrush(sel ? (darkMode ? Color.White : Color.FromArgb(148, 66, 18)) : ink))
+                        g.DrawString(loc.PauseKeys[i], hintFont, pb, pr, fmtC);
+                    if (recordZones) AddZone(pr, "pauseKey", i);
+                }
+            }
         }
 
         using (var outP = new Pen(border, 1f))
@@ -962,7 +1088,54 @@ sealed class StudioWindow : Form
         if (tag == "tab")
         {
             activeTab = idx;
+            pinAt = 0;
             Invalidate();
+            return;
+        }
+        if (tag == "mode")
+        {
+            int target = idx == 0 ? Partner.Smart : idx == 1 ? Partner.Playful :
+                (current.Spot >= 0 ? current.Spot : 0);
+            if (SpotPicked != null) SpotPicked(target);
+            pinAt = 0;
+            Invalidate();
+            return;
+        }
+        if (tag == "corner")
+        {
+            // The first four choices are fixed corners; "Place freely" starts
+            // the 3-second pointer capture, like 2.2's pin menu.
+            if (idx == 4) { pinAt = watch.Elapsed.TotalSeconds + 3.0; Invalidate(); return; }
+            if (SpotPicked != null) SpotPicked(idx);
+            pinAt = 0;
+            Invalidate();
+            return;
+        }
+        if (tag == "distance")
+        {
+            if (DistancePicked != null) DistancePicked(idx);
+            Invalidate();
+            return;
+        }
+        if (tag == "pin")
+        {
+            if (pinAt > 0) { pinAt = 0; Invalidate(); }
+            else { pinAt = watch.Elapsed.TotalSeconds + 3.0; Invalidate(); }
+            return;
+        }
+        if (tag == "reduce")
+        {
+            if (ReducedToggled != null) ReducedToggled();
+            return;
+        }
+        if (tag == "fullscreen")
+        {
+            if (FullscreenToggled != null) FullscreenToggled();
+            return;
+        }
+        if (tag == "pauseKey")
+        {
+            if (PauseKeyPicked != null) PauseKeyPicked(idx);
             return;
         }
         if (tag == "stage") { queuedPreviewDemo = "pawLeft"; currentActionLabel = loc.StudioActions[4]; return; }

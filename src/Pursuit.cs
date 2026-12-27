@@ -47,7 +47,7 @@ internal sealed class Pursuit
     }
     public double RestDirection(double left,double right,double top,double bottom)
     {
-        V curGoal=cursor-Forward(yaw)*Radius;
+        V curGoal=cursor-Forward(yaw)*RestRadius;
         double curMargin=Math.Min(curGoal.x-left,right-curGoal.x);
         double curVertical=Math.Min((curGoal.z-top)*Axes.Below-62,(bottom-curGoal.z)*Axes.Below);
         // Keep a good three-quarter view. A cat settling with its back to us
@@ -59,7 +59,7 @@ internal sealed class Pursuit
         for(int i=-20;i<=20;i++)
         {
             double a=Math.PI*i*.05;
-            V goal=cursor-Forward(a)*Radius;
+            V goal=cursor-Forward(a)*RestRadius;
             double margin=Math.Min(goal.x-left,right-goal.x);
             double vertical=Math.Min((goal.z-top)*Axes.Below-62,(bottom-goal.z)*Axes.Below);
             double backPenalty=5*Math.Max(0,.47-Math.Cos(a));

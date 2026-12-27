@@ -14,8 +14,8 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("PawCursor")]
 [assembly: System.Reflection.AssemblyProduct("PawCursor")]
-[assembly: System.Reflection.AssemblyVersion("1.5.4.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.5.4.0")]
+[assembly: System.Reflection.AssemblyVersion("1.6.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.6.0.0")]
 
 partial class DesktopCat : Form
 {
@@ -73,10 +73,11 @@ partial class DesktopCat : Form
     {
         if (m.Msg == 0xff)
             ReadWheel(m.LParam);
-        if (m.Msg == 0x0312 && m.WParam.ToInt32() == 1)
+        if (m.Msg == 0x0312)
         {
-            ToggleStudio();
-            return;
+            int id = m.WParam.ToInt32();
+            if (id == 1) { ToggleStudio(); return; }
+            if (id == 2) { TogglePause(); return; }
         }
         if (m.Msg == 0x84)
         {
@@ -148,8 +149,9 @@ partial class DesktopCat : Form
     class Input
     {
         public Point pointer;
-        public int press, scroll, volume, toy;
+        public int press, raw, scroll, volume, toy;
         public bool grab, busy, reset, toyReaction;
+        public bool leftHeld, dragging, precision, menu, noPointer;
         public string demo;
         public double time, dt;
     }
@@ -159,6 +161,7 @@ partial class DesktopCat : Form
         public string state;
         public int hit;
         public bool voice;
+        public string motionCue;
         public PointF? ball;
     }
     StudioWindow.State BuildStudioState(float monitorDpi)
@@ -174,6 +177,15 @@ partial class DesktopCat : Form
             HideFromCapture = hideFromCapture,
             Outline = outline,
             AutoStart = autoStart,
+            Spot = spot,
+            Pin = pin,
+            Distance = distance,
+            PauseKey = pauseKey,
+            ReducedMotion = reducedMotion,
+            HideFullscreen = hideFullscreen,
+            StudioShortcut = studioShortcut,
+            MiddleShortcut = middleShortcut,
+            FindSpace = findSpace,
             LaserTrail = laserTrail,
             ToyReaction = toyReaction,
             CustomCursorPath = customCursorPath,
@@ -287,7 +299,15 @@ partial class DesktopCat : Form
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(config));
-            string line1 = String.Join(",", coat, selected, effects.Volume, yarn ? 1 : 0, lang, hideFromCapture ? 1 : 0, cursorToy, laserTrail ? 1 : 0, toyReaction ? 1 : 0, outline ? 1 : 0, autoStart ? 1 : 0);
+            // First 11 fields keep the 1.5.4 meaning (outline at 9, auto-start
+            // at 10); the 2.2 guide/comfort fields are appended so old files
+            // stay valid. Field 21 is the extended schema version.
+            string line1 = String.Join(",", coat, selected, effects.Volume, yarn ? 1 : 0, lang,
+                hideFromCapture ? 1 : 0, cursorToy, laserTrail ? 1 : 0, toyReaction ? 1 : 0,
+                outline ? 1 : 0, autoStart ? 1 : 0,
+                spot, pin.X, pin.Y, distance, pauseKey, middleShortcut ? 1 : 0,
+                reducedMotion ? 1 : 0, hideFullscreen ? 1 : 0, studioShortcut ? 1 : 0,
+                findSpace ? 1 : 0, 2);
             string body = String.IsNullOrEmpty(customCursorPath) ? line1 : line1 + Environment.NewLine + customCursorPath;
             File.WriteAllText(config, body);
         }
@@ -310,6 +330,9 @@ partial class DesktopCat : Form
             else if (File.Exists(legacy))
                 source = legacy;
         }
+        // Fresh installs get 2.2's Smart companion; existing 1.5.4 settings
+        // keep the old close-following feel (Playful) until the user opts in.
+        spot = File.Exists(source) ? Partner.Playful : Partner.Smart;
         if (!test && File.Exists(source))
         {
             try
@@ -340,6 +363,23 @@ partial class DesktopCat : Form
                         // settings files keep the default (off).
                         if (source == config && values.Length >= 11)
                             autoStart = values[10] != 0;
+                        // Extended schema (field 21 == 2): 2.2 companion guide,
+                        // placement, comfort and shortcut settings.
+                        if (source == config && values.Length >= 22 && values[21] == 2)
+                        {
+                            if (values[11] >= Partner.Playful && values[11] <= Partner.Custom)
+                                spot = values[11];
+                            int px = values[12], py = values[13];
+                            if (Math.Abs((long)px) <= 1000000 && Math.Abs((long)py) <= 1000000)
+                                pin = new Point(px, py);
+                            if (values[14] >= 0 && values[14] <= 2) distance = values[14];
+                            if (values[15] >= 0 && values[15] <= 2) pauseKey = values[15];
+                            middleShortcut = values[16] != 0;
+                            reducedMotion = values[17] != 0;
+                            hideFullscreen = values[18] != 0;
+                            studioShortcut = values[19] != 0;
+                            findSpace = values[20] != 0;
+                        }
                     }
                     if (source == config && lines.Length >= 2)
                     {
@@ -462,17 +502,72 @@ partial class DesktopCat : Form
         };
         studio.PauseToggled += delegate
         {
-            paused = !paused;
-            ready = false;
-            if (paused)
-            {
-                demo = "";
-                Hide();
-                effects.Stop();
-                wheel = 0;
-            }
-            ApplyCursorToy();
-            timer.Interval = paused ? 160 : 10;
+            TogglePause();
+        };
+        studio.SpotPicked += target =>
+        {
+            if (target >= 0) pin = Cursor.Position;
+            spot = target;
+            guide.Reset();
+            SaveOptions();
+            SyncStudio();
+        };
+        studio.PinPicked += point =>
+        {
+            pin = point;
+            spot = Partner.Custom;
+            guide.Reset();
+            SaveOptions();
+            SyncStudio();
+        };
+        studio.DistancePicked += id =>
+        {
+            distance = id;
+            guide.Distance = distance;
+            guide.Reset();
+            SaveOptions();
+            SyncStudio();
+        };
+        studio.ReducedToggled += delegate
+        {
+            reducedMotion = !reducedMotion;
+            guide.Reset();
+            SaveOptions();
+            SyncStudio();
+        };
+        studio.FullscreenToggled += delegate
+        {
+            hideFullscreen = !hideFullscreen;
+            checkScreenAt = 0;
+            SaveOptions();
+            SyncStudio();
+        };
+        studio.PauseKeyPicked += id =>
+        {
+            pauseKey = id;
+            ClearShortcuts();
+            RegisterShortcut();
+            SaveOptions();
+            SyncStudio();
+        };
+        studio.StudioShortcutToggled += delegate
+        {
+            studioShortcut = !studioShortcut;
+            ClearShortcuts();
+            RegisterShortcut();
+            SaveOptions();
+            SyncStudio();
+        };
+        studio.MiddleShortcutToggled += delegate
+        {
+            middleShortcut = !middleShortcut;
+            SaveOptions();
+            SyncStudio();
+        };
+        studio.FindSpaceToggled += delegate
+        {
+            findSpace = !findSpace;
+            SaveOptions();
             SyncStudio();
         };
         studio.QuitRequested += delegate
@@ -498,7 +593,7 @@ partial class DesktopCat : Form
             if (!test)
             {
                 RegisterRawInputDevices(new[] { new Device { page = 1, usage = 2, flags = 0x100, target = Handle } }, 1, (uint)Marshal.SizeOf(typeof(Device)));
-                hotkeyRegistered = RegisterHotKey(Handle, 1, 0x0001, 0x50); // Alt + P
+                RegisterShortcut();
                 ApplyCaptureAffinity();
                 ApplyCursorToy();
                 // Reconcile HKCU Run with the saved setting once per launch,
@@ -554,11 +649,7 @@ partial class DesktopCat : Form
         if (disposing)
         {
             CursorToys.Restore();
-            if (hotkeyRegistered && IsHandleCreated)
-            {
-                UnregisterHotKey(Handle, 1);
-                hotkeyRegistered = false;
-            }
+            ClearShortcuts();
             timer.Dispose();
             effects.Dispose();
             tray.Visible = false;
@@ -648,7 +739,7 @@ partial class DesktopCat : Form
         int buttons = (Down(1) ? 1 : 0) | (Down(2) ? 2 : 0) | (Down(4) ? 4 : 0);
         int edge = buttons & ~priorButtons;
         priorButtons = buttons;
-        if ((edge & 4) != 0 && Down(0x12)) // Alt + Middle-Click opens Studio
+        if (middleShortcut && (edge & 4) != 0 && Down(0x12)) // Alt + Middle-Click opens Studio
         {
             ToggleStudio();
             wheel = 0;
@@ -663,10 +754,15 @@ partial class DesktopCat : Form
         bool overStudio = studio.Visible && studio.Bounds.Contains(cursor.pos);
         if (!overStudio)
         {
+            input.raw = edge;
             input.press = edge >= 3 ? 3 : edge;
             input.grab = dragging && yarn;
             input.scroll = wheel;
+            input.leftHeld = (buttons & 1) != 0;
+            input.dragging = dragging;
+            input.precision = IsPrecise(cursor.cursor, dragging);
         }
+        input.menu = systemMenu;
         wheel = 0;
         input.busy = cursor.cursor == Cursors.WaitCursor.Handle || cursor.cursor == Cursors.AppStarting.Handle;
         int vol = Down(0xAF) ? 1 : Down(0xAE) ? -1 : Down(0xAD) ? -2 : 0;
@@ -703,9 +799,15 @@ partial class DesktopCat : Form
             // or roll at an invisible target; normal input resumes on return.
             input.pointer = awayTarget;
             input.press = 0;
+            input.raw = 0;
             input.scroll = 0;
             input.grab = false;
             input.volume = 0;
+            input.leftHeld = false;
+            input.dragging = false;
+            input.precision = false;
+            input.menu = false;
+            input.noPointer = false;
             // A hidden pointer moving to another monitor must not reset the cat
             // back onto the lure target mid-run.
             if (wasReady) input.reset = false;
@@ -727,6 +829,11 @@ partial class DesktopCat : Form
             if (clock.Elapsed.TotalSeconds > 25)
                 Fail(new TimeoutException(Locale.Get(lang).Timeout));
             return;
+        }
+        if (!test)
+        {
+            if (SuspendForFullscreen()) return;
+            InspectGui();
         }
         if (paused || drawing)
             return;
@@ -756,28 +863,57 @@ partial class DesktopCat : Form
             }
             cursor.pos = pointer;
             var input = Sample(cursor);
-            // The real pointer (not the off-screen lure) decides monitor / DPI
-            // and window resets, so luring the cat never teleports it.
-            var mon = MonitorFromPoint(test ? input.pointer : pointer, 2);
+            // The guide places the cat inside the working area of the pointer's
+            // (or pinned) monitor. --test keeps the virtual-screen frame used by
+            // the synthetic regression frames.
+            var role = Role;
             bool wasReady = ready;
-            bool reset = !ready || mon != monitor;
+            bool reset = !ready || RefreshWorkArea(role, test ? input.pointer : pointer);
             input.reset = reset;
-            if (reset || count % 100 == 0)
+            if (reset)
             {
-                monitor = mon;
-                area = SystemInformation.VirtualScreen;
-                uint dx, dy;
-                dpi = !test && GetDpiForMonitor(mon, 0, out dx, out dy) == 0 ? dx / 96f : 1;
                 CreateSurface();
+                guide.Reset();
             }
             ready = true;
             if (!test)
-                UpdateCursorLure(ref input, pointer, cursorShowing, wasReady);
+            {
+                // Hidden-cursor run-out/return is an original 1.5.4 feature and
+                // stays active in every companion mode (Park/Reduce included);
+                // it is independent from the opt-in fullscreen auto-hide, which
+                // returns before cursor sampling while a fullscreen app owns the
+                // foreground.
+                bool canLure = !fullscreen;
+                if (canLure)
+                {
+                    UpdateCursorLure(ref input, pointer, cursorShowing, wasReady);
+                }
+                else
+                {
+                    if (away) { away = false; cursorWatch.Reset(); }
+                    input.pointer = pointer;
+                }
+                input.noPointer = !cursorShowing && !away;
+                if (away)
+                {
+                    input.raw = 0; input.leftHeld = false; input.dragging = false;
+                    input.precision = false; input.menu = false; input.grab = false; input.busy = false;
+                }
+                else if (!cursorShowing)
+                {
+                    input.press = input.raw = input.scroll = input.volume = 0;
+                    input.leftHeld = input.dragging = input.grab = input.busy = input.precision = false;
+                }
+            }
             Pose pose = await Render(input);
             if (IsDisposed || paused || !ready)
                 return;
-            effects.Step(pose.state, input.time, coat == 1, pose.hit, pose.voice);
-            bool laserActive = !test && !paused && cursorToy == CursorToys.Laser && laserTrail;
+            if (test || away || guide.Audible)
+                effects.Step(pose.state, input.time, coat == 1, pose.hit, pose.voice, pose.motionCue);
+            else
+                effects.Stop();
+            bool laserActive = !test && !paused && !away && cursorShowing && !reducedMotion &&
+                !fullscreen && cursorToy == CursorToys.Laser && laserTrail;
             if (!test)
                 laserOverlay.Step(pointer, input.time, dpi, laserActive, hideFromCapture);
             bool calm = (pose.state == "idle" || pose.state == "sit") && input.press == 0 && input.scroll == 0 && !input.grab;
@@ -811,6 +947,7 @@ partial class DesktopCat : Form
                 foreach (int level in levels)
                     effects.SetVolume(level);
                 MotionChecks.Verify();
+                GuideChecks.Verify();
                 Locale.VerifyAll(coats.Length, 12);
                 for (int toyId = 0; toyId < CursorToys.Custom; toyId++)
                 {
@@ -828,10 +965,37 @@ partial class DesktopCat : Form
                 float[] testDpis = { 1f, 1.25f, 1.5f, 1.75f, 2f };
                 for (int id = 0; id < Locale.Count; id++)
                 {
-                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 4, id % 2 == 1))
+                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 5, id % 2 == 1))
                     {
                         if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
                             throw new InvalidDataException("StudioWindow render failed for locale " + id);
+                    }
+                }
+                // Interact page: companion modes, placement/pin, distance,
+                // comfort toggles and the pause shortcut, in all 5 languages.
+                string studioOut = Environment.GetEnvironmentVariable("PAWCURSOR_TEST_STUDIO");
+                if (!String.IsNullOrEmpty(studioOut) && !Directory.Exists(studioOut)) studioOut = null;
+                for (int id = 0; id < Locale.Count; id++)
+                {
+                    foreach (bool alt in new[] { false, true })
+                    {
+                        var st = new StudioWindow.State
+                        {
+                            Coat = 14, Size = 0, VolumeIndex = 2, Lang = id, CursorToy = 0,
+                            Yarn = true, HideFromCapture = true, Outline = true, AutoStart = true,
+                            LaserTrail = true, ToyReaction = true, Dpi = testDpis[id],
+                            Spot = alt ? Partner.Custom : Partner.Smart,
+                            Pin = new Point(-1440, 576), Distance = alt ? 2 : 0,
+                            PauseKey = alt ? 2 : 1, MiddleShortcut = true, StudioShortcut = true,
+                            ReducedMotion = alt, HideFullscreen = alt
+                        };
+                        using (var snap = studio.Snapshot(st, 4, alt))
+                        {
+                            if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
+                                throw new InvalidDataException("StudioWindow interact render failed for locale " + id);
+                            if (studioOut != null)
+                                snap.Save(Path.Combine(studioOut, "interact-" + id + (alt ? "-alt" : "") + ".png"), ImageFormat.Png);
+                        }
                     }
                 }
                 // Settings page: all five locales at their DPI, with the startup
@@ -943,6 +1107,12 @@ internal sealed class CursorHideWatch
     public const double ShowDelay = .22;
     double hiddenFor, visibleFor;
     public bool Away { get; private set; }
+
+    public void Reset()
+    {
+        hiddenFor = visibleFor = 0;
+        Away = false;
+    }
 
     // fresh restarts both timers without clearing Away (used after pause,
     // resume or a recreated surface).

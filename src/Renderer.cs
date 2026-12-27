@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 
 partial class DesktopCat
 {
+    readonly Pocket.DesktopGuide guide = new Pocket.DesktopGuide();
     readonly Kitten kitten = new Kitten();
     Cat model;
     int density;
@@ -26,16 +27,25 @@ partial class DesktopCat
     Task<Pose> Render(Input input)
     {
         float unit = scale * dpi;
+        // The 2.2 guide works in absolute screen coordinates and converts the
+        // chosen target back into the working-area frame. The test frames and
+        // the hidden-pointer lure keep using the legacy working-area frame.
+        bool guided = !test && !away;
         var frame = new FrameInput
         {
             time = input.time,
             dt = input.dt,
-            x = input.pointer.X - area.X,
-            y = input.pointer.Y - area.Y,
+            x = input.pointer.X - (guided ? 0 : area.X),
+            y = input.pointer.Y - (guided ? 0 : area.Y),
             width = area.Width,
             height = area.Height,
             unit = unit,
-            press = input.press,
+            press = test?input.press:input.raw,
+            dragging = input.dragging, precision = input.precision, menu = input.menu,
+            leftHeld = input.leftHeld,
+            noPointer = input.noPointer,
+            reduced = reducedMotion,
+            caret = caret,
             scroll = input.scroll,
             volume = input.volume,
             toy = input.toy,
@@ -47,7 +57,16 @@ partial class DesktopCat
             demo = input.demo
         };
 
-        kitten.Step(frame);
+        if (guided)
+        {
+            guide.Distance = distance;
+            guide.Cat(kitten, Role, area, dpi, frame);
+        }
+        else
+        {
+            guide.Reset();
+            kitten.Step(frame);
+        }
 
         int need = unit > 1.85f ? 3 : 2;
         if (model == null || need != density)
@@ -71,7 +90,8 @@ partial class DesktopCat
             origin = new Point(area.X + ox, area.Y + oy),
             state = kitten.state,
             hit = kitten.hit,
-            voice = kitten.voice
+            voice = kitten.voice,
+            motionCue = kitten.motionCue
         };
 
         if (kitten.ball)
