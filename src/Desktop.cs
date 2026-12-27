@@ -135,7 +135,9 @@ partial class DesktopCat : Form
     Point lastPointer, awayTarget;
     Rectangle awayArea;
     int awaySide;
-    int coat, lang, cursorToy, wheel, count, priorButtons, priorVol;
+    // Fresh installs (no settings.txt) start on Huang Wuyi (coat 14), so the
+    // downloaded release shows the baked Huang Wuyi look immediately.
+    int coat = 14, lang, cursorToy, wheel, count, priorButtons, priorVol;
     string customCursorPath = "";
     double last, raise, lastVolume = -1;
     Point anchor;
