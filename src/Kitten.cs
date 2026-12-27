@@ -12,7 +12,7 @@ internal struct FrameInput
     // Desktop-only hints. The Studio continues to exercise the full gestures.
     public bool dragging, precision, noPointer, reduced, menu;
     public System.Drawing.RectangleF caret;
-    public bool guided, anchored, allowPet, leftHeld, smartGestures, fastPull, onStage;
+    public bool guided, anchored, allowPet, leftHeld, smartGestures, fastPull, onStage, textCursor, playFollow;
     public double gazeX, gazeY, pointerSpeed;
 }
 
@@ -486,9 +486,11 @@ internal sealed partial class Kitten
         bool atRest=action=="idle"||action=="sit"||restingSleep||action=="pet";
         bool inDeadzone=!f.fastRest&&!eventNow&&!idleQuirkPlaying&&atRest&&(
             (inPetZone&&path.screenSpeed<560)||
-            (contact&&hoverY<26&&hoverY>-49&&Math.Abs(hoverX)<40&&path.screenSpeed<420)||
+            (contact&&hoverY<26&&hoverY>-49&&Math.Abs(hoverX)<(f.playFollow?28:40)&&path.screenSpeed<420)||
             (!f.guided&&visibleGap<path.RestRadius+16&&restMove<15&&path.screenSpeed<180));
-        double stepThreshold=f.guided && !f.anchored ? 20 : 96;
+        // Smart keeps its tight 20px response; Playful now starts following as
+        // soon as the hand moves a short distance instead of waiting for 96px.
+        double stepThreshold=f.anchored ? 96 : f.guided ? 20 : f.playFollow ? 26 : 96;
         bool sitWatch=!f.fastRest&&(action=="sit"||action=="loading")&&!eventNow&&!idleQuirkPlaying&&visibleGap<stepThreshold;
         bool moved=f.fastRest?restMove>2.5:(restingSleep?(!inPetZone&&restMove>34):(!sitWatch&&!inDeadzone&&restMove>2.5));
         // Tiny accidental mouse nudge while sleeping triggers a lazy ear-twitch & eye-slit peek without yanking awake!

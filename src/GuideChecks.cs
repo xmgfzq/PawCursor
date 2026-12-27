@@ -118,6 +118,57 @@ internal static class GuideChecks
         t.Assert(hits == 1, "short click after drag not restored");
     }
 
+    static void PlayfulBehavior()
+    {
+        // Dragging over text in Playful must not fire the press-time swat; it
+        // simply follows and pushes the yarn ball.
+        var t = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
+        Vec start = t.At(500, 400);
+        t.Wait(start, 2);
+        Vec before = t.Here;
+        for (int i = 0; i < 80; i++)
+        {
+            bool drag = i > 5;
+            Vec p = start + new Vec(6 * Math.Max(0, Math.Min(49, i - 5)), 0);
+            t.Step(p, new FrameInput { press = i == 0 ? 1 : 0, leftHeld = i < 55, dragging = drag, grab = drag, textCursor = true });
+            t.Assert(t.Cat.hit == 0, "Playful text drag swatted");
+            if (drag && i < 55) t.Assert(t.Cat.ball, "Playful text drag lost the yarn ball");
+        }
+        t.Assert((t.Here - before).Length > 80, "Playful text drag did not follow");
+
+        // A short pointer move in Playful now starts following promptly (26px)
+        // instead of waiting for the old 96px sit-watch threshold.
+        var f = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
+        Vec fp = f.At(500, 400);
+        f.Wait(fp, 2);
+        Vec fBefore = f.Here;
+        Vec away = fp - f.Here;
+        if (away.Length < 1) away = new Vec(1, 0);
+        Vec fp2 = fp + away * (48 / away.Length);
+        f.Wait(fp2, 1.2);
+        f.Assert((f.Here - fBefore).Length > 20, "Playful did not follow a short move away from the cat");
+
+        // Continuous scrolling: rolls are separated by a random short action,
+        // never a non-stop tumble.
+        var w = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
+        Vec wp = w.At(700, 400);
+        w.Wait(wp, 2);
+        int rolls = 0;
+        bool rolling = false, sawAction = false;
+        for (int i = 0; i < 60 * 7; i++)
+        {
+            w.Step(wp, new FrameInput { scroll = i % 3 == 0 ? 120 : 0 });
+            if (!rolling && w.Cat.state == "roll") rolls++;
+            rolling = w.Cat.state == "roll";
+            string s = w.Cat.state;
+            if (s != "idle" && s != "sit" && s != "roll" && s != "stretch" && s != "walk" && s != "run" &&
+                s != "lieDown" && s != "sleep" && s != "wake")
+                sawAction = true;
+        }
+        w.Assert(rolls >= 2 && rolls <= 4, "unexpected Playful wheel roll count " + rolls);
+        w.Assert(sawAction, "Playful continuous scroll never took a random action break");
+    }
+
     static void Orbit()
     {
         int hz = 60;
@@ -264,11 +315,12 @@ internal static class GuideChecks
     {
         FlickAfterRest();
         Selection();
+        PlayfulBehavior();
         Orbit();
         ClickRelease();
         Fixed();
         SmartOffice();
         Reduce();
-        Console.WriteLine("Guide: flick, drag selection, 3-lap close orbit, release click, fixed pins, smart office and reduce motion OK.");
+        Console.WriteLine("Guide: flick, Smart drag-follow, Playful drag/wheel/follow, 3-lap close orbit, release click, fixed pins, smart office and reduce motion OK.");
     }
 }

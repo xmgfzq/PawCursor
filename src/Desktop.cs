@@ -151,7 +151,7 @@ partial class DesktopCat : Form
         public Point pointer;
         public int press, raw, scroll, volume, toy;
         public bool grab, busy, reset, toyReaction;
-        public bool leftHeld, dragging, precision, menu, noPointer;
+        public bool leftHeld, dragging, precision, menu, noPointer, textCursor;
         public string demo;
         public double time, dt;
     }
@@ -763,6 +763,7 @@ partial class DesktopCat : Form
             input.precision = IsPrecise(cursor.cursor, dragging);
         }
         input.menu = systemMenu;
+        input.textCursor = cursor.cursor == Cursors.IBeam.Handle;
         wheel = 0;
         input.busy = cursor.cursor == Cursors.WaitCursor.Handle || cursor.cursor == Cursors.AppStarting.Handle;
         int vol = Down(0xAF) ? 1 : Down(0xAE) ? -1 : Down(0xAD) ? -2 : 0;

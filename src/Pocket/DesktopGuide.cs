@@ -14,6 +14,11 @@ namespace Pocket
         double approach, contact, wheelPause;
         bool waitingForUp, playAllowed, historyReset, selectingNow;
         readonly MousePlay play=new MousePlay();
+        readonly Random wheelRng=new Random();
+        static readonly string[] WheelBreaks={"earScratch","peekBug","wash","knead","stretch"};
+        double wheelUntil, wheelBreakAt, wheelScrollUntil;
+        bool wheelBurst, wheelBreakDone;
+        int wheelBreak;
         Vec downPoint;
         int activeDistance;
         public int Distance { get; set; }
@@ -102,11 +107,19 @@ namespace Pocket
                 contact=Math.Max(0,contact-dt);
             }
 
+            bool calmClick=!smart && f.textCursor;
             if(disabled || (smart && selecting))
             {
                 waitingForUp=false;
                 f.press=f.scroll=f.volume=0;
                 f.grab=false;
+            }
+            else if(calmClick && selecting)
+            {
+                // Playful text drag: no swat/swipe at press, keep the yarn grab
+                // so the companion simply follows and pushes the ball (no hop).
+                waitingForUp=false;
+                f.press=f.scroll=f.volume=0;
             }
             else if(smart)
             {
@@ -136,6 +149,63 @@ namespace Pocket
                     wheelPause=.40;
                 }
                 f.smartGestures=!protective && f.press==0;
+            }
+            else if(calmClick)
+            {
+                // Playful over a text cursor: hold the left swat until release
+                // so starting a drag selection does not fire a paw swipe first.
+                if(waitingForUp && (pointer-downPoint).Length>8*scale)waitingForUp=false;
+                if(f.menu)
+                {
+                    waitingForUp=false;
+                    f.press&=2;
+                    f.scroll=0;
+                }
+                if((f.press&1)!=0 && f.leftHeld)
+                {
+                    waitingForUp=true;downPoint=pointer;f.press&=~1;
+                }
+                if(waitingForUp && (!f.leftHeld || (f.press&6)!=0))
+                {
+                    waitingForUp=false;f.press|=1;
+                }
+            }
+            // Playful continuous scrolling: one roll, then a random short action,
+            // then another roll while the wheel keeps going. This avoids the
+            // non-stop tumble of the raw 2.2 Playful wheel.
+            if(!quiet && !smart)
+            {
+                if(f.scroll!=0)wheelScrollUntil=f.time+.45;
+                if(selecting || f.menu || f.press!=0 || f.grab)
+                {
+                    wheelBurst=false;
+                }
+                else
+                {
+                    if(f.scroll!=0)
+                    {
+                        if(!wheelBurst || f.time>=wheelUntil)
+                        {
+                            wheelBurst=true;
+                            wheelUntil=f.time+1.75+wheelRng.NextDouble()*.55;
+                            wheelBreakAt=f.time+.85+wheelRng.NextDouble()*.45;
+                            wheelBreakDone=false;
+                            wheelBreak=wheelRng.Next(WheelBreaks.Length);
+                        }
+                        else f.scroll=0;
+                    }
+                    if(wheelBurst)
+                    {
+                        if(!wheelBreakDone && f.time>=wheelBreakAt && f.time<wheelScrollUntil &&
+                            String.IsNullOrEmpty(f.demo))
+                        {
+                            wheelBreakDone=true;
+                            f.demo=WheelBreaks[wheelBreak];
+                            wheelUntil=Math.Max(wheelUntil,f.time+1.9);
+                        }
+                        if(f.time>=wheelUntil)wheelBurst=false;
+                    }
+                }
             }
             if(role.Kind==Partner.Cat && f.press>2)f.press=3;
             Audible=!unavailable && !f.reduced && !(quiet && selecting);
@@ -258,6 +328,7 @@ namespace Pocket
             else if(smart && !circle)target=Destination(role,work,u,f.reset,f.reduced,f.fastPull);
             f.guided=quiet;
             f.anchored=role.Fixed;
+            f.playFollow=!quiet;
             f.allowPet=pet;
             f.pointerSpeed=speed*scale/u;
             f.gazeX=pointer.X-work.Left;

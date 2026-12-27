@@ -43,6 +43,7 @@ partial class DesktopCat
             press = test?input.press:input.raw,
             dragging = input.dragging, precision = input.precision, menu = input.menu,
             leftHeld = input.leftHeld,
+            textCursor = input.textCursor,
             noPointer = input.noPointer,
             reduced = reducedMotion,
             caret = caret,
