@@ -46,6 +46,8 @@ void run(App& a,int step) {
     switch(step) {
     case 0:
         expect(a,a.preview && a.frames>0 && has_pixels(a.picture.front),"first native preview");
+        expect(a,a.draft.kind==Cats && a.draft.index==huang && a.draft.size==0,"first launch starts on Huang Wuyi small");
+        snapshot(a,ui.win,"huang-wuyi");
         if(env("PAW_REQUIRE_HIDPI"))
             expect(a,a.request.scale==2 && a.picture.front.w==2*a.request.width,"HiDPI preview");
         expect(a,!a.prefs.find_space && !a.prefs.reduced && a.prefs.distance==0,"private by default");

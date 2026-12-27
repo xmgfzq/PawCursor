@@ -43,8 +43,8 @@ enum Flag { Stage=1, Reset=2, Inside=4, Grab=8, ToyPlay=16,
             Drag=32, Reduced=64, NoPointer=128, MenuOpen=256, LeftHeld=512,
             DistanceBit=1024, SampleSpace=4096 };
 enum Kind { Cats, Bubu, Balls, Duo };
-constexpr int count[]={14,23,16,1};
-constexpr int panda=12, cameo=13;
+constexpr int count[]={15,23,16,1};
+constexpr int panda=12, cameo=13, huang=14;
 inline double now() { return g_get_monotonic_time()/1e6; }
 inline bool env(const char* name) { auto v=g_getenv(name); return v && *v; }
 inline string take(gchar *s) { string r=s?s:"";g_free(s);return r; }
@@ -65,7 +65,8 @@ struct Pick {
 };
 struct Settings {
     string dir;
-    array<Pick,4> slots{{{Cats},{Bubu},{Balls,15},{Duo}}};
+    // First launch starts on Huang Wuyi (coat 14), small size.
+    array<Pick,4> slots{{{Cats,huang,0},{Bubu},{Balls,15},{Duo}}};
     Pick previous;
     array<int,4> gain{{35,35,35,35}};
     int active=0,lang=2,toy=0,distance=0;

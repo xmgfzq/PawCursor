@@ -27,7 +27,7 @@
     <!-- The same platform-neutral Skia scene, gesture, audio and rendering tests. -->
     <Compile Include="../macos/Engine/*.cs" Exclude="../macos/Engine/Program.cs" />
     <!-- These are the Windows edition's unmodified, platform-independent models. -->
-    <Compile Include="../src/Accents.cs;../src/Cat.cs;../src/CompanionCoats.cs;../src/Fur.cs;../src/Surface.cs" />
+    <Compile Include="../src/Accents.cs;../src/Cat.cs;../src/CompanionCoats.cs;../src/Fur.cs;../src/Surface.cs;../src/Spots.cs" />
     <Compile Include="../src/Footwork.cs;../src/Gestures.cs;../src/Kitten.cs;../src/Movement.cs;../src/Posture.cs;../src/Pursuit.cs" />
     <Compile Include="../src/Companions.cs;../src/Together.cs;../src/Roster.cs;../src/StudioWords.cs;../src/Locale.cs;../src/MotionChecks.cs;../src/FusionChecks.cs" />
     <Compile Include="../src/Pocket/*.cs" Exclude="../src/Pocket/Windows.cs" />

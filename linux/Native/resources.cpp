@@ -12,8 +12,8 @@ int integer(GKeyFile* k,const char* group,const char* name,int lo,int hi,int fal
 }
 Pick load_pick(GKeyFile *k,int kind,const char* section) {
     Pick p{kind};
-    p.index=integer(k,section,"index",0,count[kind]-1,kind==Balls?15:0);
-    p.size=integer(k,section,"size",0,2,1);
+    p.index=integer(k,section,"index",0,count[kind]-1,kind==Balls?15:kind==Cats?huang:0);
+    p.size=integer(k,section,"size",0,2,kind==Cats?0:1);
     p.spot=integer(k,section,"spot",-2,4,-1);
     p.monitor=integer(k,section,"display",-1,127,-1);
     p.x=integer(k,section,"x",0,10000,7400)*.0001;
