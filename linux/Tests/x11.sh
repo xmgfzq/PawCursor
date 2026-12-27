@@ -57,11 +57,16 @@ sleep 1
 xdotool mousemove 670 375
 sleep .5
 overlay=$(xdotool search --onlyvisible --name 'PawCursor .* Overlay' | head -1)
-read -r x y width height < <(xdotool getwindowgeometry --shell "$overlay" | awk -F= '/^[XY]=|^WIDTH=|^HEIGHT=/ { printf "%d ", $2 } END { print "" }')
-echo "DEBUG overlay=$overlay rect=$x,$y ${width}x${height} pointer=$(xdotool getmouselocation)"
-xwininfo -root -tree | grep -i 'PawCursor\|PawUnderlay' || true
-xdotool mousemove "$((x+width/2))" "$((y+height/2))" click 1 click 3 click 4
-echo "DEBUG underlay: $(cat "$PAW_QA_ROOT/underlay.log" | tr '\n' '|')"
+# The default companion is Huang Wuyi at small size, so it can take a little
+# longer to walk into the underlay window; wait until its centre is inside.
+for _ in {1..40}; do
+    overlay=$(xdotool search --onlyvisible --name 'PawCursor .* Overlay' | head -1) || true
+    read -r x y width height < <(xdotool getwindowgeometry --shell "$overlay" | awk -F= '/^[XY]=|^WIDTH=|^HEIGHT=/ { printf "%d ", $2 } END { print "" }') || true
+    cx=$((x+width/2)); cy=$((y+height/2))
+    if (( cx >= 5 && cx <= 1105 && cy >= 5 && cy <= 745 )); then break; fi
+    sleep .1
+done
+xdotool mousemove "$cx" "$cy" click 1 click 3 click 4
 grep 'ButtonPress event' "$PAW_QA_ROOT/underlay.log"
 kill "$underlay"
 wait "$underlay" || true
