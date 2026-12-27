@@ -7,9 +7,10 @@
 | CPU | Linux 2.2.0 黄五一 |
 | --- | --- |
 | x86_64 | [DEB](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor_2.2.0_amd64.deb) · [tar.gz](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/PawCursor-2.2.0-Linux-x64.tar.gz) · [RPM](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor-2.2.0-1.x86_64.rpm) |
-| aarch64 | [DEB](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor_2.2.0_arm64.deb) · [tar.gz](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/PawCursor-2.2.0-Linux-arm64.tar.gz) · [RPM](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/pawcursor-2.2.0-1.aarch64.rpm) |
 
 [SHA256SUMS-Linux.txt](https://github.com/xmgfzq/PawCursor/releases/download/v2.2.0-huangwuyi-linux/SHA256SUMS-Linux.txt) · `sha256sum --check --ignore-missing SHA256SUMS-Linux.txt`
+
+> 本 Release 目前提供 x86_64 包（Ubuntu 26.04 常用）。aarch64 构建与测试在 CI 中通过，但未随本 Release 上传；需要 ARM64 包可再补传。
 
 > Ubuntu 26.04 用户：优先安装 x86_64 的 `.deb` 或使用 `tar.gz`。首次启动默认就是黄五一（小号）在控制台里选中；点「换到桌面」即可。Wayland 下透明浮层/跨应用跟随取决于桌面扩展，X11 支持完整跟随和点击穿透。
 
