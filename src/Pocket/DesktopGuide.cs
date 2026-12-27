@@ -16,7 +16,7 @@ namespace Pocket
         readonly MousePlay play=new MousePlay();
         double wheelNextAt;
         Vec downPoint, dragStart;
-        bool selectingLast;
+        bool selectingLast, dragHopped;
         int activeDistance;
         public int Distance { get; set; }
         // Full reset (initial launch, area/DPI change, pause resume): the next
@@ -78,6 +78,13 @@ namespace Pocket
             selectingNow=selecting;
             if(selecting && !selectingLast)dragStart=pointer;
             selectingLast=selecting;
+            if(!selecting)dragHopped=false;
+            else if(!smart && f.grab && !dragHopped)
+            {
+                // First frame of a Playful yarn drag: launch the sideways leap.
+                f.dragHop=true;
+                dragHopped=true;
+            }
             // While the user drags to select text, Smart mode should still be
             // alive (walking/turning/gazing) but keep a wide berth instead of
             // sitting on the selection. Other modes keep their usual distance.

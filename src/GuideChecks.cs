@@ -129,6 +129,8 @@ internal static class GuideChecks
         Vec before = t.Here;
         double dragGap = 0;
         Vec dragAt = before, dragPoint = start;
+        bool dragHopSeen = false;
+        double maxDragLift = 0;
         for (int i = 0; i < 80; i++)
         {
             bool drag = i > 5;
@@ -139,8 +141,10 @@ internal static class GuideChecks
             {
                 t.Assert(t.Cat.ball, "Playful text drag lost the yarn ball");
                 if (i == 50) { dragGap = (t.Here - p).Length; dragAt = t.Here; dragPoint = p; }
+                if (t.Cat.Hopping) { dragHopSeen = true; maxDragLift = Math.Max(maxDragLift, t.Cat.HopLift); }
             }
         }
+        t.Assert(dragHopSeen && maxDragLift > 10, "Playful text drag had no visible jump animation");
         t.Assert((t.Here - before).Length > 80, "Playful text drag did not follow");
         t.Assert(dragGap > 80, "Playful text drag did not hop a body length away (gap " + dragGap.ToString("F1") + ")");
         t.Assert(dragAt.Y < dragPoint.Y - 20, "horizontal drag should hop to the line above when there is room");
@@ -190,6 +194,7 @@ internal static class GuideChecks
         w.Wait(wp, 2);
         int hops = 0, nonRoll = 0, rollStarts = 0;
         bool rolling = false, hopping = false;
+        double maxWheelLift = 0;
         for (int i = 0; i < 60 * 7; i++)
         {
             w.Step(wp, new FrameInput { scroll = i % 3 == 0 ? 120 : 0 });
@@ -198,9 +203,11 @@ internal static class GuideChecks
             bool h = w.Cat.WheelHopping;
             if (h && !hopping) hops++;
             hopping = h;
+            if (w.Cat.Hopping) maxWheelLift = Math.Max(maxWheelLift, w.Cat.HopLift);
             if (rollStarts > 0 && !rolling) nonRoll++;
         }
         w.Assert(hops >= 4, "continuous scroll only hopped " + hops + " times");
+        w.Assert(maxWheelLift > 10, "scroll hops had no visible jump arc");
         w.Assert(nonRoll <= 8, "continuous scroll left the roll pose for " + nonRoll + " frames");
 
         // Slow circling around a Playful cat must keep it following, not freeze

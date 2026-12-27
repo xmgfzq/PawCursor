@@ -12,7 +12,7 @@ internal struct FrameInput
     // Desktop-only hints. The Studio continues to exercise the full gestures.
     public bool dragging, precision, noPointer, reduced, menu;
     public System.Drawing.RectangleF caret;
-    public bool guided, anchored, allowPet, leftHeld, smartGestures, fastPull, onStage, textCursor, playFollow, wheelHop;
+    public bool guided, anchored, allowPet, leftHeld, smartGestures, fastPull, onStage, textCursor, playFollow, wheelHop, dragHop;
     public double gazeX, gazeY, pointerSpeed;
 }
 
@@ -36,7 +36,8 @@ internal sealed partial class Kitten
     double busyAge,hold,heldTime,releaseTime,quietWheel,rollSpeed,rollPhase,scrollEnergy,step;
     double swatTime,tapDelay,calling=-1,queued,volume,stillTime;
     double earSpring,earVel,prevSpeed,peakCursorSpeed,gaitMix;
-    double jumpDuration,jumpHeight,jumpYaw,pounceCooldown,jumpRadius,wheelHopT=-1;
+    double jumpDuration,jumpHeight,jumpYaw,pounceCooldown,jumpRadius;
+    double hopT=-1,hopDur=.34,hopHeight=34,hopLift;
     int landingTap;
     double runApproachTime,idleQuirkCooldown,idleQuirkAt;
     double petCharge,petPhase,petLean,startleCooldown,startleAt,sleepPeek,energy,pupilSmooth;
@@ -66,7 +67,7 @@ internal sealed partial class Kitten
         busyAge=hold=heldTime=releaseTime=quietWheel=rollSpeed=rollPhase=scrollEnergy=step=0;
         swatTime=tapDelay=queued=volume=duration=stillTime=0;calling=-1;
         earSpring=earVel=prevSpeed=peakCursorSpeed=gaitMix=0;
-        jumpFrom=jumpTo=point;jumpSlideVel=new V();jumpDuration=.58;jumpHeight=44;jumpYaw=path.yaw;pounceCooldown=0;landingTap=0;wheelHopT=-1;
+        jumpFrom=jumpTo=point;jumpSlideVel=new V();jumpDuration=.58;jumpHeight=44;jumpYaw=path.yaw;pounceCooldown=0;landingTap=0;hopT=-1;hopLift=0;
         runApproachTime=0;idleQuirkCooldown=6;idleQuirkAt=0;
         petCharge=petPhase=petLean=startleCooldown=startleAt=sleepPeek=pupilSmooth=0;energy=.85;
         blinkTimer=0;nextBlink=2.6;blinkDur=.18;blinkKind=0;
@@ -79,7 +80,9 @@ internal sealed partial class Kitten
         initialized=true;
     }
 
-    public bool WheelHopping { get { return wheelHopT>=0 && wheelHopT<.30; } }
+    public bool Hopping { get { return hopT>=0; } }
+    public bool WheelHopping { get { return hopT>=0; } }
+    public double HopLift { get { return hopLift; } }
     public bool CanWatchMouse
     {
         get { return initialized && action!="spinFall" && action!="pounce" && action!="roll" &&
@@ -1208,19 +1211,27 @@ internal sealed partial class Kitten
             body.earL+=.24*hop;body.earR+=.18*hop;
             body.spark=hop;
         }
-        if(f.wheelHop)wheelHopT=0;
-        if(wheelHopT>=0)
+        if(f.dragHop){ hopT=0; hopDur=.40; hopHeight=42; }
+        if(f.wheelHop){ hopT=0; hopDur=.34; hopHeight=34; }
+        hopLift=0;
+        if(hopT>=0)
         {
-            // A small hop overlaid on the rolling pose: no crouch, no stand-up
-            // and no landing recovery. The cat stays in "roll" and keeps
-            // spinning as soon as the arc ends.
-            double hu=Ease.Limit(wheelHopT/.30);
-            double hop=Math.Sin(Math.PI*hu);
-            wheelHopT+=dt;
-            body.offset.y+=15*hop;
-            body.earL+=.18*hop;body.earR+=.13*hop;
-            body.spark=Math.Max(body.spark,hop*.55);
-            if(wheelHopT>=.30)wheelHopT=-1;
+            // A real airborne leap overlay: the pounce air pose + a clear
+            // vertical arc, blended in/out quickly. It starts directly from
+            // the current pose (roll or yarn hold), never stands up/winds up,
+            // and drops straight back into rolling or yarn-pushing.
+            double hu=Ease.Limit(hopT/hopDur);
+            double arc=Math.Sin(Math.PI*hu);
+            double w=Ease.Ramp(hu,0,.24)*(1-Ease.Ramp(hu,.72,1));
+            Posture air=Moves.Pounce(.30+.46*hu,0);
+            air.offset.y+=hopHeight*arc;
+            air.open=Math.Max(air.open,1);
+            air.spark=Math.Max(air.spark,arc*.65);
+            air.earL+=.12*arc;air.earR+=.09*arc;
+            body=Posture.Mix(body,air,w);
+            hopLift=hopHeight*arc*w;
+            hopT+=dt;
+            if(hopT>=hopDur)hopT=-1;
         }
         if(action=="sit"&&t<1)
         {
