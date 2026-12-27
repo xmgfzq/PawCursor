@@ -121,20 +121,27 @@ internal static class GuideChecks
     static void PlayfulBehavior()
     {
         // Dragging over text in Playful must not fire the press-time swat; it
-        // simply follows and pushes the yarn ball.
+        // first hops about a body length away, then follows and pushes the yarn
+        // ball from there so the hand/selection stays visible.
         var t = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
         Vec start = t.At(500, 400);
         t.Wait(start, 2);
         Vec before = t.Here;
+        double dragGap = 0;
         for (int i = 0; i < 80; i++)
         {
             bool drag = i > 5;
             Vec p = start + new Vec(6 * Math.Max(0, Math.Min(49, i - 5)), 0);
             t.Step(p, new FrameInput { press = i == 0 ? 1 : 0, leftHeld = i < 55, dragging = drag, grab = drag, textCursor = true });
             t.Assert(t.Cat.hit == 0, "Playful text drag swatted");
-            if (drag && i < 55) t.Assert(t.Cat.ball, "Playful text drag lost the yarn ball");
+            if (drag && i < 55)
+            {
+                t.Assert(t.Cat.ball, "Playful text drag lost the yarn ball");
+                if (i == 50) dragGap = (t.Here - p).Length;
+            }
         }
         t.Assert((t.Here - before).Length > 80, "Playful text drag did not follow");
+        t.Assert(dragGap > 80, "Playful text drag did not hop a body length away (gap " + dragGap.ToString("F1") + ")");
 
         // A short pointer move in Playful now starts following promptly (26px)
         // instead of waiting for the old 96px sit-watch threshold.
@@ -148,25 +155,39 @@ internal static class GuideChecks
         f.Wait(fp2, 1.2);
         f.Assert((f.Here - fBefore).Length > 20, "Playful did not follow a short move away from the cat");
 
-        // Continuous scrolling: rolls are separated by a random short action,
-        // never a non-stop tumble.
+        // Continuous scrolling: two rolls, a quick hop, then straight into the
+        // next pair of rolls.
         var w = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
         Vec wp = w.At(700, 400);
         w.Wait(wp, 2);
         int rolls = 0;
-        bool rolling = false, sawAction = false;
+        bool rolling = false, sawHop = false;
         for (int i = 0; i < 60 * 7; i++)
         {
             w.Step(wp, new FrameInput { scroll = i % 3 == 0 ? 120 : 0 });
             if (!rolling && w.Cat.state == "roll") rolls++;
             rolling = w.Cat.state == "roll";
             string s = w.Cat.state;
-            if (s != "idle" && s != "sit" && s != "roll" && s != "stretch" && s != "walk" && s != "run" &&
-                s != "lieDown" && s != "sleep" && s != "wake")
-                sawAction = true;
+            if (s == "pounce" || s == "jump" || s == "leap") sawHop = true;
         }
-        w.Assert(rolls >= 2 && rolls <= 4, "unexpected Playful wheel roll count " + rolls);
-        w.Assert(sawAction, "Playful continuous scroll never took a random action break");
+        w.Assert(rolls >= 4, "expected repeated two-roll cycles, got " + rolls + " rolls");
+        w.Assert(sawHop, "Playful continuous scroll never hopped between roll pairs");
+
+        // Slow circling around a Playful cat must keep it following, not freeze
+        // it in place watching (that is the Smart-mode behavior).
+        var c = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
+        Vec cp = c.At(500, 400);
+        c.Wait(cp, 2);
+        double cu = c.Role.CatScale;
+        Vec center = c.Here - new Vec(0, 42 * cu);
+        Vec cBefore = c.Here;
+        for (int i = 0; i < 95; i++)
+        {
+            double a = 2 * Math.PI * i / 90.0;
+            c.Step(center + new Vec(Math.Cos(a) * 68 * cu, Math.Sin(a) * 68 * cu));
+            c.Assert(c.Cat.state != "spinFall", "one Playful circle triggered dizzy");
+        }
+        c.Assert((c.Here - cBefore).Length > 25, "Playful cat froze while the pointer circled it");
     }
 
     static void Orbit()

@@ -12,7 +12,7 @@ sealed class Locale
     public string ModePlayShort, ModeSmartShort, ModeParkShort;
     public string ModePlayTip, ModeSmartTip, ModeParkTip;
     public string FollowSpace, PositionLabel, PinShort, PinLater;
-    public string ReduceLabel, FullscreenLabel, PauseKeyLabel, SoundGeneral;
+    public string ReduceLabel, FullscreenLabel, PauseKeyLabel, SoundGeneral, FocusSection, PrivacySection;
     public string[] Distances, Corners, PauseKeys;
     public string CoatSection, RandomCoat, SizeSection, VolumeSection, YarnLabel, CaptureHideLabel, OutlineLabel, LanguageSection;
     public string AutoStartLabel, AutoStartFailed;
@@ -43,7 +43,7 @@ sealed class Locale
             ModeParkTip = "留在选定位置，偶尔眨眼、打盹",
             FollowSpace = "跟随距离", PositionLabel = "固定位置",
             PinShort = "或按 F2 取点", PinLater = "3 秒后取点",
-            ReduceLabel = "减少动作，安静陪伴", FullscreenLabel = "全屏时自动收起", PauseKeyLabel = "暂停键", SoundGeneral = "声音与通用",
+            ReduceLabel = "减少动作", FullscreenLabel = "全屏自动收起", PauseKeyLabel = "暂停键", SoundGeneral = "声音与界面", FocusSection = "互动与专注", PrivacySection = "隐私与启动",
             CoatSection = "选择花色",
             RandomCoat = "随机换一只",
             SizeSection = "猫咪体型",
@@ -55,7 +55,7 @@ sealed class Locale
             CursorDialogTitle = "选择自定义鼠标指针 (.cur / .ico / .png)",
             VolumeSection = "音效音量",
             YarnLabel = "拖动时显示毛线球",
-            CaptureHideLabel = "截图 / 录屏时隐藏小猫",
+            CaptureHideLabel = "截图 / 录屏时隐藏",
             AutoStartLabel = "开机自动启动",
             AutoStartFailed = "无法更新开机启动项，请检查当前用户的启动权限后重试。",
             OutlineLabel = "描边",
@@ -107,7 +107,7 @@ sealed class Locale
             ModeParkTip = "留在選定位置，偶爾眨眼、打盹",
             FollowSpace = "跟隨距離", PositionLabel = "固定位置",
             PinShort = "或按 F2 取點", PinLater = "3 秒後取點",
-            ReduceLabel = "減少動作，安靜陪伴", FullscreenLabel = "全螢幕時自動收起", PauseKeyLabel = "暫停鍵", SoundGeneral = "聲音與一般",
+            ReduceLabel = "減少動作", FullscreenLabel = "全螢幕自動收起", PauseKeyLabel = "暫停鍵", SoundGeneral = "聲音與介面", FocusSection = "互動與專注", PrivacySection = "隱私與啟動",
             CoatSection = "選擇花色",
             RandomCoat = "隨機換一隻",
             SizeSection = "貓咪體型",
@@ -119,7 +119,7 @@ sealed class Locale
             CursorDialogTitle = "選擇自訂滑鼠指標 (.cur / .ico / .png)",
             VolumeSection = "音效音量",
             YarnLabel = "拖動時顯示毛線球",
-            CaptureHideLabel = "截圖 / 錄影時隱藏小貓",
+            CaptureHideLabel = "截圖 / 錄影時隱藏",
             AutoStartLabel = "開機自動啟動",
             AutoStartFailed = "無法更新開機啟動項，請檢查目前使用者的啟動權限後重試。",
             OutlineLabel = "描邊",
@@ -171,7 +171,7 @@ sealed class Locale
             ModeParkTip = "Stay put, blink and nap",
             FollowSpace = "Following distance", PositionLabel = "Fixed position",
             PinShort = "or press F2", PinLater = "Pin in 3s",
-            ReduceLabel = "Reduce motion, quiet company", FullscreenLabel = "Hide in full screen", PauseKeyLabel = "Pause key", SoundGeneral = "Sound & general",
+            ReduceLabel = "Reduce motion", FullscreenLabel = "Hide in full screen", PauseKeyLabel = "Pause key", SoundGeneral = "Sound & interface", FocusSection = "Interaction & focus", PrivacySection = "Privacy & startup",
             CoatSection = "Choose Coat",
             RandomCoat = "Surprise Me",
             SizeSection = "Kitten Size",
@@ -235,7 +235,7 @@ sealed class Locale
             ModeParkTip = "指定位置でまばたきやお昼寝",
             FollowSpace = "ついてくる距離", PositionLabel = "固定位置",
             PinShort = "F2 でも可", PinLater = "3 秒後に固定",
-            ReduceLabel = "動きを減らして静かに", FullscreenLabel = "全画面で自動的に隠す", PauseKeyLabel = "一時停止キー", SoundGeneral = "サウンドと一般",
+            ReduceLabel = "動きを減らす", FullscreenLabel = "全画面で隠す", PauseKeyLabel = "一時停止キー", SoundGeneral = "サウンドと表示", FocusSection = "ふれあいと集中", PrivacySection = "プライバシーと起動",
             CoatSection = "毛色を選ぶ",
             RandomCoat = "ランダム",
             SizeSection = "サイズ",
@@ -299,7 +299,7 @@ sealed class Locale
             ModeParkTip = "고른 자리에서 눈을 깜빡이고 낮잠을 자요",
             FollowSpace = "따라오는 거리", PositionLabel = "고정 위치",
             PinShort = "F2로도 가능", PinLater = "3초 후 고정",
-            ReduceLabel = "움직임 줄이고 조용히", FullscreenLabel = "전체 화면에서 숨김", PauseKeyLabel = "일시정지 키", SoundGeneral = "소리 및 일반",
+            ReduceLabel = "움직임 줄이기", FullscreenLabel = "전체 화면 숨김", PauseKeyLabel = "일시정지 키", SoundGeneral = "소리 및 화면", FocusSection = "교감과 집중", PrivacySection = "개인정보 및 시작",
             CoatSection = "털 색상 선택",
             RandomCoat = "랜덤 뽑기",
             SizeSection = "고양이 크기",
@@ -310,7 +310,7 @@ sealed class Locale
             ToyReactionLabel = "고양이 반응 연동",
             CursorDialogTitle = "사용자 지정 커서 선택 (.cur / .ico / .png)",
             VolumeSection = "효과음 음량",
-            YarnLabel = "드래그 시 실타래 표시",
+            YarnLabel = "드래그 시 실타래",
             CaptureHideLabel = "캡처 시 숨기기",
             AutoStartLabel = "Windows 시작 시 실행",
             AutoStartFailed = "Windows 시작 항목을 업데이트하지 못했습니다. 시작 권한을 확인한 뒤 다시 시도하세요.",
@@ -398,7 +398,7 @@ sealed class Locale
                 String.IsNullOrEmpty(loc.FollowSpace) || String.IsNullOrEmpty(loc.PositionLabel) ||
                 String.IsNullOrEmpty(loc.PinShort) || String.IsNullOrEmpty(loc.PinLater) ||
                 String.IsNullOrEmpty(loc.ReduceLabel) || String.IsNullOrEmpty(loc.FullscreenLabel) || String.IsNullOrEmpty(loc.PauseKeyLabel) ||
-                String.IsNullOrEmpty(loc.SoundGeneral))
+                String.IsNullOrEmpty(loc.SoundGeneral) || String.IsNullOrEmpty(loc.FocusSection) || String.IsNullOrEmpty(loc.PrivacySection))
                 throw new InvalidOperationException("Companion labels missing for locale " + i);
             if (loc.Distances == null || loc.Distances.Length != 3 || loc.Corners == null || loc.Corners.Length != 5 ||
                 loc.PauseKeys == null || loc.PauseKeys.Length != 3)

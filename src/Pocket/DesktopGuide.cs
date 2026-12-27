@@ -14,11 +14,8 @@ namespace Pocket
         double approach, contact, wheelPause;
         bool waitingForUp, playAllowed, historyReset, selectingNow;
         readonly MousePlay play=new MousePlay();
-        readonly Random wheelRng=new Random();
-        static readonly string[] WheelBreaks={"earScratch","peekBug","wash","knead","stretch"};
-        double wheelUntil, wheelBreakAt, wheelScrollUntil;
-        bool wheelBurst, wheelBreakDone;
-        int wheelBreak;
+        double wheelNextAt, wheelLastScroll;
+        int wheelRolls;
         Vec downPoint;
         int activeDistance;
         public int Distance { get; set; }
@@ -170,40 +167,40 @@ namespace Pocket
                     waitingForUp=false;f.press|=1;
                 }
             }
-            // Playful continuous scrolling: one roll, then a random short action,
-            // then another roll while the wheel keeps going. This avoids the
-            // non-stop tumble of the raw 2.2 Playful wheel.
+            // Playful continuous scrolling: two rolls, one quick hop, then
+            // straight into the next pair of rolls while the wheel keeps going.
+            // This breaks up the endless tumble without a long dead pause.
             if(!quiet && !smart)
             {
-                if(f.scroll!=0)wheelScrollUntil=f.time+.45;
                 if(selecting || f.menu || f.press!=0 || f.grab)
                 {
-                    wheelBurst=false;
+                    wheelRolls=0; wheelNextAt=0;
                 }
                 else
                 {
+                    if(f.time-wheelLastScroll>.55)
+                    {
+                        wheelRolls=0;
+                        if(f.time>=wheelNextAt)wheelNextAt=0;
+                    }
                     if(f.scroll!=0)
                     {
-                        if(!wheelBurst || f.time>=wheelUntil)
+                        wheelLastScroll=f.time;
+                        if(f.time<wheelNextAt)
                         {
-                            wheelBurst=true;
-                            wheelUntil=f.time+1.75+wheelRng.NextDouble()*.55;
-                            wheelBreakAt=f.time+.85+wheelRng.NextDouble()*.45;
-                            wheelBreakDone=false;
-                            wheelBreak=wheelRng.Next(WheelBreaks.Length);
+                            f.scroll=0;
                         }
-                        else f.scroll=0;
-                    }
-                    if(wheelBurst)
-                    {
-                        if(!wheelBreakDone && f.time>=wheelBreakAt && f.time<wheelScrollUntil &&
-                            String.IsNullOrEmpty(f.demo))
+                        else if(wheelRolls>=2)
                         {
-                            wheelBreakDone=true;
-                            f.demo=WheelBreaks[wheelBreak];
-                            wheelUntil=Math.Max(wheelUntil,f.time+1.9);
+                            wheelRolls=0;
+                            wheelNextAt=f.time+.72;
+                            if(String.IsNullOrEmpty(f.demo))f.demo="pounce";
                         }
-                        if(f.time>=wheelUntil)wheelBurst=false;
+                        else
+                        {
+                            wheelRolls++;
+                            wheelNextAt=f.time+.80;
+                        }
                     }
                 }
             }
@@ -311,7 +308,10 @@ namespace Pocket
             Vec oldFoot=new Vec(work.Left+kitten.x,work.Top+kitten.y);
             bool fall=play.Push(pointer,oldFoot,u,scale,f.time,playAllowed && f.press==0 &&
                 kitten.CanWatchMouse);
-            bool circle=play.Watching || fall;
+            // Smart lets short arcs pause and watch; Playful keeps chasing the
+            // pointer so a slow circle around the cat feels responsive. Only a
+            // completed 3-lap close orbit triggers the dizzy fall there.
+            bool circle=smart ? (play.Watching || fall) : fall;
             f.fastPull=play.Flick && !circle;
             bool resting=kitten.state=="sit" || kitten.state=="idle" || kitten.state=="pet" ||
                 kitten.state=="sleep" || kitten.state=="lieDown";
@@ -326,6 +326,16 @@ namespace Pocket
                 target=new Vec(cx+face.x*u,cy+face.z*u*Axes.Below);
             }
             else if(smart && !circle)target=Destination(role,work,u,f.reset,f.reduced,f.fastPull);
+            else if(!smart && selectingNow && f.grab)
+            {
+                // Playful yarn drag: hop about one body length away from the
+                // pointer first, then keep pushing the ball from there so the
+                // hand and the selection stay visible.
+                Vec away=oldFoot-pointer;
+                double awayLen=away.Length;
+                if(awayLen<1){away=new Vec(-1,0);awayLen=1;}
+                target=pointer+away*(64*u/awayLen);
+            }
             f.guided=quiet;
             f.anchored=role.Fixed;
             f.playFollow=!quiet;
