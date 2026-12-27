@@ -1,4 +1,4 @@
-> **Windows 1.6.1 release (v1.6.1-huangwuyi)**: builds on the 1.5.4 custom edition with the 2.2 companion features (Smart / Playful / Rest modes, follow distance, side-hop yarn drag, release-to-swat, pounce and close 3-lap orbit, F2 / 3-second pinning, calm mode, full-screen auto-hide, pause hotkey). Hidden-pointer and full-screen auto-hide both use an animated run-out/run-in. "Interact" and "Sound settings" are merged into one of 4 tabs; Studio stays at **732×520** with a purpose-based settings panel (Companion / Behavior & privacy / Sound & interface). Playful text-drag makes a real airborne hop perpendicular to the drag direction (auto-picks the side away from a screen edge) and pushes the yarn ball in parallel; continuous scrolling keeps the roll pose and overlays a real hop every couple of turns. All 21 action cards, outline toggle, capture hiding, auto-start and 15 coats (including Huang Wuyi and both Devons) remain. **Release defaults match the author's daily setup, with volume fixed at 35%**: fresh installs start on Huang Wuyi (small), Playful, 35% volume, outline on, capture hiding on and launch-at-startup on. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md) §1.6. [⬇️ Download v1.6.1-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.6.1-huangwuyi)
+> **Windows 1.7.0 release (v1.7.0-huangwuyi)**: builds on the 1.5.4 custom edition with the 2.2 companion features (Smart / Playful / Rest modes, follow distance, side-hop yarn drag, release-to-swat, pounce and close 3-lap orbit, F2 / 3-second pinning, calm mode, full-screen auto-hide, pause hotkey). Hidden-pointer and full-screen auto-hide both use an animated run-out/run-in. "Interact" and "Sound settings" are merged into one of 4 tabs; Studio stays at **732×520** with a purpose-based settings panel (Companion / Behavior & privacy / Sound & interface). Playful text-drag makes a real airborne hop perpendicular to the drag direction (auto-picks the side away from a screen edge) and pushes the yarn ball in parallel; continuous scrolling keeps the roll pose and overlays a real hop every couple of turns. Quiet updates: opening Studio silently checks GitHub once (24h cache) and shows only a low-contrast grey line in the title bar (no red dot, badge, popup or system notification); clicking it downloads, verifies SHA-256 and restarts into the new version. All 21 action cards, outline toggle, capture hiding, auto-start and 15 coats (including Huang Wuyi and both Devons) remain. **Release defaults match the author's daily setup, with volume fixed at 35%**: fresh installs start on Huang Wuyi (small), Playful, 35% volume, outline on, capture hiding on and launch-at-startup on. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md) §1.6. [⬇️ Download v1.7.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.7.0-huangwuyi)
 
 > **Huang Wuyi for macOS / Linux (based on 2.2)**: a [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi) and a [Linux / Ubuntu 26.04 build](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux) are available; both start on Huang Wuyi (small) and use the 2.2 UI/actions. See [macOS install notes](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md) and [Linux install notes](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md).
 
@@ -13,7 +13,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 [简体中文](README.md) · **English**
 
-[![Release](https://img.shields.io/badge/Release-v1.6.1%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.7.0%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -21,7 +21,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 <br/>
 
-**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.6.1)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.7.0)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -88,6 +88,19 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 
 ---
 
+## 🔄 New in 1.7: Quiet Updates (No Red Dots)
+
+- Only when **Studio is opened**, it silently asks GitHub once for the latest Windows release (24-hour cache). No background checks, no startup checks while Studio stays closed.
+- The title bar shows one low-contrast grey line: `v1.7.0 · Check updates`; when a newer version exists it becomes `v1.7.0 · v1.7.1 available · Update` in the same muted style.
+- **No red dot, badge, NEW sticker, popup, tray icon change, system notification or sound**; nothing downloads or installs automatically.
+- Clicking that grey line checks for updates; if a newer release exists it downloads `PawCursor.exe`, verifies the GitHub Release SHA-256, exits the old version, replaces the exe and restarts. Settings and the auto-start path stay intact.
+- Only update checks/downloads touch the network (GitHub HTTPS). No telemetry; offline use is unaffected and failures are ignored silently.
+- **1.6.1 and earlier have no updater**: update to 1.7.0 manually once; from 1.7.0 onward, future versions can be installed with a single click on that grey text.
+
+<img src="docs/local-studio-update.png" alt="Muted title-bar text: v1.7.0 · v1.7.1 available · Update (no red dot or badge)" width="732"/>
+
+---
+
 ## 🆕 New in 1.6: 2.2 Companion Features
 
 - **Three companion modes**: Smart (keeps distance, swats on release, one roll per scroll burst, follows wider on text drag) / Playful (follows closely, hops aside while pushing the yarn ball) / Rest (fixed corners or custom pin; petting still works).
@@ -126,7 +139,7 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 ## 🚀 Getting Started
 
 1. Download [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe) directly, or grab the full [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) (Windows 10 / 11 x64, uses built-in .NET Framework 4.8).
-2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required. **Fresh-install defaults (no `settings.txt`)**: Huang Wuyi (small), **Playful**, **35% volume**, outline on, yarn on, capture hiding on, **launch at startup on**; everything is editable under **Interact**. Existing `settings.txt` users keep their coats/volume/mode. 1.6.1 fixes the takeover bug where launching the new exe while an old instance was running closed both processes; now double-clicking the new exe directly takes over.
+2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required. **Fresh-install defaults (no `settings.txt`)**: Huang Wuyi (small), **Playful**, **35% volume**, outline on, yarn on, capture hiding on, **launch at startup on**; everything is editable under **Interact**. Existing `settings.txt` users keep their coats/volume/mode. 1.6.1 fixed the takeover bug where launching the new exe while an old instance was running closed both processes; now double-clicking the new exe directly takes over. Versions up to 1.6.1 have no updater, so update to 1.7.0 manually once; from 1.7.0 onward future versions can be installed with one click on the quiet title-bar text.
 3. Press **`Alt + P`** (or **`Alt + Middle-Click`**, or click the tray icon) anytime to open **PawCursor Studio**:
    - Closing the panel (`×` or `Esc`) hides the window while your kitten stays active on the desktop.
    - Click **Quit PawCursor** (or double-click the tray icon) to exit completely.
@@ -139,7 +152,7 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 
 ## 🔒 Audio & Privacy
 
-Default volume is `35%` and can be muted anytime. PawCursor listens solely to local pointer movement, scroll wheel, volume keys, and cursor busy state. Everything is rendered and played 100% locally — **zero telemetry and zero network requests**. Starting with 1.6, **launch at startup is on by default** on a fresh install (matching the author's setup) and writes the `PawCursor` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; turn it off in **Interact → Behavior & privacy** and the value is removed. Toy cursors replace only the in-memory main arrow while active and automatically restore your Windows default cursor on pause or exit.
+Default volume is `35%` and can be muted anytime. PawCursor listens solely to local pointer movement, scroll wheel, volume keys, and cursor busy state. Rendering and audio are 100% local — **no telemetry and no data sent to third parties**. Starting with 1.7, **opening Studio** performs one silent GitHub check for the latest Windows release (24-hour cache); only that check and a user-clicked download make HTTPS requests to GitHub. If Studio is never opened, nothing networks; all features work offline. Starting with 1.6, **launch at startup is on by default** on a fresh install (matching the author's setup) and writes the `PawCursor` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; turn it off in **Interact → Behavior & privacy** and the value is removed. Toy cursors replace only the in-memory main arrow while active and automatically restore your Windows default cursor on pause or exit.
 
 Preferences are saved in `%LOCALAPPDATA%\PawCursor\settings.txt`; replacing the exe does not touch them. Full-screen auto-hide is off by default and can be enabled in Interact settings.
 

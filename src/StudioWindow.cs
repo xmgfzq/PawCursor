@@ -31,6 +31,8 @@ sealed class StudioWindow : Form
         public bool ReducedMotion, HideFullscreen, StudioShortcut = true, MiddleShortcut = true, FindSpace;
         public string CustomCursorPath;
         public float Dpi;
+        public string Version = "", UpdateVersion = "";
+        public int UpdateState;
     }
 
     public event Action<int> CoatPicked;
@@ -57,6 +59,7 @@ sealed class StudioWindow : Form
     public event Action MiddleShortcutToggled;
     public event Action FindSpaceToggled;
     public event Action QuitRequested;
+    public event Action UpdateClicked;
 
     struct HitZone
     {
@@ -554,6 +557,39 @@ sealed class StudioWindow : Form
                 g.DrawString(pauseTxt, btnFont, pb, pauseR, fmtC);
             if (recordZones) AddZone(pauseR, "pause", 0);
 
+            // Quiet update text: one muted line, no dot/badge/popup. Clicking it
+            // checks for updates; when a newer release is known, clicking it
+            // downloads, verifies and restarts into the new version.
+            if (!String.IsNullOrEmpty(current.Version))
+            {
+                string body;
+                switch (current.UpdateState)
+                {
+                    case 1: body = loc.UpdateChecking; break;
+                    case 2: body = String.Format(loc.UpdateAvailable, current.UpdateVersion ?? ""); break;
+                    case 3: body = String.Format(loc.UpdateDownloading, current.UpdateVersion ?? ""); break;
+                    case 4: body = loc.UpdateApplying; break;
+                    case 5: body = loc.UpdateLatest; break;
+                    case 6: body = loc.UpdateCheckFailed; break;
+                    case 7: body = loc.UpdateDownloadFailed; break;
+                    default: body = loc.UpdateCheck; break;
+                }
+                string updateTxt = "v" + current.Version + " · " + body;
+                float ux = badgeR.Right + 14, uRight = pauseR.X - 12;
+                float avail = Math.Max(0, uRight - ux);
+                if (avail > 30)
+                {
+                    SizeF usz = g.MeasureString(updateTxt, hintFont);
+                    float uw = Math.Min(avail, usz.Width);
+                    var ur = new RectangleF(uRight - uw, (TitleH - 24) * .5f, uw, 24);
+                    bool uHov = IsHover("update", 0);
+                    using (var ub = new SolidBrush(uHov ? ink : muted))
+                    using (var ufmt = new StringFormat(StringFormatFlags.NoWrap) { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                        g.DrawString(updateTxt, hintFont, ub, ur, ufmt);
+                    if (recordZones) AddZone(ur, "update", 0);
+                }
+            }
+
             // Hide (X) button
             var closeR = new RectangleF(LogicalW - 44, (TitleH - 30) * .5f, 30, 30);
             bool cHov = IsHover("hide", 0);
@@ -1035,6 +1071,7 @@ sealed class StudioWindow : Form
         Locale loc = Locale.Get(current.Lang);
         if (tag == "hide") { HidePanel(); return; }
         if (tag == "pause") { if (PauseToggled != null) PauseToggled(); return; }
+        if (tag == "update") { if (UpdateClicked != null) UpdateClicked(); return; }
         if (tag == "quit") { HidePanel(); if (QuitRequested != null) QuitRequested(); return; }
         if (tag == "tab")
         {

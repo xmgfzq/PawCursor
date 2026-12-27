@@ -16,6 +16,7 @@ sealed class Locale
     public string[] Distances, Corners, PauseKeys;
     public string CoatSection, RandomCoat, SizeSection, VolumeSection, YarnLabel, CaptureHideLabel, OutlineLabel, LanguageSection;
     public string AutoStartLabel, AutoStartFailed;
+    public string UpdateCheck, UpdateAvailable, UpdateChecking, UpdateDownloading, UpdateApplying, UpdateLatest, UpdateCheckFailed, UpdateDownloadFailed, UpdateWriteFailed;
     public string CursorSection, CursorSafeNote, CursorImport, LaserTrailLabel, ToyReactionLabel, CursorDialogTitle;
     public string Pause, Resume, Quit, Mute, Timeout, RunningNote, PausedNote;
     public string[] Coats, Cursors, Sizes, StudioActions, QuickChips, MoreActions, BaseActions, ActionHints;
@@ -58,6 +59,7 @@ sealed class Locale
             CaptureHideLabel = "截图 / 录屏隐藏",
             AutoStartLabel = "开机自动启动",
             AutoStartFailed = "无法更新开机启动项，请检查当前用户的启动权限后重试。",
+            UpdateCheck = "检查更新", UpdateAvailable = "发现 v{0} · 更新", UpdateChecking = "正在检查…", UpdateDownloading = "正在下载 v{0}…", UpdateApplying = "正在重启更新…", UpdateLatest = "已是最新", UpdateCheckFailed = "检查更新失败", UpdateDownloadFailed = "更新失败", UpdateWriteFailed = "无法写入原程序位置，已从临时目录启动新版；请手动把 PawCursor.exe 复制回原目录。",
             OutlineLabel = "描边",
             LanguageSection = "界面语言",
             Pause = "暂停跟随",
@@ -122,6 +124,7 @@ sealed class Locale
             CaptureHideLabel = "截圖 / 錄影隱藏",
             AutoStartLabel = "開機自動啟動",
             AutoStartFailed = "無法更新開機啟動項，請檢查目前使用者的啟動權限後重試。",
+            UpdateCheck = "檢查更新", UpdateAvailable = "發現 v{0} · 更新", UpdateChecking = "正在檢查…", UpdateDownloading = "正在下載 v{0}…", UpdateApplying = "正在重新啟動更新…", UpdateLatest = "已是最新", UpdateCheckFailed = "檢查更新失敗", UpdateDownloadFailed = "更新失敗", UpdateWriteFailed = "無法寫入原程式位置，已從暫存目錄啟動新版；請手動把 PawCursor.exe 複製回原目錄。",
             OutlineLabel = "描邊",
             LanguageSection = "介面語言",
             Pause = "暫停跟隨",
@@ -186,6 +189,7 @@ sealed class Locale
             CaptureHideLabel = "Hide in captures",
             AutoStartLabel = "Launch at startup",
             AutoStartFailed = "Couldn't update the Windows startup entry. Check your startup permissions and try again.",
+            UpdateCheck = "Check updates", UpdateAvailable = "v{0} available · Update", UpdateChecking = "Checking…", UpdateDownloading = "Downloading v{0}…", UpdateApplying = "Restarting to update…", UpdateLatest = "Up to date", UpdateCheckFailed = "Update check failed", UpdateDownloadFailed = "Update failed", UpdateWriteFailed = "Could not write the original program folder. The new version was started from the temporary folder; copy PawCursor.exe back manually.",
             OutlineLabel = "Outline",
             LanguageSection = "Interface Language",
             Pause = "Pause",
@@ -250,6 +254,7 @@ sealed class Locale
             CaptureHideLabel = "スクショ・録画で隠す",
             AutoStartLabel = "起動時に自動起動",
             AutoStartFailed = "スタートアップ項目を更新できませんでした。権限を確認して再試行してください。",
+            UpdateCheck = "更新確認", UpdateAvailable = "v{0} あり · 更新", UpdateChecking = "確認中…", UpdateDownloading = "v{0} をダウンロード中…", UpdateApplying = "再起動して更新中…", UpdateLatest = "最新です", UpdateCheckFailed = "更新確認に失敗", UpdateDownloadFailed = "更新失敗", UpdateWriteFailed = "元の場所に書き込めませんでした。一時フォルダーから新版を起動しました。PawCursor.exe を元のフォルダーへ手動でコピーしてください。",
             OutlineLabel = "アウトライン",
             LanguageSection = "表示言語",
             Pause = "一時停止",
@@ -314,6 +319,7 @@ sealed class Locale
             CaptureHideLabel = "캡처 시 숨기기",
             AutoStartLabel = "Windows 시작 시 실행",
             AutoStartFailed = "Windows 시작 항목을 업데이트하지 못했습니다. 시작 권한을 확인한 뒤 다시 시도하세요.",
+            UpdateCheck = "업데이트 확인", UpdateAvailable = "v{0} 있음 · 업데이트", UpdateChecking = "확인 중…", UpdateDownloading = "v{0} 다운로드 중…", UpdateApplying = "다시 시작하여 업데이트…", UpdateLatest = "최신 버전", UpdateCheckFailed = "업데이트 확인 실패", UpdateDownloadFailed = "업데이트 실패", UpdateWriteFailed = "원래 위치에 쓸 수 없습니다. 임시 폴더에서 새 버전을 실행했습니다. PawCursor.exe를 원래 폴더로 직접 복사해 주세요.",
             OutlineLabel = "외곽선",
             LanguageSection = "인터페이스 언어",
             Pause = "일시정지",
@@ -386,7 +392,12 @@ sealed class Locale
                 throw new InvalidOperationException("Studio action mismatch for locale " + i);
             if (loc.Sizes == null || loc.Sizes.Length != 3)
                 throw new InvalidOperationException("Size label mismatch for locale " + i);
-            if (String.IsNullOrEmpty(loc.AutoStartLabel) || String.IsNullOrEmpty(loc.AutoStartFailed))
+            if (String.IsNullOrEmpty(loc.AutoStartLabel) || String.IsNullOrEmpty(loc.AutoStartFailed) ||
+            String.IsNullOrEmpty(loc.UpdateCheck) || String.IsNullOrEmpty(loc.UpdateAvailable) ||
+            String.IsNullOrEmpty(loc.UpdateChecking) || String.IsNullOrEmpty(loc.UpdateDownloading) ||
+            String.IsNullOrEmpty(loc.UpdateApplying) || String.IsNullOrEmpty(loc.UpdateLatest) ||
+            String.IsNullOrEmpty(loc.UpdateCheckFailed) || String.IsNullOrEmpty(loc.UpdateDownloadFailed) ||
+            String.IsNullOrEmpty(loc.UpdateWriteFailed))
                 throw new InvalidOperationException("Auto-start label missing for locale " + i);
             if (loc.MoreActions == null || loc.MoreActions.Length != 6 || loc.BaseActions == null || loc.BaseActions.Length != 3 ||
                 loc.ActionHints == null || loc.ActionHints.Length != 21 || String.IsNullOrEmpty(loc.ActionFootnote))

@@ -14,8 +14,8 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("PawCursor")]
 [assembly: System.Reflection.AssemblyProduct("PawCursor")]
-[assembly: System.Reflection.AssemblyVersion("1.6.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.6.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.7.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.7.0.0")]
 
 partial class DesktopCat : Form
 {
@@ -193,7 +193,10 @@ partial class DesktopCat : Form
             ToyReaction = toyReaction,
             CustomCursorPath = customCursorPath,
             Paused = paused,
-            Dpi = monitorDpi
+            Dpi = monitorDpi,
+            Version = UpdateVersionText,
+            UpdateState = updateState,
+            UpdateVersion = updatePending != null ? updatePending.VersionText : ""
         };
     }
     bool ApplyAutoStart(bool enabled)
@@ -294,6 +297,7 @@ partial class DesktopCat : Form
         float monDpi = GetDpiForMonitor(mon, 0, out dx, out dy) == 0 ? dx / 96f : 1f;
         Rectangle work = Screen.FromPoint(pt).WorkingArea;
         studio.OpenNear(pt, work, BuildStudioState(monDpi));
+        OnStudioShown();
     }
     void SaveOptions()
     {
@@ -574,6 +578,7 @@ partial class DesktopCat : Form
             SaveOptions();
             SyncStudio();
         };
+        studio.UpdateClicked += delegate { OnUpdateClicked(); };
         studio.QuitRequested += delegate
         {
             Close();
@@ -1008,7 +1013,8 @@ partial class DesktopCat : Form
                             Spot = alt ? Partner.Custom : Partner.Smart,
                             Pin = new Point(-1440, 576), Distance = alt ? 2 : 0,
                             PauseKey = alt ? 2 : 1, MiddleShortcut = true, StudioShortcut = true,
-                            ReducedMotion = alt, HideFullscreen = alt
+                            ReducedMotion = alt, HideFullscreen = alt,
+                            Version = "1.7.0", UpdateState = alt ? 2 : 0, UpdateVersion = "1.7.1"
                         };
                         using (var snap = studio.Snapshot(st, 3, alt))
                         {
@@ -1076,6 +1082,14 @@ partial class DesktopCat : Form
     [STAThread]
     static int Main(string[] args)
     {
+        // The freshly downloaded update runs this handoff: wait for the old
+        // process, replace the old exe, start it again.
+        if (args.Length >= 2 && args[0] == "--apply-update")
+        {
+            int oldPid = 0;
+            if (args.Length >= 3) Int32.TryParse(args[2], out oldPid);
+            return UpdateApplier.Run(args[1], oldPid);
+        }
         bool test = args.Length == 1 && args[0] == "--test";
         try
         {
