@@ -4,7 +4,7 @@
 
 **In the stands, on the floor, or at your desk… how are you, Mayday fans? 💙**
 
-Bring cats, a red panda, Bubu and five bouncing balls to your Windows, Mac or Linux desktop. Move your mouse to start the show.
+Bring cats, a red panda, Bubu and five bouncing balls to your Mac or Linux desktop. Move your mouse to start the show.
 
 [简体中文](README.md) · [繁體中文](README.zh-Hant.md) · **English**
 
@@ -26,7 +26,7 @@ Your kitten waits while you select text. Let go, flick the pointer away and stop
 - **[Adjust following distance](docs/studio-smart-en.png)** in **Settings**. Choose **Close**, **Medium** or **Extra space**. In Smart mode, kittens swat when you release a click and roll once per scroll. Click mid-pounce and the kitten will swat after landing.
 - **Prefer clear areas nearby** is experimental and off by default. On Windows, macOS and Linux X11 it can sample a small area around a stationary pointer as needed, at most once per second. Images are analyzed locally, never saved or uploaded. macOS requires Screen Recording permission for this option. Wayland and XWayland use no screen sampling.
 
-[Watch the Red Panda and Cameo Maine Coon](docs/new-friends.gif) · [See all 14 pets](docs/coats.png)
+[See the Red Panda, Cameo Maine Coon and Huang Wuyi](docs/mac-huang-wuyi.png) · [See all 15 pets](docs/coats.png)
 
 ## Take your seat
 
@@ -73,7 +73,7 @@ Press the wheel down for a middle click. If you roll it instead, they’ll roll 
 
 | Companion | Give this a try |
 | --- | --- |
-| **[Cats & Panda](docs/studio-cat-en.png)**<br>[13 cats and 1 red panda](docs/coats.png) | Click left or right for a one-paw swat, or middle-click for both paws. Stroke the kitten’s head with the pointer and listen for a purr. |
+| **[Cats & Panda](docs/studio-cat-en.png)**<br>[14 cats (including Huang Wuyi) and 1 red panda](docs/mac-huang-wuyi.png) | Click left or right for a one-paw swat, or middle-click for both paws. Stroke the kitten’s head with the pointer and listen for a purr. |
 | **[Bubu](docs/studio-bubu-en.png)**<br>23 looks | Pick the classic orange Bubu. Left-click and watch for the tiny grin on landing. Middle-click to see those starry eyes. |
 | **[Balls](docs/studio-five-en.png)**<br>15 + 1 | Pick one of 15 solo looks or pin all five to a corner. A middle click makes a solo character cheer or sends a wave through the group. |
 | **[Duo](docs/studio-duo-en.png)**<br>Fixed pair | Click **Chase** to watch the Siamese kitten run after the classic orange Bubu. When they settle, right-click for a heart from Bubu and a head tilt from the kitten. |
