@@ -103,7 +103,7 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 ## 🚀 Getting Started
 
 1. Download [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe) directly, or grab the full [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) (Windows 10 / 11 x64, uses built-in .NET Framework 4.8).
-2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required. **Fresh installs start on Huang Wuyi (medium size)**, so the same look appears immediately with no configuration; switch coats or size in Studio → Coats.
+2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required. **Fresh installs start on Huang Wuyi (small size)**, so the same look appears immediately with no configuration; switch coats or size in Studio → Coats.
 3. Press **`Alt + P`** (or **`Alt + Middle-Click`**, or click the tray icon) anytime to open **PawCursor Studio**:
    - Closing the panel (`×` or `Esc`) hides the window while your kitten stays active on the desktop.
    - Click **Quit PawCursor** (or double-click the tray icon) to exit completely.

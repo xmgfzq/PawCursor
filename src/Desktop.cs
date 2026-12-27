@@ -89,7 +89,9 @@ partial class DesktopCat : Form
     Bitmap bitmap;
     Graphics bmpGraphics;
     readonly byte[] rawBuf = new byte[64];
-    int side, selected = 1;
+    // Fresh installs also start on the small size, matching the Huang Wuyi
+    // look shipped in the release screenshots.
+    int side, selected = 0;
     Rectangle area;
     float scale, dpi = 1;
     readonly Stopwatch clock = Stopwatch.StartNew();

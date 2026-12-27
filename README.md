@@ -103,7 +103,7 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 ## 🚀 快速开始
 
 1. 直接下载 [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)，或下载完整压缩包 [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)（支持 Windows 10 / 11 x64，依赖系统自带 .NET Framework 4.8）。
-2. 解压后直接双击 **`PawCursor.exe`**，无需安装、无需管理员权限。**首次启动默认选中「黄五一」（中号）**，无需任何配置即可看到同款外观；可在 Studio → 外观花色切换其他花色或体型。
+2. 解压后直接双击 **`PawCursor.exe`**，无需安装、无需管理员权限。**首次启动默认选中「黄五一」（小号）**，无需任何配置即可看到同款外观；可在 Studio → 外观花色切换其他花色或体型。
 3. 随时按 **`Alt + P`**（或 **`Alt + 鼠标中键`**、单击托盘猫头）呼出 **PawCursor Studio** 控制面板：
    - 点击右上角 `×` 或按 `Esc` 仅隐藏面板，小猫继续在桌面陪伴；
    - 点击左下角 **退出 PawCursor**（或双击托盘图标）完全退出程序。
