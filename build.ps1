@@ -21,7 +21,7 @@ try {
         if ($check.ExitCode -ne 0) { throw "Animation or audio test failed ($($check.ExitCode))" }
         Write-Output 'PASS: 872 frames / 15 coats / 16 actions / 3 timed paw hits / 11 cues'
         Write-Output 'PASS: live motion at 30, 60 and 120 Hz / short and long chases, turns, wake-up, busy cursor, 21 Studio actions, triple swat, gesture switching, pet, 17-click burst, roll and paw placement'
-        Write-Output 'PASS: 2.2 guide / flick & drag selection / release click / fixed pins / smart office / reduce motion'
+        Write-Output 'PASS: 2.2 guide / flick & wide drag-follow / close 3-lap orbit / release click / fixed pins / smart office / reduce motion'
     }
     Get-FileHash "$out\PawCursor.exe"
 } finally {

@@ -16,6 +16,11 @@ namespace Pocket
         readonly Sample[] trail=new Sample[288];
         int count, next;
         double watchUntil, flickUntil;
+        // A full orbit now needs three close, consecutive laps around a
+        // companion that stays in one small area instead of one lap anywhere.
+        int orbitLaps;
+        double orbitLast;
+        Vec orbitBody;
         public bool Watching { get; private set; }
         public bool Flick { get; private set; }
 
@@ -23,6 +28,7 @@ namespace Pocket
         {
             count=next=0;
             watchUntil=flickUntil=0;
+            orbitLaps=0; orbitLast=0; orbitBody=new Vec(0,0);
             Watching=Flick=false;
         }
 
@@ -102,7 +108,8 @@ namespace Pocket
                     Watching=true;
                 }
 
-                if(n<6 || age<.14 || size>Math.Max(480*dpi,435*u) ||
+                if(n<6 || age<.14 || size>Math.Max(330*dpi,300*u) ||
+                    Math.Max(ra,rb)>Math.Max(165*dpi,150*u) ||
                     Math.Min(w,h)<Math.Max(37*u,.32*size) || longest>size*.53 ||
                     chord>size*.30 || closest<Math.Min(22*u,.12*size))continue;
                 double perimeter=length+chord;
@@ -110,8 +117,17 @@ namespace Pocket
                 double dx=(s.Body.X-(left+right)*.5)/(.345*w+13*u);
                 double dy=(s.Body.Y-(top+bottom)*.5)/(.345*h+17*u);
                 if(dx*dx+dy*dy>1.02)continue;
+                // Count successive small circles. The companion must stay in
+                // roughly one spot between laps; three laps are required
+                // before it gets dizzy. A single large swing never fires.
+                bool continuing=orbitLaps>0 && time-orbitLast<=2.4 &&
+                    (body-orbitBody).Length<=Math.Max(65*u,45*dpi);
+                int laps=continuing?orbitLaps+1:1;
+                Vec center=continuing?orbitBody:body;
                 Clear();
-                return true;
+                orbitLaps=laps; orbitLast=time; orbitBody=center;
+                if(laps>=3){ orbitLaps=0; return true; }
+                return false;
             }
             trail[next]=new Sample{Point=p,Body=body,Time=time,LastSeen=time};
             next=(next+1)%trail.Length;

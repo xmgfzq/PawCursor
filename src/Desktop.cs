@@ -508,7 +508,7 @@ partial class DesktopCat : Form
         {
             if (target >= 0) pin = Cursor.Position;
             spot = target;
-            guide.Reset();
+            guide.Forget();
             SaveOptions();
             SyncStudio();
         };
@@ -516,7 +516,7 @@ partial class DesktopCat : Form
         {
             pin = point;
             spot = Partner.Custom;
-            guide.Reset();
+            guide.Forget();
             SaveOptions();
             SyncStudio();
         };
@@ -524,14 +524,14 @@ partial class DesktopCat : Form
         {
             distance = id;
             guide.Distance = distance;
-            guide.Reset();
+            guide.Forget();
             SaveOptions();
             SyncStudio();
         };
         studio.ReducedToggled += delegate
         {
             reducedMotion = !reducedMotion;
-            guide.Reset();
+            guide.Forget();
             SaveOptions();
             SyncStudio();
         };
@@ -830,11 +830,7 @@ partial class DesktopCat : Form
                 Fail(new TimeoutException(Locale.Get(lang).Timeout));
             return;
         }
-        if (!test)
-        {
-            if (SuspendForFullscreen()) return;
-            InspectGui();
-        }
+        if (!test) InspectGui();
         if (paused || drawing)
             return;
         drawing = true;
@@ -878,41 +874,61 @@ partial class DesktopCat : Form
             ready = true;
             if (!test)
             {
-                // Hidden-cursor run-out/return is an original 1.5.4 feature and
-                // stays active in every companion mode (Park/Reduce included);
-                // it is independent from the opt-in fullscreen auto-hide, which
-                // returns before cursor sampling while a fullscreen app owns the
-                // foreground.
-                bool canLure = !fullscreen;
-                if (canLure)
+                bool fullscreenNow = PollFullscreen();
+                if (fullscreenNow)
                 {
-                    UpdateCursorLure(ref input, pointer, cursorShowing, wasReady);
+                    // Fullscreen auto-hide uses the same animated run-out/run-in
+                    // as the hidden-pointer lure instead of snapping the window
+                    // away: the companion runs off the edge, waits there, and
+                    // runs back in when the fullscreen app releases the screen.
+                    if (!fullscreenAway)
+                    {
+                        fullscreenAway = true;
+                        away = false;
+                        cursorWatch.Reset();
+                        guide.Forget();
+                        BeginAway();
+                        laserOverlay.HideOverlay();
+                    }
+                    input.pointer = awayTarget;
+                    input.press = input.raw = input.scroll = input.volume = 0;
+                    input.grab = input.leftHeld = input.dragging = input.precision = false;
+                    input.menu = input.busy = input.noPointer = false;
                 }
                 else
                 {
-                    if (away) { away = false; cursorWatch.Reset(); }
-                    input.pointer = pointer;
-                }
-                input.noPointer = !cursorShowing && !away;
-                if (away)
-                {
-                    input.raw = 0; input.leftHeld = false; input.dragging = false;
-                    input.precision = false; input.menu = false; input.grab = false; input.busy = false;
-                }
-                else if (!cursorShowing)
-                {
-                    input.press = input.raw = input.scroll = input.volume = 0;
-                    input.leftHeld = input.dragging = input.grab = input.busy = input.precision = false;
+                    if (fullscreenAway)
+                    {
+                        fullscreenAway = false;
+                        guide.Forget();
+                    }
+                    // Hidden-cursor run-out/return is an original 1.5.4 feature
+                    // and stays active in every companion mode (Park/Reduce
+                    // included). Fullscreen auto-hide and hidden-pointer run-out
+                    // are independent; when both conditions hold, the fullscreen
+                    // branch above wins and this one resumes after it ends.
+                    UpdateCursorLure(ref input, pointer, cursorShowing, wasReady);
+                    input.noPointer = !cursorShowing && !away;
+                    if (away)
+                    {
+                        input.raw = 0; input.leftHeld = false; input.dragging = false;
+                        input.precision = false; input.menu = false; input.grab = false; input.busy = false;
+                    }
+                    else if (!cursorShowing)
+                    {
+                        input.press = input.raw = input.scroll = input.volume = 0;
+                        input.leftHeld = input.dragging = input.grab = input.busy = input.precision = false;
+                    }
                 }
             }
             Pose pose = await Render(input);
             if (IsDisposed || paused || !ready)
                 return;
-            if (test || away || guide.Audible)
+            if (!fullscreenAway && (test || away || guide.Audible))
                 effects.Step(pose.state, input.time, coat == 1, pose.hit, pose.voice, pose.motionCue);
             else
                 effects.Stop();
-            bool laserActive = !test && !paused && !away && cursorShowing && !reducedMotion &&
+            bool laserActive = !test && !paused && !away && !fullscreenAway && cursorShowing && !reducedMotion &&
                 !fullscreen && cursorToy == CursorToys.Laser && laserTrail;
             if (!test)
                 laserOverlay.Step(pointer, input.time, dpi, laserActive, hideFromCapture);
@@ -965,7 +981,7 @@ partial class DesktopCat : Form
                 float[] testDpis = { 1f, 1.25f, 1.5f, 1.75f, 2f };
                 for (int id = 0; id < Locale.Count; id++)
                 {
-                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 5, id % 2 == 1))
+                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 4, id % 2 == 1))
                     {
                         if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
                             throw new InvalidDataException("StudioWindow render failed for locale " + id);
@@ -989,7 +1005,7 @@ partial class DesktopCat : Form
                             PauseKey = alt ? 2 : 1, MiddleShortcut = true, StudioShortcut = true,
                             ReducedMotion = alt, HideFullscreen = alt
                         };
-                        using (var snap = studio.Snapshot(st, 4, alt))
+                        using (var snap = studio.Snapshot(st, 3, alt))
                         {
                             if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
                                 throw new InvalidDataException("StudioWindow interact render failed for locale " + id);

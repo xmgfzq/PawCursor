@@ -30,7 +30,7 @@ partial class DesktopCat
         // The 2.2 guide works in absolute screen coordinates and converts the
         // chosen target back into the working-area frame. The test frames and
         // the hidden-pointer lure keep using the legacy working-area frame.
-        bool guided = !test && !away;
+        bool guided = !test && !away && !fullscreenAway;
         var frame = new FrameInput
         {
             time = input.time,
@@ -64,7 +64,7 @@ partial class DesktopCat
         }
         else
         {
-            guide.Reset();
+            guide.Forget();
             kitten.Step(frame);
         }
 

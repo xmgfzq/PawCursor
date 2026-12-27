@@ -12,13 +12,18 @@ namespace Pocket
         bool started, above, smart, quiet, unavailable, protective, touching, forgetGoal;
         double dt, scale, speed, settled, slow, pause, pressure, sinceMove, menuTime;
         double approach, contact, wheelPause;
-        bool waitingForUp, playAllowed;
+        bool waitingForUp, playAllowed, historyReset, selectingNow;
         readonly MousePlay play=new MousePlay();
         Vec downPoint;
+        int activeDistance;
         public int Distance { get; set; }
-        // Forget pointer history after a host pause, fullscreen, or the
-        // hidden-pointer lure; the next frame starts clean without teleporting.
-        public void Reset() { started=false; forgetGoal=true; }
+        // Full reset (initial launch, area/DPI change, pause resume): the next
+        // frame may land the companion at its new goal.
+        public void Reset() { started=false; forgetGoal=true; historyReset=false; }
+        // Forget pointer history and the old goal without setting FrameInput.reset.
+        // Used for the hidden-pointer lure, fullscreen hide and live mode/pin
+        // changes so the companion walks/runs instead of teleporting.
+        public void Forget() { historyReset=true; forgetGoal=true; }
         SpaceMap pendingSpace;
         Vec sampledAt;
         double expires;
@@ -42,9 +47,20 @@ namespace Pocket
             if(!started || f.reset)
             {
                 started=f.reset=true;
+                historyReset=false;
                 previous=anchor=pointer;
                 waitingForUp=false;wheelPause=0;
                 above=true;
+                pause=pressure=slow=settled=sinceMove=menuTime=approach=contact=0;
+            }
+            else if(historyReset)
+            {
+                // Keep the current companion position (no reset/landing) but
+                // discard the jump between the lure/offscreen pointer and the
+                // real pointer, so it runs back into view naturally.
+                historyReset=false;
+                previous=anchor=pointer;
+                waitingForUp=false;wheelPause=0;
                 pause=pressure=slow=settled=sinceMove=menuTime=approach=contact=0;
             }
             speed=(pointer-previous).Length/(dt*scale);
@@ -57,6 +73,11 @@ namespace Pocket
             // gesture. In particular a right click opens a menu, and a roll
             // starts a scroll pause. Neither should cancel the action or sound.
             bool selecting=f.dragging || f.grab || f.precision;
+            selectingNow=selecting;
+            // While the user drags to select text, Smart mode should still be
+            // alive (walking/turning/gazing) but keep a wide berth instead of
+            // sitting on the selection. Other modes keep their usual distance.
+            activeDistance=selecting && smart ? Math.Max(Distance,2) : Distance;
             bool disabled=role.Fixed || f.reduced || unavailable;
             pause=Math.Max(0,pause-dt);
             menuTime=Math.Max(0,menuTime-dt);
@@ -64,10 +85,14 @@ namespace Pocket
             if(f.menu || (f.press&2)!=0)menuTime=f.menu?.35:1.8;
             if(selecting)pause=.42;
             if(f.scroll!=0)pause=Math.Max(pause,.32);
-            protective=unavailable || (quiet && (pause>0 || menuTime>0 || f.leftHeld));
+            // A pressed left button normally holds the companion still. During
+            // a text drag (selecting) that hold is lifted so it can keep
+            // moving at the wider selection distance; clicks/scroll/pet/play
+            // are still suppressed below.
+            protective=unavailable || (quiet && (menuTime>0 || (f.leftHeld && !selecting) || (pause>0 && !selecting)));
             playAllowed=!f.reset && !disabled && !selecting && !f.menu && menuTime<=0 &&
                 pause<=0 && !f.leftHeld && !f.busy && f.press==0 && f.scroll==0 && f.volume==0;
-            bool canTouch=!protective && !f.reduced && !f.reset && f.press==0 && f.scroll==0;
+            bool canTouch=!protective && !selecting && !f.reduced && !f.reset && f.press==0 && f.scroll==0;
             slow=canTouch && speed<460 ? slow+dt : 0;
             touching=slow>.095 && settled<.15;
             if(!canTouch || speed>550)approach=contact=0;
@@ -177,12 +202,12 @@ namespace Pocket
                 {
                     if(protective || sinceMove<.09)return goal;
                     if(reduced && (settled<.30 || drift<320))return goal;
-                    double threshold=Distance==0?70:Distance==1?96:128;
+                    double threshold=activeDistance==0?70:activeDistance==1?96:128;
                     if(drift<threshold || (drift<threshold*1.95 && settled<.105))return goal;
                 }
             }
 
-            var places=new RestingPlace(role,work,pointer,goal,!reset && !forgetGoal,scale,unit,Distance,
+            var places=new RestingPlace(role,work,pointer,goal,!reset && !forgetGoal,scale,unit,activeDistance,
                 above,menuTime>0,caret,pendingSpace);
             pendingSpace=null;
             forgetGoal=false;
@@ -220,7 +245,7 @@ namespace Pocket
             f.fastPull=play.Flick && !circle;
             bool resting=kitten.state=="sit" || kitten.state=="idle" || kitten.state=="pet" ||
                 kitten.state=="sleep" || kitten.state=="lieDown";
-            bool pet=!circle && Stroke(oldFoot,u,resting);
+            bool pet=!selectingNow && !circle && Stroke(oldFoot,u,resting);
             Vec target=pointer;
             if(role.Fixed)
             {

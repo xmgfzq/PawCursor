@@ -9,6 +9,7 @@ sealed class Locale
     public string StudioTitle, StageTitle, HotkeyHint;
     public string TabLook, TabCursor, TabActions, TabSettings, TabInteract;
     public string CompanionSection, ModePlay, ModeSmart, ModePark;
+    public string ModePlayShort, ModeSmartShort, ModeParkShort;
     public string ModePlayTip, ModeSmartTip, ModeParkTip;
     public string FollowSpace, PositionLabel, PinShort, PinLater;
     public string ReduceLabel, FullscreenLabel, PauseKeyLabel;
@@ -33,14 +34,15 @@ sealed class Locale
             TabCursor = "鼠标指针",
             TabActions = "动作预览",
             TabSettings = "音效设置",
-            TabInteract = "互动",
+            TabInteract = "互动设置",
             CompanionSection = "陪伴方式",
             ModePlay = "贴身互动", ModeSmart = "智能陪伴", ModePark = "靠边休息",
+            ModePlayShort = "贴身", ModeSmartShort = "智能", ModeParkShort = "靠边",
             ModePlayTip = "紧跟鼠标，点按、滚动都有回应",
-            ModeSmartTip = "保持距离；松手才拍爪，滚动翻一圈，拖选时等你",
+            ModeSmartTip = "保持距离；松手拍爪，滚动一圈，拖选时跟远",
             ModeParkTip = "留在选定位置，偶尔眨眼、打盹",
             FollowSpace = "跟随距离", PositionLabel = "固定位置",
-            PinShort = "移动鼠标，按 F2 取点", PinLater = "3 秒后取点",
+            PinShort = "或按 F2 取点", PinLater = "3 秒后取点",
             ReduceLabel = "减少动作，安静陪伴", FullscreenLabel = "全屏时自动收起", PauseKeyLabel = "暂停键",
             CoatSection = "选择花色",
             RandomCoat = "随机换一只",
@@ -52,8 +54,8 @@ sealed class Locale
             ToyReactionLabel = "猫咪玩具联动",
             CursorDialogTitle = "选择自定义鼠标指针 (.cur / .ico / .png)",
             VolumeSection = "音效音量",
-            YarnLabel = "拖动鼠标时显示毛线球",
-            CaptureHideLabel = "截图 / 录屏 / 投屏时隐藏小猫",
+            YarnLabel = "拖动时显示毛线球",
+            CaptureHideLabel = "截图 / 录屏时隐藏小猫",
             AutoStartLabel = "开机自动启动",
             AutoStartFailed = "无法更新开机启动项，请检查当前用户的启动权限后重试。",
             OutlineLabel = "描边",
@@ -79,11 +81,11 @@ sealed class Locale
             ActionHints = new[] {
                 "坐着休息时随机", "坐着休息时随机", "甩远停住 / 自动扑", "音量键 / 音量档位",
                 "左键单击", "右键单击", "左右键同按", "鼠标滚轮",
-                "来回甩约 3 次", "绕猫一圈 / 猛甩 4 下", "静止约 10 秒", "移动 / 点击",
+                "来回甩约 3 次", "贴近绕三圈 / 猛甩 4 下", "静止约 10 秒", "移动 / 点击",
                 "慢慢来回抚摸", "快速冲向休息的猫", "坐着休息时随机", "坐着休息时随机",
                 "按住左键拖动", "系统忙时自动", "默认 / 光标停下", "光标停下约 1.5 秒", "坐久 / 静止更久"
             },
-            ActionFootnote = "按钮同时驱动桌面猫（暂停仅舞台）；点击舞台＝左爪预览。移动鼠标跟随/小跑；隐藏光标跑开、恢复后跑回。飞扑按钮原地，甩远停住才真扑；途中点一下落地补拍；绕猫一圈会转晕。",
+            ActionFootnote = "按钮同时驱动桌面猫（暂停仅舞台）；点击舞台＝左爪预览。移动鼠标跟随/小跑；隐藏光标跑开、恢复后跑回。飞扑按钮原地，甩远停住才真扑；途中点一下落地补拍；贴近绕猫三圈会转晕。",
         },
         // 1: Traditional Chinese (zh-TW)
         new Locale
@@ -96,14 +98,15 @@ sealed class Locale
             TabCursor = "滑鼠指標",
             TabActions = "動作預覽",
             TabSettings = "音效設定",
-            TabInteract = "互動",
+            TabInteract = "互動設定",
             CompanionSection = "陪伴方式",
             ModePlay = "貼身互動", ModeSmart = "智慧陪伴", ModePark = "靠邊休息",
+            ModePlayShort = "貼身", ModeSmartShort = "智慧", ModeParkShort = "靠邊",
             ModePlayTip = "緊跟滑鼠，點按、捲動都有回應",
-            ModeSmartTip = "保持距離；鬆手才拍爪，捲動翻一圈，拖選時等你",
+            ModeSmartTip = "保持距離；鬆手拍爪，捲動一圈，拖選時跟遠",
             ModeParkTip = "留在選定位置，偶爾眨眼、打盹",
             FollowSpace = "跟隨距離", PositionLabel = "固定位置",
-            PinShort = "移動滑鼠，按 F2 取點", PinLater = "3 秒後取點",
+            PinShort = "或按 F2 取點", PinLater = "3 秒後取點",
             ReduceLabel = "減少動作，安靜陪伴", FullscreenLabel = "全螢幕時自動收起", PauseKeyLabel = "暫停鍵",
             CoatSection = "選擇花色",
             RandomCoat = "隨機換一隻",
@@ -115,8 +118,8 @@ sealed class Locale
             ToyReactionLabel = "貓咪玩具聯動",
             CursorDialogTitle = "選擇自訂滑鼠指標 (.cur / .ico / .png)",
             VolumeSection = "音效音量",
-            YarnLabel = "拖動滑鼠時顯示毛線球",
-            CaptureHideLabel = "截圖 / 錄影 / 投屏時隱藏小貓",
+            YarnLabel = "拖動時顯示毛線球",
+            CaptureHideLabel = "截圖 / 錄影時隱藏小貓",
             AutoStartLabel = "開機自動啟動",
             AutoStartFailed = "無法更新開機啟動項，請檢查目前使用者的啟動權限後重試。",
             OutlineLabel = "描邊",
@@ -142,11 +145,11 @@ sealed class Locale
             ActionHints = new[] {
                 "坐著休息時隨機", "坐著休息時隨機", "甩遠停住 / 自動撲", "音量鍵 / 音量檔位",
                 "左鍵單擊", "右鍵單擊", "左右鍵同按", "滑鼠滾輪",
-                "來回甩約 3 次", "繞貓一圈 / 猛甩 4 下", "靜止約 10 秒", "移動 / 點擊",
+                "來回甩約 3 次", "貼近繞三圈 / 猛甩 4 下", "靜止約 10 秒", "移動 / 點擊",
                 "慢慢來回撫摸", "快速衝向休息的貓", "坐著休息時隨機", "坐著休息時隨機",
                 "按住左鍵拖動", "系統忙時自動", "預設 / 游標停下", "游標停下約 1.5 秒", "坐久 / 靜止更久"
             },
-            ActionFootnote = "按鈕同時驅動桌面貓（暫停僅舞台）；點擊舞台＝左爪預覽。移動滑鼠跟隨/小跑；隱藏游標跑開、恢復後跑回。飛撲按鈕原地，甩遠停住才真撲；途中點一下落地補拍；繞貓一圈會轉暈。",
+            ActionFootnote = "按鈕同時驅動桌面貓（暫停僅舞台）；點擊舞台＝左爪預覽。移動滑鼠跟隨/小跑；隱藏游標跑開、恢復後跑回。飛撲按鈕原地，甩遠停住才真撲；途中點一下落地補拍；貼近繞貓三圈會轉暈。",
         },
         // 2: English (en)
         new Locale
@@ -162,12 +165,13 @@ sealed class Locale
             TabInteract = "Interact",
             CompanionSection = "Companion mode",
             ModePlay = "Playful", ModeSmart = "Smart", ModePark = "Rest in place",
+            ModePlayShort = "Playful", ModeSmartShort = "Smart", ModeParkShort = "Rest",
             ModePlayTip = "Follow closely; clicks and scrolling react",
-            ModeSmartTip = "Keep distance; release to swat, one roll per scroll, wait while dragging",
+            ModeSmartTip = "Keep distance; release to swat, one roll per scroll, follow wider while dragging",
             ModeParkTip = "Stay put, blink and nap",
             FollowSpace = "Following distance", PositionLabel = "Fixed position",
-            PinShort = "Move pointer, press F2", PinLater = "Pin in 3s",
-            ReduceLabel = "Reduce motion, quiet company", FullscreenLabel = "Hide in full screen", PauseKeyLabel = "Pause key",
+            PinShort = "or press F2", PinLater = "Pin in 3s",
+            ReduceLabel = "Reduce motion, quiet", FullscreenLabel = "Hide in full screen", PauseKeyLabel = "Pause key",
             CoatSection = "Choose Coat",
             RandomCoat = "Surprise Me",
             SizeSection = "Kitten Size",
@@ -178,9 +182,9 @@ sealed class Locale
             ToyReactionLabel = "Cat Toy React",
             CursorDialogTitle = "Choose Custom Cursor (.cur / .ico / .png)",
             VolumeSection = "Sound Volume",
-            YarnLabel = "Show yarn ball when dragging",
-            CaptureHideLabel = "Hide from screenshots & recording",
-            AutoStartLabel = "Launch at Windows startup",
+            YarnLabel = "Show yarn while dragging",
+            CaptureHideLabel = "Hide in screen captures",
+            AutoStartLabel = "Launch at startup",
             AutoStartFailed = "Couldn't update the Windows startup entry. Check your startup permissions and try again.",
             OutlineLabel = "Outline",
             LanguageSection = "Interface Language",
@@ -195,7 +199,7 @@ sealed class Locale
             Cursors = new[] { "System Default", "Laser Dot", "Dried Fish", "Yarn Ball", "Feather Toy", "Toy Mouse", "Custom Image" },
             Sizes = new[] { "Small", "Medium", "Large" },
             Distances = new[] { "Close", "Medium", "Extra space" },
-            Corners = new[] { "Top left", "Top right", "Bottom left", "Bottom right", "Place freely" },
+            Corners = new[] { "Top-L", "Top-R", "Bottom-L", "Bottom-R", "Free" },
             PauseKeys = new[] { "Off", "Alt+Shift+P", "Ctrl+Alt+P" },
             StudioActions = new[] { "Wash Face", "Knead", "Pounce Leap", "Meow", "Left Swat", "Right Swat", "Both Swat", "Roll Over", "Happy Spin", "Dizzy Fall", "Take a Nap", "Stretch Wake" },
             QuickChips = new[] { "Wash", "Knead", "3 Swats" },
@@ -205,11 +209,11 @@ sealed class Locale
             ActionHints = new[] {
                 "Idle random", "Idle random", "Flick & stop / auto", "Volume keys",
                 "Left click", "Right click", "Both click", "Mouse wheel",
-                "Shake ~3x", "Circle cat / shake 4x", "Idle ~10s", "Move / click",
+                "Shake ~3x", "Close 3 laps / shake 4x", "Idle ~10s", "Move / click",
                 "Slow stroke", "Fast dash", "Idle random", "Idle random",
                 "Hold + drag", "OS busy", "Default / stop", "Stop ~1.5s", "Rest longer"
             },
-            ActionFootnote = "Buttons also drive the desktop cat (paused = stage only); stage click = left-swat preview. Move to follow/trot; hidden cursor runs away and returns. Pounce here is in place; flick-and-stop pounces for real; click mid-pounce for a landing swat; circle the cat to make it dizzy.",
+            ActionFootnote = "Buttons also drive the desktop cat (paused = stage only); stage click = left-swat preview. Move to follow/trot; hidden cursor runs away and returns. Pounce here is in place; flick-and-stop pounces for real; click mid-pounce for a landing swat; circle close around the cat three times to make it dizzy.",
         },
         // 3: Japanese (ja)
         new Locale
@@ -225,11 +229,12 @@ sealed class Locale
             TabInteract = "ふれあい",
             CompanionSection = "モード",
             ModePlay = "いっしょに遊ぶ", ModeSmart = "おまかせ", ModePark = "指定位置で休む",
+            ModePlayShort = "いっしょ", ModeSmartShort = "おまかせ", ModeParkShort = "休む",
             ModePlayTip = "ポインタの近くでクリックやスクロールに反応",
-            ModeSmartTip = "距離を保ち、離すとパンチ、スクロールで1回転、ドラッグ中は待ちます",
+            ModeSmartTip = "距離を保ち、離すとパンチ、1回転、ドラッグ中は少し離れて",
             ModeParkTip = "指定位置でまばたきやお昼寝",
             FollowSpace = "ついてくる距離", PositionLabel = "固定位置",
-            PinShort = "移動して F2 で固定", PinLater = "3 秒後に固定",
+            PinShort = "F2 でも可", PinLater = "3 秒後に固定",
             ReduceLabel = "動きを減らして静かに", FullscreenLabel = "全画面で自動的に隠す", PauseKeyLabel = "一時停止キー",
             CoatSection = "毛色を選ぶ",
             RandomCoat = "ランダム",
@@ -241,9 +246,9 @@ sealed class Locale
             ToyReactionLabel = "猫の反応連動",
             CursorDialogTitle = "カスタムポインタを選択 (.cur / .ico / .png)",
             VolumeSection = "効果音の音量",
-            YarnLabel = "ドラッグ時に毛糸玉を表示",
-            CaptureHideLabel = "スクショ・録画・画面共有に映らない",
-            AutoStartLabel = "Windows 起動時に自動起動",
+            YarnLabel = "ドラッグ時に毛糸玉",
+            CaptureHideLabel = "スクショ・録画で隠す",
+            AutoStartLabel = "Windows 起動時に起動",
             AutoStartFailed = "スタートアップ項目を更新できませんでした。権限を確認して再試行してください。",
             OutlineLabel = "アウトライン",
             LanguageSection = "表示言語",
@@ -268,11 +273,11 @@ sealed class Locale
             ActionHints = new[] {
                 "座って休むとランダム", "座って休むとランダム", "振って止まる / 自動", "音量キー / 音量設定",
                 "左クリック", "右クリック", "左右同時押し", "マウスホイール",
-                "往復3回ほど", "一周 / 強く4回", "約10秒静止", "移動 / クリック",
+                "往復3回ほど", "近くを3周 / 強く4回", "約10秒静止", "移動 / クリック",
                 "ゆっくり撫でる", "速く近づく", "座って休むとランダム", "座って休むとランダム",
                 "左ドラッグで保持", "OSビジー時", "デフォルト / 停止", "止まって約1.5秒", "長く休むと"
             },
-            ActionFootnote = "ボタンはデスクトップの猫も動かします（一時停止中は舞台のみ）。舞台クリックは左パンチのプレビュー。マウス移動で追従、カーソル非表示で逃げて復帰。飛びつきは原地、振って止まると本物。途中クリックで着地パンチ、一周すると目が回ります。",
+            ActionFootnote = "ボタンはデスクトップの猫も動かします（一時停止中は舞台のみ）。舞台クリックは左パンチのプレビュー。マウス移動で追従、カーソル非表示で逃げて復帰。飛びつきは原地、振って止まると本物。途中クリックで着地パンチ、近くを3周すると目が回ります。",
         },
         // 4: Korean (ko)
         new Locale
@@ -288,11 +293,12 @@ sealed class Locale
             TabInteract = "교감",
             CompanionSection = "동행 모드",
             ModePlay = "가까이 놀기", ModeSmart = "스마트", ModePark = "자리 고정",
+            ModePlayShort = "가까이", ModeSmartShort = "스마트", ModeParkShort = "고정",
             ModePlayTip = "포인터를 가까이 따라가며 클릭과 스크롤에 반응해요",
-            ModeSmartTip = "거리를 두고, 손을 떼면 앞발, 스크롤은 한 번, 드래그 중엔 기다려요",
+            ModeSmartTip = "거리를 두고, 손을 떼면 앞발, 한 번, 드래그 중엔 조금 멀리",
             ModeParkTip = "고른 자리에서 눈을 깜빡이고 낮잠을 자요",
             FollowSpace = "따라오는 거리", PositionLabel = "고정 위치",
-            PinShort = "이동 후 F2로 고정", PinLater = "3초 후 고정",
+            PinShort = "F2로도 가능", PinLater = "3초 후 고정",
             ReduceLabel = "움직임 줄이고 조용히", FullscreenLabel = "전체 화면에서 숨김", PauseKeyLabel = "일시정지 키",
             CoatSection = "털 색상 선택",
             RandomCoat = "랜덤 뽑기",
@@ -305,8 +311,8 @@ sealed class Locale
             CursorDialogTitle = "사용자 지정 커서 선택 (.cur / .ico / .png)",
             VolumeSection = "효과음 음량",
             YarnLabel = "드래그 시 실타래 표시",
-            CaptureHideLabel = "스크린샷 · 녹화 · 화면 공유에서 숨기기",
-            AutoStartLabel = "Windows 시작 시 자동 실행",
+            CaptureHideLabel = "스크린샷·녹화에서 숨기기",
+            AutoStartLabel = "Windows 시작 시 실행",
             AutoStartFailed = "Windows 시작 항목을 업데이트하지 못했습니다. 시작 권한을 확인한 뒤 다시 시도하세요.",
             OutlineLabel = "외곽선",
             LanguageSection = "인터페이스 언어",
@@ -321,7 +327,7 @@ sealed class Locale
             Cursors = new[] { "시스템 기본", "레이저 포인트", "말린 생선", "털실 공", "깃털 낚시대", "장난감 쥐", "사용자 이미지" },
             Sizes = new[] { "작게", "보통", "크게" },
             Distances = new[] { "가까이", "보통", "넉넉하게" },
-            Corners = new[] { "왼쪽 위", "오른쪽 위", "왼쪽 아래", "오른쪽 아래", "직접 배치" },
+            Corners = new[] { "왼위", "오른위", "왼아래", "오른아래", "자유" },
             PauseKeys = new[] { "끄기", "Alt+Shift+P", "Ctrl+Alt+P" },
             StudioActions = new[] { "세수하기", "꾹꾹이", "점프 덮치기", "야옹", "왼발 펀치", "오른발 펀치", "양발 펀치", "구르기", "신난 회전", "어질 꽈당", "낮잠 자기", "기지개 기상" },
             QuickChips = new[] { "세수", "꾹꾹이", "3연타" },
@@ -331,11 +337,11 @@ sealed class Locale
             ActionHints = new[] {
                 "앉아 쉴 때 무작위", "앉아 쉴 때 무작위", "휙 멈추면 / 자동", "볼륨 키 / 설정",
                 "왼쪽 클릭", "오른쪽 클릭", "좌우 동시 클릭", "마우스 휠",
-                "3회 정도 흔들기", "한 바퀴 / 세게 4회", "약 10초 정지", "이동 / 클릭",
+                "3회 정도 흔들기", "가까이 3바퀴 / 세게 4회", "약 10초 정지", "이동 / 클릭",
                 "천천히 쓰다듬기", "빠르게 다가가기", "앉아 쉴 때 무작위", "앉아 쉴 때 무작위",
                 "왼쪽 드래그로 들기", "OS 사용 중", "기본 / 정지", "정지 후 1.5초", "오래 쉬면"
             },
-            ActionFootnote = "버튼은 데스크톱 고양이도 움직입니다(일시정지 시 무대만). 무대 클릭은 왼발 미리보기. 마우스 이동 시 따라가고, 커서가 숨으면 도망갔다 돌아옵니다. 도약 버튼은 제자리, 휙 멈추면 진짜 도약. 도중 클릭하면 착지 후 앞발, 한 바퀴 그리면 어질해요.",
+            ActionFootnote = "버튼은 데스크톱 고양이도 움직입니다(일시정지 시 무대만). 무대 클릭은 왼발 미리보기. 마우스 이동 시 따라가고, 커서가 숨으면 도망갔다 돌아옵니다. 도약 버튼은 제자리, 휙 멈추면 진짜 도약. 도중 클릭하면 착지 후 앞발, 가까이 3바퀴 그리면 어질해요.",
         }
     };
 
@@ -388,6 +394,7 @@ sealed class Locale
             if (String.IsNullOrEmpty(loc.TabInteract) || String.IsNullOrEmpty(loc.CompanionSection) ||
                 String.IsNullOrEmpty(loc.ModePlay) || String.IsNullOrEmpty(loc.ModeSmart) || String.IsNullOrEmpty(loc.ModePark) ||
                 String.IsNullOrEmpty(loc.ModePlayTip) || String.IsNullOrEmpty(loc.ModeSmartTip) || String.IsNullOrEmpty(loc.ModeParkTip) ||
+                String.IsNullOrEmpty(loc.ModePlayShort) || String.IsNullOrEmpty(loc.ModeSmartShort) || String.IsNullOrEmpty(loc.ModeParkShort) ||
                 String.IsNullOrEmpty(loc.FollowSpace) || String.IsNullOrEmpty(loc.PositionLabel) ||
                 String.IsNullOrEmpty(loc.PinShort) || String.IsNullOrEmpty(loc.PinLater) ||
                 String.IsNullOrEmpty(loc.ReduceLabel) || String.IsNullOrEmpty(loc.FullscreenLabel) || String.IsNullOrEmpty(loc.PauseKeyLabel))

@@ -8,7 +8,7 @@ using System.Windows.Forms;
 // drag/menu protection, and the Alt+P / Alt+Shift+P shortcuts.
 partial class DesktopCat
 {
-    bool pauseRegistered, reducedMotion, fullscreen, systemMenu;
+    bool pauseRegistered, reducedMotion, fullscreen, fullscreenAway, systemMenu;
     bool middleShortcut=true, studioShortcut=true, hideFullscreen, findSpace;
     int spot=Partner.Smart, distance, pauseKey=1;
     Point pin;
@@ -74,33 +74,14 @@ partial class DesktopCat
         return cls!="Progman" && cls!="WorkerW" && cls!="Shell_TrayWnd" && cls!="Shell_SecondaryTrayWnd";
     }
 
-    bool SuspendForFullscreen()
+    bool PollFullscreen()
     {
         if(test)return false;
         double now=clock.Elapsed.TotalSeconds;
         if(now>=checkScreenAt || studio.Visible)
         {
             checkScreenAt=now+.24;
-            bool was=fullscreen;
             fullscreen=hideFullscreen && !studio.Visible && IsFullscreen();
-            if(was!=fullscreen)
-            {
-                if(fullscreen)
-                {
-                    ready=false;
-                    away=false;
-                    cursorWatch.Reset();
-                    guide.Reset();
-                    timer.Interval=120;
-                    Hide();
-                    laserOverlay.HideOverlay();
-                    ApplyCursorToy();
-                }
-                else
-                {
-                    checkScreenAt=0;
-                }
-            }
         }
         return fullscreen;
     }

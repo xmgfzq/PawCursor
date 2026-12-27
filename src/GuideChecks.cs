@@ -98,6 +98,7 @@ internal static class GuideChecks
         t.Guide.Distance = 0;
         Vec start = t.At(490, 360);
         t.Wait(start, 2);
+        Vec dragStart = t.Here;
         for (int i = 0; i < 125; i++)
         {
             bool drag = i > 5 && i < 55;
@@ -106,6 +107,8 @@ internal static class GuideChecks
             t.Assert(t.Cat.hit == 0 && !t.Cat.ball, "drag generated a tap or yarn");
         }
         Vec p = start + new Vec(294, 0);
+        t.Assert((t.Here - dragStart).Length > 70, "cat stayed frozen while text was dragged");
+        t.Assert((t.Here - p).Length > 65, "cat came too close to the dragged selection");
         int hits = 0;
         for (int i = 0; i < 70; i++)
         {
@@ -113,6 +116,56 @@ internal static class GuideChecks
             if (t.Cat.hit == 1) hits++;
         }
         t.Assert(hits == 1, "short click after drag not restored");
+    }
+
+    static void Orbit()
+    {
+        int hz = 60;
+        double lap = 1.05;
+        // One close lap must not trigger the dizzy fall.
+        {
+            var t = new Trial(Role(Partner.Smart, 1, 0), 1f, hz);
+            Vec p = t.At(500, 400);
+            t.Wait(p, 2.5);
+            double u = t.Role.CatScale;
+            Vec center = t.Here - new Vec(0, 42 * u);
+            for (int i = 0; i < (int)(lap * hz); i++)
+            {
+                double a = 2 * Math.PI * (i / (double)hz) / lap;
+                t.Step(center + new Vec(Math.Cos(a) * 82 * u, Math.Sin(a) * 82 * u));
+                t.Assert(t.Cat.state != "spinFall", "one lap already triggered dizzy");
+            }
+        }
+        // Three close laps around a stationary cat do trigger it.
+        {
+            var t = new Trial(Role(Partner.Smart, 1, 0), 1f, hz);
+            Vec p = t.At(500, 400);
+            t.Wait(p, 2.5);
+            double u = t.Role.CatScale;
+            Vec center = t.Here - new Vec(0, 42 * u);
+            bool fell = false;
+            for (int i = 0; i < (int)(4.2 * hz); i++)
+            {
+                double a = 2 * Math.PI * (i / (double)hz) / lap;
+                t.Step(center + new Vec(Math.Cos(a) * 82 * u, Math.Sin(a) * 82 * u));
+                if (t.Cat.state == "spinFall") { fell = true; break; }
+            }
+            t.Assert(fell, "three close laps did not make the cat dizzy");
+        }
+        // Three wide laps (the pointer is far from the cat) must not trigger it.
+        {
+            var t = new Trial(Role(Partner.Smart, 1, 0), 1f, hz);
+            Vec p = t.At(500, 400);
+            t.Wait(p, 2.5);
+            double u = t.Role.CatScale;
+            Vec center = t.Here - new Vec(0, 42 * u);
+            for (int i = 0; i < (int)(3.3 * hz); i++)
+            {
+                double a = 2 * Math.PI * (i / (double)hz) / lap;
+                t.Step(center + new Vec(Math.Cos(a) * 190 * u, Math.Sin(a) * 190 * u));
+                t.Assert(t.Cat.state != "spinFall", "wide circle triggered dizzy");
+            }
+        }
     }
 
     static void ClickRelease()
@@ -177,9 +230,14 @@ internal static class GuideChecks
                 if (t.Cat.hit == 2) rightPaw++;
                 if (!rolling && t.Cat.state == "roll") rolls++;
                 rolling = t.Cat.state == "roll";
-                t.Assert((t.Here - seat).Length < 2.8 * t.Scale, "jitter, scroll, drag or typing moved a resting pet");
+                // During a text drag the cat now follows at a wider berth;
+                // jitter, menu and scroll before the drag must still hold the
+                // seat. The drag itself is checked after the loop.
+                if (time < 2)
+                    t.Assert((t.Here - seat).Length < 2.8 * t.Scale, "jitter, menu or scroll moved a resting pet");
             }
             t.Assert(rightPaw == 1 && rolls == 1, "expected a right swat and one wheel response");
+            t.Assert((t.Here - seat).Length > 80 * t.Scale, "smart mode did not follow during text drag");
             Vec away = t.At(120, 170);
             t.Wait(away, 5);
             t.Assert((t.Here - seat).Length > 260 * t.Scale, "did not resume following");
@@ -206,10 +264,11 @@ internal static class GuideChecks
     {
         FlickAfterRest();
         Selection();
+        Orbit();
         ClickRelease();
         Fixed();
         SmartOffice();
         Reduce();
-        Console.WriteLine("Guide: flick, drag selection, release click, fixed pins, smart office and reduce motion OK.");
+        Console.WriteLine("Guide: flick, drag selection, 3-lap close orbit, release click, fixed pins, smart office and reduce motion OK.");
     }
 }
