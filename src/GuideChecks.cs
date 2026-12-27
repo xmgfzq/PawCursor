@@ -128,6 +128,7 @@ internal static class GuideChecks
         t.Wait(start, 2);
         Vec before = t.Here;
         double dragGap = 0;
+        Vec dragAt = before, dragPoint = start;
         for (int i = 0; i < 80; i++)
         {
             bool drag = i > 5;
@@ -137,11 +138,38 @@ internal static class GuideChecks
             if (drag && i < 55)
             {
                 t.Assert(t.Cat.ball, "Playful text drag lost the yarn ball");
-                if (i == 50) dragGap = (t.Here - p).Length;
+                if (i == 50) { dragGap = (t.Here - p).Length; dragAt = t.Here; dragPoint = p; }
             }
         }
         t.Assert((t.Here - before).Length > 80, "Playful text drag did not follow");
         t.Assert(dragGap > 80, "Playful text drag did not hop a body length away (gap " + dragGap.ToString("F1") + ")");
+        t.Assert(dragAt.Y < dragPoint.Y - 20, "horizontal drag should hop to the line above when there is room");
+
+        // Near the top edge the hop must go below the pointer (away from edge).
+        var e = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
+        Vec ep = new Vec(e.Area.Left + 400 * e.Scale, e.Area.Top + 70 * e.Scale);
+        e.Wait(ep, 2);
+        Vec eEnd = ep;
+        for (int i = 0; i < 60; i++)
+        {
+            bool drag = i > 5;
+            eEnd = ep + new Vec(4 * Math.Max(0, Math.Min(40, i - 5)), 0);
+            e.Step(eEnd, new FrameInput { press = i == 0 ? 1 : 0, leftHeld = i < 55, dragging = drag, grab = drag, textCursor = true });
+        }
+        e.Assert(e.Here.Y > eEnd.Y + 20, "near top edge the cat should hop below the drag");
+
+        // Near the left edge, a vertical drag must hop to the right.
+        var l = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
+        Vec lp = new Vec(l.Area.Left + 70 * l.Scale, l.Area.Top + 400 * l.Scale);
+        l.Wait(lp, 2);
+        Vec lEnd = lp;
+        for (int i = 0; i < 60; i++)
+        {
+            bool drag = i > 5;
+            lEnd = lp + new Vec(0, 4 * Math.Max(0, Math.Min(40, i - 5)));
+            l.Step(lEnd, new FrameInput { press = i == 0 ? 1 : 0, leftHeld = i < 55, dragging = drag, grab = drag, textCursor = true });
+        }
+        l.Assert(l.Here.X > lEnd.X + 20, "near left edge a vertical drag should hop to the right");
 
         // A short pointer move in Playful now starts following promptly (26px)
         // instead of waiting for the old 96px sit-watch threshold.
@@ -155,23 +183,25 @@ internal static class GuideChecks
         f.Wait(fp2, 1.2);
         f.Assert((f.Here - fBefore).Length > 20, "Playful did not follow a short move away from the cat");
 
-        // Continuous scrolling: two rolls, a quick hop, then straight into the
-        // next pair of rolls.
+        // Continuous scrolling: the cat keeps the roll pose and overlays a
+        // quick hop every couple of turns, with no standing/wind-up pause.
         var w = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
         Vec wp = w.At(700, 400);
         w.Wait(wp, 2);
-        int rolls = 0;
-        bool rolling = false, sawHop = false;
+        int hops = 0, nonRoll = 0, rollStarts = 0;
+        bool rolling = false, hopping = false;
         for (int i = 0; i < 60 * 7; i++)
         {
             w.Step(wp, new FrameInput { scroll = i % 3 == 0 ? 120 : 0 });
-            if (!rolling && w.Cat.state == "roll") rolls++;
+            if (!rolling && w.Cat.state == "roll") rollStarts++;
             rolling = w.Cat.state == "roll";
-            string s = w.Cat.state;
-            if (s == "pounce" || s == "jump" || s == "leap") sawHop = true;
+            bool h = w.Cat.WheelHopping;
+            if (h && !hopping) hops++;
+            hopping = h;
+            if (rollStarts > 0 && !rolling) nonRoll++;
         }
-        w.Assert(rolls >= 4, "expected repeated two-roll cycles, got " + rolls + " rolls");
-        w.Assert(sawHop, "Playful continuous scroll never hopped between roll pairs");
+        w.Assert(hops >= 4, "continuous scroll only hopped " + hops + " times");
+        w.Assert(nonRoll <= 8, "continuous scroll left the roll pose for " + nonRoll + " frames");
 
         // Slow circling around a Playful cat must keep it following, not freeze
         // it in place watching (that is the Smart-mode behavior).

@@ -14,9 +14,9 @@ namespace Pocket
         double approach, contact, wheelPause;
         bool waitingForUp, playAllowed, historyReset, selectingNow;
         readonly MousePlay play=new MousePlay();
-        double wheelNextAt, wheelLastScroll;
-        int wheelRolls;
-        Vec downPoint;
+        double wheelNextAt;
+        Vec downPoint, dragStart;
+        bool selectingLast;
         int activeDistance;
         public int Distance { get; set; }
         // Full reset (initial launch, area/DPI change, pause resume): the next
@@ -76,6 +76,8 @@ namespace Pocket
             // starts a scroll pause. Neither should cancel the action or sound.
             bool selecting=f.dragging || f.grab || f.precision;
             selectingNow=selecting;
+            if(selecting && !selectingLast)dragStart=pointer;
+            selectingLast=selecting;
             // While the user drags to select text, Smart mode should still be
             // alive (walking/turning/gazing) but keep a wide berth instead of
             // sitting on the selection. Other modes keep their usual distance.
@@ -167,42 +169,25 @@ namespace Pocket
                     waitingForUp=false;f.press|=1;
                 }
             }
-            // Playful continuous scrolling: two rolls, one quick hop, then
-            // straight into the next pair of rolls while the wheel keeps going.
-            // This breaks up the endless tumble without a long dead pause.
+            // Playful continuous scrolling: keep rolling, and every couple of
+            // turns overlay a quick hop in the rolling pose. No standing up, no
+            // wind-up/recovery, no dead gap between rolls.
             if(!quiet && !smart)
             {
                 if(selecting || f.menu || f.press!=0 || f.grab)
                 {
-                    wheelRolls=0; wheelNextAt=0;
+                    wheelNextAt=0;
                 }
-                else
+                else if(f.scroll!=0)
                 {
-                    if(f.time-wheelLastScroll>.55)
+                    if(wheelNextAt<=0)wheelNextAt=f.time+.95;
+                    else if(f.time>=wheelNextAt)
                     {
-                        wheelRolls=0;
-                        if(f.time>=wheelNextAt)wheelNextAt=0;
-                    }
-                    if(f.scroll!=0)
-                    {
-                        wheelLastScroll=f.time;
-                        if(f.time<wheelNextAt)
-                        {
-                            f.scroll=0;
-                        }
-                        else if(wheelRolls>=2)
-                        {
-                            wheelRolls=0;
-                            wheelNextAt=f.time+.72;
-                            if(String.IsNullOrEmpty(f.demo))f.demo="pounce";
-                        }
-                        else
-                        {
-                            wheelRolls++;
-                            wheelNextAt=f.time+.80;
-                        }
+                        f.wheelHop=true;
+                        wheelNextAt=f.time+.95;
                     }
                 }
+                else if(wheelNextAt>0 && f.time>wheelNextAt+.35)wheelNextAt=0;
             }
             if(role.Kind==Partner.Cat && f.press>2)f.press=3;
             Audible=!unavailable && !f.reduced && !(quiet && selecting);
@@ -328,13 +313,33 @@ namespace Pocket
             else if(smart && !circle)target=Destination(role,work,u,f.reset,f.reduced,f.fastPull);
             else if(!smart && selectingNow && f.grab)
             {
-                // Playful yarn drag: hop about one body length away from the
-                // pointer first, then keep pushing the ball from there so the
-                // hand and the selection stay visible.
-                Vec away=oldFoot-pointer;
-                double awayLen=away.Length;
-                if(awayLen<1){away=new Vec(-1,0);awayLen=1;}
-                target=pointer+away*(64*u/awayLen);
+                // Playful yarn drag: hop one body length to the SIDE of the
+                // drag direction (perpendicular), so a horizontal text
+                // selection is pushed from the line(s) above/below and the
+                // hand stays unobstructed. Near a screen edge, pick the side
+                // with more room (away from that edge).
+                Vec dir=pointer-dragStart;
+                if(dir.Length<8*scale)dir=new Vec(1,0);
+                Vec n=new Vec(-dir.Y,dir.X);
+                double nl=n.Length;
+                if(nl<.001){n=new Vec(0,1);nl=1;}
+                n=n*(1/nl);
+                // The companion rests about one body behind the aim point, so
+                // aim one body plus that rest gap away. Default side: above a
+                // horizontal drag, left of a vertical drag; if that side is
+                // pinned against a screen edge, use the opposite side instead.
+                double off=118*u;
+                Vec ca=pointer+n*off, cb=pointer-n*off;
+                bool first=Math.Abs(ca.Y-cb.Y)>1*u ? ca.Y<cb.Y : ca.X<cb.X; // above, then left
+                Vec pick=first?ca:cb;
+                double margin=18*u;
+                Func<Vec,double> clearance=delegate(Vec p)
+                {
+                    return Math.Min(Math.Min(p.X-work.Left,work.Right-p.X),Math.Min(p.Y-work.Top,work.Bottom-p.Y));
+                };
+                if(clearance(pick)<margin)pick=first?cb:ca;
+                target=new Vec(MathEx.Clamp(pick.X,work.Left+margin,work.Right-margin),
+                    MathEx.Clamp(pick.Y,work.Top+margin,work.Bottom-margin));
             }
             f.guided=quiet;
             f.anchored=role.Fixed;
