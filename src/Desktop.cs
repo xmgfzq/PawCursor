@@ -14,8 +14,8 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("PawCursor")]
 [assembly: System.Reflection.AssemblyProduct("PawCursor")]
-[assembly: System.Reflection.AssemblyVersion("1.6.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.6.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.6.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.6.1.0")]
 
 partial class DesktopCat : Form
 {
@@ -1084,14 +1084,48 @@ partial class DesktopCat : Form
                 SetProcessDpiAwarenessContext(new IntPtr(-4));
             }
             catch (EntryPointNotFoundException) { SetProcessDPIAware(); }
-            bool created;
-            using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, test ? null : @"Local\PawCursor.Desktop.Exit", out created))
+            const string quitName = @"Local\PawCursor.Desktop.Exit";
+            EventWaitHandle quit = null;
+            if (test)
             {
-                if (!created)
+                bool testCreated;
+                quit = new EventWaitHandle(false, EventResetMode.AutoReset, null, out testCreated);
+            }
+            else
+            {
+                // If an older instance is already running, ask it to exit, wait
+                // for it to release the named event, then take over in THIS new
+                // process. (Previously the new process signalled the old one and
+                // immediately returned, so launching the new exe while the old
+                // one was running closed both.)
+                for (int attempt = 0; attempt < 4 && quit == null; attempt++)
                 {
-                    quit.Set();
-                    return 0;
+                    bool mine;
+                    var handle = new EventWaitHandle(false, EventResetMode.AutoReset, quitName, out mine);
+                    if (mine)
+                    {
+                        quit = handle;
+                        break;
+                    }
+                    handle.Set();
+                    handle.Dispose();
+                    DateTime until = DateTime.UtcNow.AddSeconds(8);
+                    while (DateTime.UtcNow < until)
+                    {
+                        bool exists;
+                        try
+                        {
+                            using (var probe = EventWaitHandle.OpenExisting(quitName)) { exists = true; }
+                        }
+                        catch (WaitHandleCannotBeOpenedException) { exists = false; }
+                        if (!exists) break;
+                        Thread.Sleep(100);
+                    }
                 }
+                if (quit == null) return 0;
+            }
+            using (quit)
+            {
                 Application.EnableVisualStyles();
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
                 using (var app = new DesktopCat(quit, test))

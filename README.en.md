@@ -1,4 +1,4 @@
-> **Windows 1.6 release (v1.6.0-huangwuyi)**: builds on the 1.5.4 custom edition with the 2.2 companion features (Smart / Playful / Rest modes, follow distance, side-hop yarn drag, release-to-swat, pounce and close 3-lap orbit, F2 / 3-second pinning, calm mode, full-screen auto-hide, pause hotkey). Hidden-pointer and full-screen auto-hide both use an animated run-out/run-in. "Interact" and "Sound settings" are merged into one of 4 tabs; Studio stays at **732×520** with a purpose-based settings panel (Companion / Behavior & privacy / Sound & interface). Playful text-drag makes a real airborne hop perpendicular to the drag direction (auto-picks the side away from a screen edge) and pushes the yarn ball in parallel; continuous scrolling keeps the roll pose and overlays a real hop every couple of turns. All 21 action cards, outline toggle, capture hiding, auto-start and 15 coats (including Huang Wuyi and both Devons) remain. **Release defaults match the author's daily setup, with volume fixed at 35%**: fresh installs start on Huang Wuyi (small), Playful, 35% volume, outline on, capture hiding on and launch-at-startup on. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md) §1.6. [⬇️ Download v1.6.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.6.0-huangwuyi)
+> **Windows 1.6.1 release (v1.6.1-huangwuyi)**: builds on the 1.5.4 custom edition with the 2.2 companion features (Smart / Playful / Rest modes, follow distance, side-hop yarn drag, release-to-swat, pounce and close 3-lap orbit, F2 / 3-second pinning, calm mode, full-screen auto-hide, pause hotkey). Hidden-pointer and full-screen auto-hide both use an animated run-out/run-in. "Interact" and "Sound settings" are merged into one of 4 tabs; Studio stays at **732×520** with a purpose-based settings panel (Companion / Behavior & privacy / Sound & interface). Playful text-drag makes a real airborne hop perpendicular to the drag direction (auto-picks the side away from a screen edge) and pushes the yarn ball in parallel; continuous scrolling keeps the roll pose and overlays a real hop every couple of turns. All 21 action cards, outline toggle, capture hiding, auto-start and 15 coats (including Huang Wuyi and both Devons) remain. **Release defaults match the author's daily setup, with volume fixed at 35%**: fresh installs start on Huang Wuyi (small), Playful, 35% volume, outline on, capture hiding on and launch-at-startup on. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md) §1.6. [⬇️ Download v1.6.1-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.6.1-huangwuyi)
 
 > **Huang Wuyi for macOS / Linux (based on 2.2)**: a [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi) and a [Linux / Ubuntu 26.04 build](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux) are available; both start on Huang Wuyi (small) and use the 2.2 UI/actions. See [macOS install notes](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md) and [Linux install notes](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md).
 
@@ -13,7 +13,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 [简体中文](README.md) · **English**
 
-[![Release](https://img.shields.io/badge/Release-v1.6.0%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.6.1%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -21,7 +21,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 <br/>
 
-**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.6.0)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.6.1)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -126,13 +126,13 @@ No more clunky taskbar right-click menus! Press **`Alt + P`** anytime (or `Alt +
 ## 🚀 Getting Started
 
 1. Download [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe) directly, or grab the full [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) (Windows 10 / 11 x64, uses built-in .NET Framework 4.8).
-2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required. **Fresh-install defaults (no `settings.txt`)**: Huang Wuyi (small), **Playful**, **35% volume**, outline on, yarn on, capture hiding on, **launch at startup on**; everything is editable under **Interact**. Existing `settings.txt` users keep their coats/volume/mode.
+2. Extract and double-click **`PawCursor.exe`** — no installer, no admin privileges required. **Fresh-install defaults (no `settings.txt`)**: Huang Wuyi (small), **Playful**, **35% volume**, outline on, yarn on, capture hiding on, **launch at startup on**; everything is editable under **Interact**. Existing `settings.txt` users keep their coats/volume/mode. 1.6.1 fixes the takeover bug where launching the new exe while an old instance was running closed both processes; now double-clicking the new exe directly takes over.
 3. Press **`Alt + P`** (or **`Alt + Middle-Click`**, or click the tray icon) anytime to open **PawCursor Studio**:
    - Closing the panel (`×` or `Esc`) hides the window while your kitten stays active on the desktop.
    - Click **Quit PawCursor** (or double-click the tray icon) to exit completely.
 4. **Upgrading from an older version (v1.5.4 or earlier)**: PawCursor is a single exe and preferences live separately in `%LOCALAPPDATA%\PawCursor\settings.txt`, so **replacing the exe keeps your settings**. Recommended:
    - Quit the old version (tray double-click or Studio → Quit PawCursor), replace the old exe with the new one at the same path, then launch; or
-   - Launch the new `PawCursor.exe` directly — the old instance receives an exit signal and closes; once the new one is running, delete the old exe.
+   - Launch the new `PawCursor.exe` directly — the old instance receives an exit signal and closes, and the **new process takes over** (fixed in 1.6.1; in 1.6.0 and earlier, launching the new exe while the old one ran closed both, so quit first or launch again); once the new one is running, delete the old exe.
    - On startup the auto-start registry value is reconciled to the running exe path (if auto-start is on). Old settings migrate automatically; the 2.2 features default to Playful.
 
 ---

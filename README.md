@@ -1,4 +1,4 @@
-> **Windows 1.6 正式版（v1.6.0-huangwuyi）**：在 1.5.4 定制版基础上加入 2.2 的互动陪伴（智能陪伴 / 贴身互动 / 靠边休息、跟随距离、拖选侧跳推毛线、松手拍爪、飞扑/贴近三圈转晕、F2/3 秒取点、减少动作、全屏自动收起、暂停快捷键）；隐藏光标与全屏自动收起都改为跑出/跑回过渡；“互动”和“音效设置”合并为 4 个页签之一，控制台保持 732×520，设置页按使用目的重排为一张面板三个分区（陪伴方式 / 行为与隐私 / 声音与界面）；贴身模式拖选会腾空跳到拖动方向垂直的一侧平行推毛线（靠边自动换边、无站立前后摇）、短距离即跟、绕圈会跟、连续滚轮保持滚动状态并周期腾空跳跃；保留 21 动作图鉴、描边、截图隐身、开机自启与 15 种花色（含黄五一、德文×2）。**发布默认值**与作者日常配置一致，仅音量固定为 35%：全新安装默认黄五一小号、贴身互动、35% 音量、描边开、截图隐身开、开机自启开。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.6 节。 [⬇️ 下载 v1.6.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.6.0-huangwuyi)
+> **Windows 1.6.1 正式版（v1.6.1-huangwuyi）**：在 1.5.4 定制版基础上加入 2.2 的互动陪伴（智能陪伴 / 贴身互动 / 靠边休息、跟随距离、拖选侧跳推毛线、松手拍爪、飞扑/贴近三圈转晕、F2/3 秒取点、减少动作、全屏自动收起、暂停快捷键）；隐藏光标与全屏自动收起都改为跑出/跑回过渡；“互动”和“音效设置”合并为 4 个页签之一，控制台保持 732×520，设置页按使用目的重排为一张面板三个分区（陪伴方式 / 行为与隐私 / 声音与界面）；贴身模式拖选会腾空跳到拖动方向垂直的一侧平行推毛线（靠边自动换边、无站立前后摇）、短距离即跟、绕圈会跟、连续滚轮保持滚动状态并周期腾空跳跃；保留 21 动作图鉴、描边、截图隐身、开机自启与 15 种花色（含黄五一、德文×2）。**发布默认值**与作者日常配置一致，仅音量固定为 35%：全新安装默认黄五一小号、贴身互动、35% 音量、描边开、截图隐身开、开机自启开。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.6 节。 [⬇️ 下载 v1.6.1-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.6.1-huangwuyi)
 
 > **macOS / Linux 黄五一版（基于 2.2）**：已发布 [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi) 与 [Linux / Ubuntu 26.04 版](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux)，首次启动默认黄五一（小号）；界面和动作为 2.2 新版，与 Windows 1.6 的 1.5.4 定制引擎不同。详见 [Mac 安装说明](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md) 和 [Linux 安装说明](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md)。
 
@@ -13,7 +13,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Release](https://img.shields.io/badge/Release-v1.6.0%20%E9%BB%84%E4%BA%94%E4%B8%80-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.6.1%20%E9%BB%84%E4%BA%94%E4%B8%80-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -21,7 +21,7 @@
 
 <br/>
 
-**[⬇️ 直接下载 PawCursor.exe（黄五一，v1.6.0）](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 下载压缩包](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ 直接下载 PawCursor.exe（黄五一，v1.6.1）](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 下载压缩包](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -126,13 +126,13 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 ## 🚀 快速开始
 
 1. 直接下载 [**`PawCursor.exe`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)，或下载完整压缩包 [**`PawCursor-win-x64.zip`**](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip)（支持 Windows 10 / 11 x64，依赖系统自带 .NET Framework 4.8）。
-2. 解压后直接双击 **`PawCursor.exe`**，无需安装、无需管理员权限。**首次启动（没有 `settings.txt`）默认**：黄五一（小号）、**贴身互动**、**35% 音量**、描边开、拖动毛线球、截图隐身开、**开机自启开**；全部可在 **互动设置** 里改。已有 `settings.txt` 的老用户保持自己的花色/音量/模式等设置。
+2. 解压后直接双击 **`PawCursor.exe`**，无需安装、无需管理员权限。**首次启动（没有 `settings.txt`）默认**：黄五一（小号）、**贴身互动**、**35% 音量**、描边开、拖动毛线球、截图隐身开、**开机自启开**；全部可在 **互动设置** 里改。已有 `settings.txt` 的老用户保持自己的花色/音量/模式等设置。1.6.1 修复了「旧版运行时直接启动新版，两个进程都退出」的问题，现在可直接双击新版完成接管。
 3. 随时按 **`Alt + P`**（或 **`Alt + 鼠标中键`**、单击托盘猫头）呼出 **PawCursor Studio** 控制面板：
    - 点击右上角 `×` 或按 `Esc` 仅隐藏面板，小猫继续在桌面陪伴；
    - 点击左下角 **退出 PawCursor**（或双击托盘图标）完全退出程序。
 4. **从旧版升级（v1.5.4 / 更早）**：PawCursor 是单文件程序，设置单独保存在 `%LOCALAPPDATA%\PawCursor\settings.txt`，**直接覆盖 exe 不会丢设置**。推荐做法：
    - 先退出旧版（托盘图标双击、或 Studio → 退出 PawCursor），把新版 `PawCursor.exe` 覆盖到旧 exe 同一路径后启动；或者
-   - 直接双击新版 `PawCursor.exe`，旧版会收到退出信号自动关闭；确认新版运行后，再删除旧 exe。
+   - 直接双击新版 `PawCursor.exe`，旧版收到退出信号后自动关闭，**新版接管运行**（1.6.1 修复：1.6.0 及更早版本在新版启动时会两者都退出，需先退出旧版或再启动一次）；确认新版运行后，再删除旧 exe。
    - 启动时程序会把开机自启的注册表路径自动修正为新 exe 位置（若旧版路径还在且仍开启自启，请确认启动项已指向新版；也可在 互动设置 关闭再打开一次「开机自启」）。旧设置文件会自动迁移，新功能默认贴身互动。
 
 > 💡 动画在无焦点、鼠标穿透的透明置顶层绘制，不影响任何点击与办公操作。独占全屏游戏可能遮挡小猫；隐藏系统光标的应用会让小猫自己跑出屏幕，光标恢复后再跑回来。
