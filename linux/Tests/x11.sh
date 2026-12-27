@@ -58,7 +58,10 @@ xdotool mousemove 670 375
 sleep .5
 overlay=$(xdotool search --onlyvisible --name 'PawCursor .* Overlay' | head -1)
 read -r x y width height < <(xdotool getwindowgeometry --shell "$overlay" | awk -F= '/^[XY]=|^WIDTH=|^HEIGHT=/ { printf "%d ", $2 } END { print "" }')
+echo "DEBUG overlay=$overlay rect=$x,$y ${width}x${height} pointer=$(xdotool getmouselocation)"
+xwininfo -root -tree | grep -i 'PawCursor\|PawUnderlay' || true
 xdotool mousemove "$((x+width/2))" "$((y+height/2))" click 1 click 3 click 4
+echo "DEBUG underlay: $(cat "$PAW_QA_ROOT/underlay.log" | tr '\n' '|')"
 grep 'ButtonPress event' "$PAW_QA_ROOT/underlay.log"
 kill "$underlay"
 wait "$underlay" || true
