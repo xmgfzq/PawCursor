@@ -460,14 +460,16 @@ internal sealed partial class Cat
                 }
             }
         }
+        bool hasWardrobe = coat == HuangWuyi && (p.accessory != 0 || p.hat);
         bool hasAccents = p.slapL > .02 || p.slapR > .02 || p.spinner > .02 || p.snooze > .02 ||
-            p.hearts > .02 || p.stars > .02 || p.call > .02 || yarnRadius >= 3;
+            p.hearts > .02 || p.stars > .02 || p.call > .02 || yarnRadius >= 3 || hasWardrobe;
         if (hasAccents)
         {
             g.ResetTransform();
             g.TranslateTransform(drawX, drawY);
             g.ScaleTransform(unit, unit);
             Accents(g);
+            if (hasWardrobe) DrawWardrobe(g);
         }
     }
 

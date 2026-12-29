@@ -33,6 +33,8 @@ sealed class StudioWindow : Form
         public float Dpi;
         public string Version = "", UpdateVersion = "";
         public int UpdateState;
+        public int Accessory; // 0 none, 1 tie set, 2 scarf
+        public bool Hat;
     }
 
     public event Action<int> CoatPicked;
@@ -60,6 +62,7 @@ sealed class StudioWindow : Form
     public event Action FindSpaceToggled;
     public event Action QuitRequested;
     public event Action UpdateClicked;
+    public event Action<int> WardrobePicked;
 
     struct HitZone
     {
@@ -273,6 +276,8 @@ sealed class StudioWindow : Form
             unit = 1.16,
             toy = current.CursorToy,
             toyReaction = current.ToyReaction,
+            accessory = current.Accessory,
+            hat = current.Hat,
             demo = queuedPreviewDemo,
             reset = stageReset
         };
@@ -665,9 +670,9 @@ sealed class StudioWindow : Form
             var tabBarR = new RectangleF(rx, TitleH + 18, rw, 40);
             FillRound(g, tabBarR, 13f, stagePane, border, 1f);
 
-            string[] tabLabels = { loc.TabLook, loc.TabCursor, loc.TabActions, loc.TabInteract };
-            float tabW = (rw - 8) / 4f;
-            for (int i = 0; i < 4; i++)
+            string[] tabLabels = { loc.TabLook, loc.TabCursor, loc.TabActions, loc.TabInteract, loc.TabWardrobe };
+            float tabW = (rw - 8) / 5f;
+            for (int i = 0; i < 5; i++)
             {
                 var tr = new RectangleF(tabBarR.X + 4 + i * tabW, tabBarR.Y + 4, tabW, 32);
                 bool active = activeTab == i, hov = IsHover("tab", i);
@@ -997,6 +1002,62 @@ sealed class StudioWindow : Form
                     if (recordZones) AddZone(lr, "lang", i);
                 }
             }
+            else if (activeTab == 4)
+            {
+                // Tab 4: Huang Wuyi's little wardrobe. Tie + ruffled cape and the
+                // red knit scarf are mutually exclusive; the Santa hat is free.
+                bool huang = current.Coat == 14;
+                float ax = rx + 16, aw = rw - 32;
+                var panel = new RectangleF(rx, contentY - 2, rw, 386);
+                FillRound(g, panel, 14f, card, border, 1.05f);
+                g.DrawString(loc.WardrobeSection, secFont, mutedB, new RectangleF(ax, 132, aw, 20), fmtL);
+                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(huang ? loc.WardrobeNote : loc.WardrobeOnlyHuang, hintFont, mutedB, new RectangleF(ax, 154, aw, 30), wrap);
+
+                float cw = (aw - 16f) / 3f;
+                for (int i = 0; i < 3; i++)
+                {
+                    bool selected = i == 0 ? current.Accessory == 1 : i == 1 ? current.Accessory == 2 : current.Hat;
+                    string tag = i == 0 ? "wardrobeTie" : i == 1 ? "wardrobeScarf" : "wardrobeHat";
+                    string title = i == 0 ? loc.WardrobeTie : i == 1 ? loc.WardrobeScarf : loc.WardrobeHat;
+                    string tip = i == 0 ? loc.WardrobeTieTip : i == 1 ? loc.WardrobeScarfTip : loc.WardrobeHatTip;
+                    var cr = new RectangleF(ax + i * (cw + 8), 190, cw, 156);
+                    bool hov = huang && IsHover(tag, 0);
+                    bool act = selected && huang;
+                    FillRound(g, cr, 12f, act ? accentSoft : hov ? cardHover : stagePane, act ? accent : hov ? accent : border, act ? 1.55f : 1f);
+                    var iconR = new RectangleF(cr.X + 10, cr.Y + 8, cr.Width - 20, 74);
+                    float iconAlpha = huang ? 1f : 0.38f;
+                    if (i == 0) WardrobeArt.DrawTieIcon(g, iconR, iconAlpha);
+                    else if (i == 1) WardrobeArt.DrawScarfIcon(g, iconR, iconAlpha);
+                    else WardrobeArt.DrawHatIcon(g, iconR, iconAlpha);
+                    using (var tb = new SolidBrush(huang ? ink : muted))
+                        g.DrawString(title, noteFont, tb, new RectangleF(cr.X + 5, cr.Y + 86, cr.Width - 10, 20), fmtC);
+                    using (var wrap = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
+                        g.DrawString(tip, hintFont, mutedB, new RectangleF(cr.X + 8, cr.Y + 108, cr.Width - 16, 42), wrap);
+                    if (recordZones && huang) AddZone(cr, tag, 0);
+                }
+
+                // Current combination + clear-all.
+                string[] parts = new string[2];
+                int n = 0;
+                if (current.Hat) parts[n++] = loc.WardrobeHat;
+                if (current.Accessory == 1) parts[n++] = loc.WardrobeTie;
+                else if (current.Accessory == 2) parts[n++] = loc.WardrobeScarf;
+                string summary = loc.WardrobeCurrent + "：" + (n == 0 ? loc.WardrobeNone : String.Join(" + ", parts, 0, n));
+                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(summary, noteFont, huang ? inkB : mutedB, new RectangleF(ax, 356, aw - 96, 28), wrap);
+                bool hasAny = current.Hat || current.Accessory != 0;
+                var clearR = new RectangleF(ax + aw - 86, 356, 86, 28);
+                bool clearHov = huang && hasAny && IsHover("wardrobeClear", 0);
+                FillRound(g, clearR, 9f, clearHov ? cardHover : stagePane, clearHov ? accent : border, 1f);
+                using (var cb = new SolidBrush(huang && hasAny ? ink : muted))
+                    g.DrawString(loc.WardrobeClear, hintFont, cb, clearR, fmtC);
+                if (recordZones && huang && hasAny) AddZone(clearR, "wardrobeClear", 0);
+
+                using (var rule = new Pen(border, 1f)) g.DrawLine(rule, ax, 396, rx + rw - 16, 396);
+                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(loc.WardrobeHint, hintFont, mutedB, new RectangleF(ax, 410, aw, 46), wrap);
+            }
         }
         using (var outP = new Pen(border, 1f))
             g.DrawRectangle(outP, 0.5f, 0.5f, LogicalW - 1f, LogicalH - 1f);
@@ -1072,6 +1133,10 @@ sealed class StudioWindow : Form
         if (tag == "hide") { HidePanel(); return; }
         if (tag == "pause") { if (PauseToggled != null) PauseToggled(); return; }
         if (tag == "update") { if (UpdateClicked != null) UpdateClicked(); return; }
+        if (tag == "wardrobeTie") { if (WardrobePicked != null) WardrobePicked(1); return; }
+        if (tag == "wardrobeScarf") { if (WardrobePicked != null) WardrobePicked(2); return; }
+        if (tag == "wardrobeHat") { if (WardrobePicked != null) WardrobePicked(3); return; }
+        if (tag == "wardrobeClear") { if (WardrobePicked != null) WardrobePicked(0); return; }
         if (tag == "quit") { HidePanel(); if (QuitRequested != null) QuitRequested(); return; }
         if (tag == "tab")
         {

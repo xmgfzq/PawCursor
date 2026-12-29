@@ -46,6 +46,8 @@ partial class DesktopCat
             textCursor = input.textCursor,
             noPointer = input.noPointer,
             reduced = reducedMotion,
+            accessory = accessory,
+            hat = hat,
             caret = caret,
             scroll = input.scroll,
             volume = input.volume,

@@ -11,6 +11,8 @@ partial class DesktopCat
     bool pauseRegistered, reducedMotion, fullscreen, fullscreenAway, systemMenu;
     bool middleShortcut=true, studioShortcut=true, hideFullscreen, findSpace;
     int spot=Partner.Playful, distance, pauseKey=1;
+    int accessory; // 0 none, 1 argyle tie + ruffled collar, 2 red knit scarf
+    bool hat;
     Point pin = new Point(2474, 71);
     double checkScreenAt, inspectAt;
     RectangleF caret;

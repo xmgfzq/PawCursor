@@ -67,6 +67,51 @@ internal static class GuideChecks
         return p;
     }
 
+    static void IdleRest()
+    {
+        // Sitting must hold on all four sides of the pointer. Side-on, the
+        // projected rest gap is larger than the follow threshold; the old rise
+        // condition immediately stood the cat back up.
+        foreach (Vec offset in new[] { new Vec(-420, 0), new Vec(420, 0), new Vec(0, -260), new Vec(0, 260) })
+        {
+            var t = new Trial(Role(Partner.Playful, 1, 0), 1, 60);
+            Vec home = t.At(720, 430);
+            Vec far = home + offset;
+            t.Wait(home, .6);
+            for (int i = 1; i <= 54; i++) t.Step(home + offset * (i / 54.0));
+            int rises = 0, sitFrames = 0;
+            string last = t.Cat.state;
+            for (int i = 0; i < 4 * 60; i++)
+            {
+                t.Step(far);
+                string now = t.Cat.state;
+                if (now == "rise" && last != "rise") rises++;
+                if (now == "sit") sitFrames++;
+                last = now;
+            }
+            string where = offset.X + "," + offset.Y;
+            t.Assert(rises == 0, "idle rest at " + where + " bounced into rise " + rises + " times");
+            t.Assert(sitFrames >= 60, "idle rest at " + where + " never held a sit (" + sitFrames + " frames)");
+            t.Assert(t.Cat.state == "sit", "idle rest at " + where + " did not stay seated (" + t.Cat.state + ")");
+            if (offset.X == 0) continue;
+            // Moving the pointer away must still make the seated cat rise and follow.
+            Vec seat = t.Here, away = far + offset * .57;
+            bool rose = false;
+            for (int i = 1; i <= 60; i++)
+            {
+                t.Step(far + (away - far) * (i / 60.0));
+                if (t.Cat.state == "rise") rose = true;
+            }
+            for (int i = 0; i < 60; i++)
+            {
+                t.Step(away);
+                if (t.Cat.state == "rise") rose = true;
+            }
+            t.Assert(rose, "seated side rest did not rise when the pointer moved away");
+            t.Assert((t.Here - seat).Length > 80, "seated side rest did not follow the pointer");
+        }
+    }
+
     static void FlickAfterRest()
     {
         foreach (int hz in new[] { 30, 60, 120 })
@@ -371,6 +416,7 @@ internal static class GuideChecks
 
     public static void Verify()
     {
+        IdleRest();
         FlickAfterRest();
         Selection();
         PlayfulBehavior();

@@ -14,8 +14,8 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("PawCursor")]
 [assembly: System.Reflection.AssemblyProduct("PawCursor")]
-[assembly: System.Reflection.AssemblyVersion("1.7.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.7.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.8.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.8.0.0")]
 
 partial class DesktopCat : Form
 {
@@ -192,6 +192,8 @@ partial class DesktopCat : Form
             LaserTrail = laserTrail,
             ToyReaction = toyReaction,
             CustomCursorPath = customCursorPath,
+            Accessory = accessory,
+            Hat = hat,
             Paused = paused,
             Dpi = monitorDpi,
             Version = UpdateVersionText,
@@ -314,7 +316,7 @@ partial class DesktopCat : Form
                 outline ? 1 : 0, autoStart ? 1 : 0,
                 spot, pin.X, pin.Y, distance, pauseKey, middleShortcut ? 1 : 0,
                 reducedMotion ? 1 : 0, hideFullscreen ? 1 : 0, studioShortcut ? 1 : 0,
-                findSpace ? 1 : 0, 2);
+                findSpace ? 1 : 0, 2, accessory, hat ? 1 : 0);
             string body = String.IsNullOrEmpty(customCursorPath) ? line1 : line1 + Environment.NewLine + customCursorPath;
             File.WriteAllText(config, body);
         }
@@ -387,6 +389,13 @@ partial class DesktopCat : Form
                             hideFullscreen = values[18] != 0;
                             studioShortcut = values[19] != 0;
                             findSpace = values[20] != 0;
+                            // 1.8 wardrobe fields appended after the 22-field
+                            // schema; field 21 stays 2 so 1.7.x can read back
+                            // the companion fields and simply ignore these.
+                            if (values.Length >= 23 && values[22] >= 0 && values[22] <= 2)
+                                accessory = values[22];
+                            if (values.Length >= 24)
+                                hat = values[23] != 0;
                         }
                     }
                     if (source == config && lines.Length >= 2)
@@ -579,6 +588,15 @@ partial class DesktopCat : Form
             SyncStudio();
         };
         studio.UpdateClicked += delegate { OnUpdateClicked(); };
+        studio.WardrobePicked += delegate(int id)
+        {
+            if (id == 0) { accessory = 0; hat = false; }
+            else if (id == 1) accessory = accessory == 1 ? 0 : 1;
+            else if (id == 2) accessory = accessory == 2 ? 0 : 2;
+            else if (id == 3) hat = !hat;
+            SaveOptions();
+            SyncStudio();
+        };
         studio.QuitRequested += delegate
         {
             Close();
@@ -991,7 +1009,7 @@ partial class DesktopCat : Form
                 float[] testDpis = { 1f, 1.25f, 1.5f, 1.75f, 2f };
                 for (int id = 0; id < Locale.Count; id++)
                 {
-                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 4, id % 2 == 1))
+                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 5, id % 2 == 1))
                     {
                         if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
                             throw new InvalidDataException("StudioWindow render failed for locale " + id);
@@ -1014,7 +1032,7 @@ partial class DesktopCat : Form
                             Pin = new Point(-1440, 576), Distance = alt ? 2 : 0,
                             PauseKey = alt ? 2 : 1, MiddleShortcut = true, StudioShortcut = true,
                             ReducedMotion = alt, HideFullscreen = alt,
-                            Version = "1.7.0", UpdateState = alt ? 2 : 0, UpdateVersion = "1.7.1"
+                            Version = "1.8.0", UpdateState = alt ? 2 : 0, UpdateVersion = "1.8.1"
                         };
                         using (var snap = studio.Snapshot(st, 3, alt))
                         {
@@ -1024,6 +1042,42 @@ partial class DesktopCat : Form
                                 snap.Save(Path.Combine(studioOut, "interact-" + id + (alt ? "-alt" : "") + ".png"), ImageFormat.Png);
                         }
                     }
+                }
+                // Wardrobe tab: Huang Wuyi wearing tie+hat and scarf, plus the
+                // locked state when another coat is selected.
+                string[] wardrobeModes = { "-tie", "-scarf", "-scarfhat" };
+                for (int id = 0; id < Locale.Count; id++)
+                {
+                    for (int mode = 0; mode < 3; mode++)
+                    {
+                        bool scarf = mode >= 1;
+                        var st = new StudioWindow.State
+                        {
+                            Coat = 14, Size = 0, VolumeIndex = 2, Lang = id, CursorToy = 0,
+                            Yarn = true, HideFromCapture = true, Outline = true, AutoStart = true,
+                            LaserTrail = true, ToyReaction = true, Dpi = testDpis[id], Spot = Partner.Playful,
+                            Version = "1.8.0", Accessory = scarf ? 2 : 1, Hat = mode != 1
+                        };
+                        using (var snap = studio.Snapshot(st, 4, mode == 2))
+                        {
+                            if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
+                                throw new InvalidDataException("StudioWindow wardrobe render failed for locale " + id);
+                            if (studioOut != null)
+                                snap.Save(Path.Combine(studioOut, "wardrobe-" + id + wardrobeModes[mode] + ".png"), ImageFormat.Png);
+                        }
+                    }
+                }
+                using (var snap = studio.Snapshot(new StudioWindow.State
+                {
+                    Coat = 0, Size = 1, VolumeIndex = 2, Lang = 0, CursorToy = 0, Yarn = true,
+                    HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true,
+                    Dpi = 1f, Version = "1.8.0", Accessory = 2, Hat = true
+                }, 4, false))
+                {
+                    if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
+                        throw new InvalidDataException("StudioWindow wardrobe locked render failed");
+                    if (studioOut != null)
+                        snap.Save(Path.Combine(studioOut, "wardrobe-locked.png"), ImageFormat.Png);
                 }
                 // Settings page: all five locales at their DPI, with the startup
                 // toggle both off and on. Everything must fit the 732x520 logical

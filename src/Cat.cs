@@ -385,5 +385,6 @@ internal sealed partial class Cat : IDisposable
         Shadow(g);
         Paint(g);
         Accents(g);
+        if (coat == HuangWuyi && (p.accessory != 0 || p.hat)) DrawWardrobe(g);
     }
 }

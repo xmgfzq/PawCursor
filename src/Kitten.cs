@@ -11,6 +11,8 @@ internal struct FrameInput
 
     // Desktop-only hints. The Studio continues to exercise the full gestures.
     public bool dragging, precision, noPointer, reduced, menu;
+    public int accessory;
+    public bool hat;
     public System.Drawing.RectangleF caret;
     public bool guided, anchored, allowPet, leftHeld, smartGestures, fastPull, onStage, textCursor, playFollow, wheelHop, dragHop;
     public double gazeX, gazeY, pointerSpeed;
@@ -758,7 +760,10 @@ internal sealed partial class Kitten
         // Start a chase from planted paws. Bringing the hips up takes a few
         // frames; allowing Follow to accelerate through them drags a seated cat.
         bool lowRest=action=="sit"||action=="loading"||action=="idle";
-        if(!f.fastRest && manual=="" && visibleGap>=stepThreshold && !willHold && lowRest && body.hips.y<23)
+        // Do not pre-empt a sit blend merely because the pointer is at the normal
+        // rest distance: side-on, the screen-projected gap exceeds stepThreshold
+        // even while the hand is still. Only stand up if the target moved away.
+        if(!f.fastRest && manual=="" && moved && visibleGap>=stepThreshold && !willHold && lowRest && body.hips.y<23)
         {
             pause=0;
             path.pivoting=false;
@@ -848,6 +853,7 @@ internal sealed partial class Kitten
             runApproachTime=0;
         }
         if(f.fastRest)path.RestRadius=Pursuit.Radius;
+        else if(f.guided && !f.anchored)path.RestRadius=9;
         V pursuer=point;
         if(willHold)pursuer+=new V(0,0,7.5/Axes.Below);
         bool brake=shakes.Count>=2||action=="purr360";
@@ -1298,6 +1304,8 @@ internal sealed partial class Kitten
         }
 
         p.yaw+=path.yaw;
+        p.accessory=f.accessory;
+        p.hat=f.hat;
         pose=p;
 
         if(action=="spinFall"||action=="purr360"||action=="roll"||action=="pounce"||action=="pet"||action=="startle")state=action;

@@ -7,7 +7,9 @@ sealed class Locale
 
     public string TrayText;
     public string StudioTitle, StageTitle, HotkeyHint;
-    public string TabLook, TabCursor, TabActions, TabSettings, TabInteract;
+    public string TabLook, TabCursor, TabActions, TabSettings, TabInteract, TabWardrobe;
+    public string WardrobeSection, WardrobeNote, WardrobeOnlyHuang, WardrobeTie, WardrobeScarf, WardrobeHat;
+    public string WardrobeTieTip, WardrobeScarfTip, WardrobeHatTip, WardrobeCurrent, WardrobeNone, WardrobeClear, WardrobeHint;
     public string CompanionSection, ModePlay, ModeSmart, ModePark;
     public string ModePlayShort, ModeSmartShort, ModeParkShort;
     public string ModePlayTip, ModeSmartTip, ModeParkTip;
@@ -36,6 +38,7 @@ sealed class Locale
             TabActions = "动作预览",
             TabSettings = "音效设置",
             TabInteract = "互动设置",
+            TabWardrobe = "小衣橱",
             CompanionSection = "陪伴方式",
             ModePlay = "贴身互动", ModeSmart = "智能陪伴", ModePark = "靠边休息",
             ModePlayShort = "贴身", ModeSmartShort = "智能", ModeParkShort = "靠边",
@@ -59,6 +62,10 @@ sealed class Locale
             CaptureHideLabel = "截图 / 录屏隐藏",
             AutoStartLabel = "开机自动启动",
             AutoStartFailed = "无法更新开机启动项，请检查当前用户的启动权限后重试。",
+            WardrobeSection = "黄五一 · 小衣橱", WardrobeNote = "小领带与小围巾不能同时佩戴；圣诞帽可以自由搭配。", WardrobeOnlyHuang = "小衣橱目前只给黄五一使用；切回黄五一即可穿戴。",
+            WardrobeTie = "小领带", WardrobeScarf = "小围巾", WardrobeHat = "圣诞帽",
+            WardrobeTieTip = "红绿菱格领带 + 荷叶边小披肩", WardrobeScarfTip = "红色粗针织围巾 + 长尾", WardrobeHatTip = "红帽 + 白绒帽檐 + 白绒球",
+            WardrobeCurrent = "当前搭配", WardrobeNone = "未佩戴饰品", WardrobeClear = "全部取下", WardrobeHint = "点击卡片穿戴 / 取下；左侧舞台和桌面上的黄五一同步预览。",
             UpdateCheck = "检查更新", UpdateAvailable = "发现 v{0} · 更新", UpdateChecking = "正在检查…", UpdateDownloading = "正在下载 v{0}…", UpdateApplying = "正在重启更新…", UpdateLatest = "已是最新", UpdateCheckFailed = "检查更新失败", UpdateDownloadFailed = "更新失败", UpdateWriteFailed = "无法写入原程序位置，已从临时目录启动新版；请手动把 PawCursor.exe 复制回原目录。",
             OutlineLabel = "描边",
             LanguageSection = "界面语言",
@@ -101,6 +108,7 @@ sealed class Locale
             TabActions = "動作預覽",
             TabSettings = "音效設定",
             TabInteract = "互動設定",
+            TabWardrobe = "小衣櫥",
             CompanionSection = "陪伴方式",
             ModePlay = "貼身互動", ModeSmart = "智慧陪伴", ModePark = "靠邊休息",
             ModePlayShort = "貼身", ModeSmartShort = "智慧", ModeParkShort = "靠邊",
@@ -124,6 +132,10 @@ sealed class Locale
             CaptureHideLabel = "截圖 / 錄影隱藏",
             AutoStartLabel = "開機自動啟動",
             AutoStartFailed = "無法更新開機啟動項，請檢查目前使用者的啟動權限後重試。",
+            WardrobeSection = "黃五一 · 小衣櫥", WardrobeNote = "小領帶與小圍巾不能同時佩戴；聖誕帽可以自由搭配。", WardrobeOnlyHuang = "小衣櫥目前只給黃五一使用；切回黃五一即可穿戴。",
+            WardrobeTie = "小領帶", WardrobeScarf = "小圍巾", WardrobeHat = "聖誕帽",
+            WardrobeTieTip = "紅綠菱格領帶 + 荷葉邊小披肩", WardrobeScarfTip = "紅色粗針織圍巾 + 長尾", WardrobeHatTip = "紅帽 + 白絨帽簷 + 白絨球",
+            WardrobeCurrent = "目前搭配", WardrobeNone = "未佩戴飾品", WardrobeClear = "全部取下", WardrobeHint = "點擊卡片穿戴 / 取下；左側舞台與桌面上的黃五一同步預覽。",
             UpdateCheck = "檢查更新", UpdateAvailable = "發現 v{0} · 更新", UpdateChecking = "正在檢查…", UpdateDownloading = "正在下載 v{0}…", UpdateApplying = "正在重新啟動更新…", UpdateLatest = "已是最新", UpdateCheckFailed = "檢查更新失敗", UpdateDownloadFailed = "更新失敗", UpdateWriteFailed = "無法寫入原程式位置，已從暫存目錄啟動新版；請手動把 PawCursor.exe 複製回原目錄。",
             OutlineLabel = "描邊",
             LanguageSection = "介面語言",
@@ -166,6 +178,7 @@ sealed class Locale
             TabActions = "Actions",
             TabSettings = "Settings",
             TabInteract = "Interact",
+            TabWardrobe = "Wardrobe",
             CompanionSection = "Companion mode",
             ModePlay = "Playful", ModeSmart = "Smart", ModePark = "Rest in place",
             ModePlayShort = "Playful", ModeSmartShort = "Smart", ModeParkShort = "Rest",
@@ -189,6 +202,10 @@ sealed class Locale
             CaptureHideLabel = "Hide in captures",
             AutoStartLabel = "Launch at startup",
             AutoStartFailed = "Couldn't update the Windows startup entry. Check your startup permissions and try again.",
+            WardrobeSection = "Huang Wuyi · Wardrobe", WardrobeNote = "Tie and scarf can't be worn together; the Santa hat can pair with either.", WardrobeOnlyHuang = "This wardrobe is for Huang Wuyi only; switch back to Huang Wuyi to wear these.",
+            WardrobeTie = "Little tie", WardrobeScarf = "Little scarf", WardrobeHat = "Santa hat",
+            WardrobeTieTip = "Argyle tie & ruffled cape", WardrobeScarfTip = "Red knit scarf & long tail", WardrobeHatTip = "Red hat, white fur & pom",
+            WardrobeCurrent = "Current look", WardrobeNone = "No accessories", WardrobeClear = "Clear all", WardrobeHint = "Click a card to wear or remove it; the stage and desktop Huang Wuyi preview live.",
             UpdateCheck = "Check updates", UpdateAvailable = "v{0} available · Update", UpdateChecking = "Checking…", UpdateDownloading = "Downloading v{0}…", UpdateApplying = "Restarting to update…", UpdateLatest = "Up to date", UpdateCheckFailed = "Update check failed", UpdateDownloadFailed = "Update failed", UpdateWriteFailed = "Could not write the original program folder. The new version was started from the temporary folder; copy PawCursor.exe back manually.",
             OutlineLabel = "Outline",
             LanguageSection = "Interface Language",
@@ -231,6 +248,7 @@ sealed class Locale
             TabActions = "アクション",
             TabSettings = "設定",
             TabInteract = "ふれあい",
+            TabWardrobe = "衣装",
             CompanionSection = "モード",
             ModePlay = "いっしょに遊ぶ", ModeSmart = "おまかせ", ModePark = "指定位置で休む",
             ModePlayShort = "いっしょ", ModeSmartShort = "おまかせ", ModeParkShort = "休む",
@@ -254,6 +272,10 @@ sealed class Locale
             CaptureHideLabel = "スクショ・録画で隠す",
             AutoStartLabel = "起動時に自動起動",
             AutoStartFailed = "スタートアップ項目を更新できませんでした。権限を確認して再試行してください。",
+            WardrobeSection = "黄五一 · 衣装", WardrobeNote = "ネクタイとマフラーは同時に付けられません。サンタ帽は自由に組み合わせられます。", WardrobeOnlyHuang = "この衣装は黄五一専用です。黄五一に戻ると着けられます。",
+            WardrobeTie = "小さなネクタイ", WardrobeScarf = "小さなマフラー", WardrobeHat = "サンタ帽",
+            WardrobeTieTip = "アーガイル柄ネクタイ + フリルケープ", WardrobeScarfTip = "赤いニットマフラー + 長い房", WardrobeHatTip = "赤い帽子・白ファー・白ポンポン",
+            WardrobeCurrent = "現在のコーデ", WardrobeNone = "アクセサリーなし", WardrobeClear = "すべて外す", WardrobeHint = "カードを押して着脱。左のステージとデスクトップの黄五一にすぐ反映されます。",
             UpdateCheck = "更新確認", UpdateAvailable = "v{0} あり · 更新", UpdateChecking = "確認中…", UpdateDownloading = "v{0} をダウンロード中…", UpdateApplying = "再起動して更新中…", UpdateLatest = "最新です", UpdateCheckFailed = "更新確認に失敗", UpdateDownloadFailed = "更新失敗", UpdateWriteFailed = "元の場所に書き込めませんでした。一時フォルダーから新版を起動しました。PawCursor.exe を元のフォルダーへ手動でコピーしてください。",
             OutlineLabel = "アウトライン",
             LanguageSection = "表示言語",
@@ -296,6 +318,7 @@ sealed class Locale
             TabActions = "동작",
             TabSettings = "설정",
             TabInteract = "교감",
+            TabWardrobe = "옷장",
             CompanionSection = "동행 모드",
             ModePlay = "가까이 놀기", ModeSmart = "스마트", ModePark = "자리 고정",
             ModePlayShort = "가까이", ModeSmartShort = "스마트", ModeParkShort = "고정",
@@ -319,6 +342,10 @@ sealed class Locale
             CaptureHideLabel = "캡처 시 숨기기",
             AutoStartLabel = "Windows 시작 시 실행",
             AutoStartFailed = "Windows 시작 항목을 업데이트하지 못했습니다. 시작 권한을 확인한 뒤 다시 시도하세요.",
+            WardrobeSection = "황우이 · 옷장", WardrobeNote = "넥타이와 목도리는 함께 착용할 수 없고, 산타 모자는 자유롭게 함께 쓸 수 있어요.", WardrobeOnlyHuang = "이 옷장은 황우이 전용입니다. 황우이로 돌아오면 착용할 수 있어요.",
+            WardrobeTie = "작은 넥타이", WardrobeScarf = "작은 목도리", WardrobeHat = "산타 모자",
+            WardrobeTieTip = "아가일 넥타이 + 프릴 케이프", WardrobeScarfTip = "빨간 니트 목도리 + 긴 꼬리", WardrobeHatTip = "빨간 모자 + 흰 털 + 흰 방울",
+            WardrobeCurrent = "현재 조합", WardrobeNone = "액세서리 없음", WardrobeClear = "모두 벗기", WardrobeHint = "카드를 눌러 착용/해제하세요. 왼쪽 무대와 바탕화면의 황우이에 바로 반영됩니다.",
             UpdateCheck = "업데이트 확인", UpdateAvailable = "v{0} 있음 · 업데이트", UpdateChecking = "확인 중…", UpdateDownloading = "v{0} 다운로드 중…", UpdateApplying = "다시 시작하여 업데이트…", UpdateLatest = "최신 버전", UpdateCheckFailed = "업데이트 확인 실패", UpdateDownloadFailed = "업데이트 실패", UpdateWriteFailed = "원래 위치에 쓸 수 없습니다. 임시 폴더에서 새 버전을 실행했습니다. PawCursor.exe를 원래 폴더로 직접 복사해 주세요.",
             OutlineLabel = "외곽선",
             LanguageSection = "인터페이스 언어",
@@ -397,7 +424,7 @@ sealed class Locale
             String.IsNullOrEmpty(loc.UpdateChecking) || String.IsNullOrEmpty(loc.UpdateDownloading) ||
             String.IsNullOrEmpty(loc.UpdateApplying) || String.IsNullOrEmpty(loc.UpdateLatest) ||
             String.IsNullOrEmpty(loc.UpdateCheckFailed) || String.IsNullOrEmpty(loc.UpdateDownloadFailed) ||
-            String.IsNullOrEmpty(loc.UpdateWriteFailed))
+            String.IsNullOrEmpty(loc.UpdateWriteFailed) || String.IsNullOrEmpty(loc.TabWardrobe) || String.IsNullOrEmpty(loc.WardrobeSection) || String.IsNullOrEmpty(loc.WardrobeNote) || String.IsNullOrEmpty(loc.WardrobeOnlyHuang) || String.IsNullOrEmpty(loc.WardrobeTie) || String.IsNullOrEmpty(loc.WardrobeScarf) || String.IsNullOrEmpty(loc.WardrobeHat) || String.IsNullOrEmpty(loc.WardrobeTieTip) || String.IsNullOrEmpty(loc.WardrobeScarfTip) || String.IsNullOrEmpty(loc.WardrobeHatTip) || String.IsNullOrEmpty(loc.WardrobeCurrent) || String.IsNullOrEmpty(loc.WardrobeNone) || String.IsNullOrEmpty(loc.WardrobeClear) || String.IsNullOrEmpty(loc.WardrobeHint))
                 throw new InvalidOperationException("Auto-start label missing for locale " + i);
             if (loc.MoreActions == null || loc.MoreActions.Length != 6 || loc.BaseActions == null || loc.BaseActions.Length != 3 ||
                 loc.ActionHints == null || loc.ActionHints.Length != 21 || String.IsNullOrEmpty(loc.ActionFootnote))

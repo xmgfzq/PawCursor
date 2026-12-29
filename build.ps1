@@ -22,7 +22,8 @@ try {
         Write-Output 'PASS: 872 frames / 15 coats / 16 actions / 3 timed paw hits / 11 cues'
         Write-Output 'PASS: live motion at 30, 60 and 120 Hz / short and long chases, turns, wake-up, busy cursor, 21 Studio actions, triple swat, gesture switching, pet, 17-click burst, roll and paw placement'
         Write-Output 'PASS: 2.2 guide / Smart drag-follow / Playful hop-drag / two-roll hop wheel / circle follow / close 3-lap orbit / release click / fixed pins / smart office / reduce motion'
-        Write-Output 'PASS: quiet update parser / Windows-asset filtering / version ordering / SHA-256 rejection'
+        Write-Output 'PASS: quiet update parser / Windows-asset filtering / version ordering / SHA-256 rejection / four-way idle rest'
+        Write-Output 'PASS: Huang Wuyi wardrobe (tie+hat / scarf / scarf+hat / locked non-Huang snapshots) and 5-tab 732x520 UI'
     }
     Get-FileHash "$out\PawCursor.exe"
 } finally {
