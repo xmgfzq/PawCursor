@@ -149,6 +149,7 @@ internal sealed partial class Cat
                         if (old != 0 && zBase + rZ <= *dp) continue;
                         float z = zBase + (float)Math.Sqrt(inside * zz);
                         if (old != 0 && z <= *dp) continue;
+                        if (part == Hood && HoodOpening(dx, dy, z - cz)) continue;
                         *bp = bPart;
                         *dp = z;
                     }
@@ -460,16 +461,16 @@ internal sealed partial class Cat
                 }
             }
         }
-        bool hasWardrobe = coat == HuangWuyi && (p.accessory != 0 || p.hat);
+
         bool hasAccents = p.slapL > .02 || p.slapR > .02 || p.spinner > .02 || p.snooze > .02 ||
-            p.hearts > .02 || p.stars > .02 || p.call > .02 || yarnRadius >= 3 || hasWardrobe;
+            p.hearts > .02 || p.stars > .02 || p.call > .02 || yarnRadius >= 3;
         if (hasAccents)
         {
             g.ResetTransform();
             g.TranslateTransform(drawX, drawY);
             g.ScaleTransform(unit, unit);
             Accents(g);
-            if (hasWardrobe) DrawWardrobe(g);
+
         }
     }
 
@@ -558,7 +559,7 @@ internal sealed partial class Cat
     static double CreaseWeightFast(byte i, byte j, float dz)
     {
         if (i == Ruff || j == Ruff) return 0;
-        if (j == 0 || i == j || j == Ear || i == Ear || (i >= Tail && j >= Tail)) return 0;
+        if (j == 0 || i == j || j == Ear || i == Ear || (i >= Tail && i < Hood && j >= Tail && j < Hood)) return 0;
         if (i >= Leg && i < Tail && j >= Leg && j < Tail && ((i - Leg) & 3) == ((j - Leg) & 3)) return 0;
         if (i == Yarn || j == Yarn) return Ease.Ramp(dz, 1.8, 4.6) * .88;
         if (i >= Leg && i < Tip && j == Trunk) return Ease.Ramp(dz, 11.5, 16.5) * .62;

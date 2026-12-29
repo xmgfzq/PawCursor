@@ -350,6 +350,7 @@ internal sealed partial class Cat
             int ruffColor=coat==HuangWuyi?fur:TrunkCoat(qx,qy,qz);
             return Velvet(ruffColor,shade);
         }
+        if(id>=Hood)return ClothColor(new V(qx,qy,qz),id,shade);
         if(id>=Tail)return Velvet(tailBase[id-Tail],shade);
         if(id==Skull)
         {

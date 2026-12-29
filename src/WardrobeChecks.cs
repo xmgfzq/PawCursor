@@ -96,6 +96,7 @@ internal static class WardrobeChecks
         var names = new[] { "hat", "tie", "scarf", "tie+hat", "scarf+hat" };
         using (var cat = new Cat(1))
         {
+            cat.CheckWardrobeDepth();
             // Non-Huang Wuyi cats must remain completely unaffected.
             Posture plain = Moves.Idle(.32);
             plain.accessory = 0; plain.hat = false;
@@ -243,6 +244,25 @@ internal static class WardrobeChecks
     public static void Export(string dir)
     {
         Directory.CreateDirectory(dir);
+        using (var sheet = new Bitmap(900, 470))
+        using (var canvas = Graphics.FromImage(sheet))
+        using (var model = new Cat(2))
+        {
+            canvas.Clear(Color.FromArgb(248, 244, 238));
+            for (int i = 0; i < 3; i++)
+            {
+                var pose = Moves.Idle(.32);
+                pose.accessory = i == 2 ? 0 : i + 1;
+                pose.hat = i == 2;
+                using (var frame = DirectFrame(model, 14, pose, 480, 2.25f))
+                    canvas.DrawImageUnscaled(frame, 300 * i - 90, -86);
+                var icon = new RectangleF(300 * i + 72, 324, 156, 130);
+                if (i == 0) WardrobeArt.DrawTieIcon(canvas, icon);
+                else if (i == 1) WardrobeArt.DrawScarfIcon(canvas, icon);
+                else WardrobeArt.DrawHatIcon(canvas, icon);
+            }
+            sheet.Save(Path.Combine(dir, "fitting.png"), ImageFormat.Png);
+        }
         int[] yaws = { 0, 45, 90, 135, 180, 225, 270, 315 };
         string[] turns = { "front 0", "front-right 45", "right 90", "back-right 135", "back 180", "back-left 225", "left 270", "front-left 315" };
         string[] none = new string[1];
@@ -309,6 +329,50 @@ internal static class WardrobeChecks
             dg.InterpolationMode = InterpolationMode.HighQualityBicubic;
             dg.DrawImage(frame, new RectangleF(0, 0, 480, 440), new RectangleF(0, 20, 480, 440), GraphicsUnit.Pixel);
             doc.Save(Path.Combine(dir, "desktop-front.png"), ImageFormat.Png);
+        }
+    }
+}
+
+internal sealed partial class Cat
+{
+    // Inspect the same depth samples used by Studio and the desktop before
+    // antialiasing. The tail in this pose crosses the centre of the red hood.
+    internal void CheckWardrobeDepth()
+    {
+        coat = HuangWuyi;
+        p = Moves.Idle(.32);
+        p.yaw = Math.PI;
+        p.hat = true;
+        p.accessory = 1;
+        Clear();
+        Solve();
+        Build();
+        int overlap = 0;
+        for (int i = 0; i < Segments; i++)
+        {
+            V q = tail[i];
+            if (Math.Abs(q.x-head.x) > 14 || Math.Abs(q.y-head.y) > 15 || q.z <= head.z+22) continue;
+            int index = (int)((q.y+Y0)*samples)*w + (int)((q.x+X0)*samples);
+            if (parts[index] < Tail || parts[index] >= Hood)
+                throw new InvalidDataException("Rear tail hidden behind hood");
+            overlap++;
+        }
+        if (overlap == 0) throw new InvalidDataException("Missing rear tail overlap fixture");
+        // Build() alone does not mark the dirty rectangle for the next Clear.
+        dirtyX0 = xMin; dirtyX1 = xMax; dirtyY0 = yMin; dirtyY1 = yMax;
+        for (int item = 1; item <= 2; item++)
+        for (int frame = 0; frame <= 108; frame++)
+        {
+            p = Moves.Stumble(frame / 108.0);
+            p.hat = true;
+            p.accessory = item;
+            Clear();
+            Solve();
+            Build();
+            for (int i = 1; i <= Links; i++)
+                if (!((clothPath[i]-clothPath[i-1]).Length <= ((item == 1 ? TieLength : ScarfLength) + .01)/Links))
+                    throw new InvalidDataException("Detached clothing during fall at " + frame);
+            dirtyX0 = xMin; dirtyX1 = xMax; dirtyY0 = yMin; dirtyY1 = yMax;
         }
     }
 }

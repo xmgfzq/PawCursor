@@ -98,13 +98,19 @@ internal static class MotionChecks
             var cat = new Kitten();
             bool seen = false, woke = false;
             int hits = 0;
+            double peakSwing = 0;
             for (int i = -start; i < (demo == "sleep" ? 8 : 4) * hz; i++)
             {
                 cat.Step(new FrameInput {
                     time = 3 + (double)i / hz, dt = 1.0 / hz, reset = i == -start,
+                    accessory = start == hz / 2 ? 1 : 2, hat = true,
                     width = 240, height = 240, unit = 1.16, x = 124, y = 158, demo = i == 0 ? demo : ""
                 });
                 if (i < 0) continue;
+                double swing = cat.pose.cloth.Length;
+                Require(cat.pose.drape.End.Length < 4.25, hz, demo + " cloth constraint diverged");
+                Require(swing < 16, hz, demo + " unstable wardrobe motion");
+                peakSwing = Math.Max(peakSwing, swing);
                 if (cat.hit != 0) hits = 10 * hits + cat.hit;
                 seen |= cat.state == demo;
                 woke |= cat.state == "wake";
@@ -115,6 +121,8 @@ internal static class MotionChecks
                 if (seen && cat.state != demo && (demo != "sleep" || (woke && cat.state != "wake"))) break;
             }
             Require(demo == "swats3" ? hits == 123 : seen, hz, demo + " did not play");
+            if (demo == "purr360" || demo == "spinFall")
+                Require(peakSwing > .5, hz, demo + " wardrobe stayed rigid");
             if (demo == "sleep") Require(woke, hz, "preview skipped waking up");
         }
 

@@ -1,4 +1,4 @@
-> **Windows 1.8.0 本地测试版（未发布 GitHub，等用户确认）**：小衣橱不做独立页签，Studio 保持 4 个页签；选中黄五一后，舞台下方在「洗脸 / 踩奶 / 三连拍」旁多一个「小衣橱」按钮，点击高亮并在右侧打开饰品抽屉，可给黄五一穿戴小领带（森林绿灯芯绒披肩 + 红绿菱格领带 + 红绒球）/ 小围巾（酒红针织绕颈圈 + 加宽方尾 + 大绒球）/ 圣诞帽（完整包耳的一体红针织尖帽兜 + 加厚白绒框口 + 白绒球）；领带与围巾不能同时戴，圣诞帽可自由搭配；并修复左右朝向待机时坐下又立刻站起的循环。本轮只调整饰品、卡片和按钮位置，猫本体未改。当前仅本机测试，未推送/未发布；GitHub 最新 Release 仍是 v1.7.0。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.8.0 节。
+> **Windows 1.8.0 正式版（v1.8.0-huangwuyi）**：小衣橱不做独立页签，Studio 保持 4 个页签；选中黄五一后，舞台下方在「洗脸 / 踩奶 / 三连拍」旁多一个「小衣橱」按钮，点击高亮并在右侧打开饰品抽屉，可给黄五一穿戴小领带（森林绿灯芯绒披肩 + 红绿菱格领带 + 红绒球）/ 小围巾（酒红针织绕颈圈 + 加宽方尾 + 大绒球）/ 圣诞帽（完整包耳的一体红针织尖帽兜 + 加厚白绒框口 + 白绒球）；领带与围巾不能同时戴，圣诞帽可自由搭配；并修复左右朝向待机时坐下又立刻站起的循环。发布默认值：全新安装为黄五一（小体型）、不戴饰品、贴身互动、35% 音量，其余互动设置与作者当前配置一致。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.8.0 节。[⬇️ 下载 v1.8.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.8.0-huangwuyi)。
 
 > **Windows 1.7.0 正式版（v1.7.0-huangwuyi）**：在 1.5.4 定制版基础上加入 2.2 的互动陪伴（智能陪伴 / 贴身互动 / 靠边休息、跟随距离、拖选侧跳推毛线、松手拍爪、飞扑/贴近三圈转晕、F2/3 秒取点、减少动作、全屏自动收起、暂停快捷键）；隐藏光标与全屏自动收起都改为跑出/跑回过渡；“互动”和“音效设置”合并为 4 个页签之一，控制台保持 732×520，设置页按使用目的重排为一张面板三个分区（陪伴方式 / 行为与隐私 / 声音与界面）；贴身模式拖选会腾空跳到拖动方向垂直的一侧平行推毛线（靠边自动换边、无站立前后摇）、短距离即跟、绕圈会跟、连续滚轮保持滚动状态并周期腾空跳跃；新增**安静更新**：打开控制台时静默检查一次，标题栏只显示一行低对比灰色小字（无红点/角标/弹窗/系统通知），点击即可下载、校验 SHA-256 并自动重启更新。保留 21 动作图鉴、描边、截图隐身、开机自启与 15 种花色（含黄五一、德文×2）。**发布默认值**与作者日常配置一致，仅音量固定为 35%：全新安装默认黄五一小号、贴身互动、35% 音量、描边开、截图隐身开、开机自启开。详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.6 节。 [⬇️ 下载 v1.7.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.7.0-huangwuyi)
 
@@ -15,7 +15,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Release](https://img.shields.io/badge/Release-v1.7.0%20%E9%BB%84%E4%BA%94%E4%B8%80-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.8.0%20%E9%BB%84%E4%BA%94%E4%B8%80-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -23,7 +23,7 @@
 
 <br/>
 
-**[⬇️ 直接下载 PawCursor.exe（黄五一，v1.7.0）](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 下载压缩包](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ 直接下载 PawCursor.exe（黄五一，v1.8.0）](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 下载压缩包](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 历史版本](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 反馈建议](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 
@@ -87,6 +87,18 @@ PawCursor 的灵感来自 Bitan 创作的 **Cat Cursor**。第一次看到那只
 | 🏃 **液体猫动力学** | 连续 Walk → Trot → Gallop 步态混合、**“头先转 → 肩带转 → 腰跟上 → 尾甩舵”**波浪掉头、高速骤停前爪微刹、自然浮动停步距 |
 | 🙈 **录屏截图自动隐身** | 基于 Windows 原生 `WDA_EXCLUDEFROMCAPTURE`，默认截图、录屏、会议投屏中自动隐身（本机桌面照常显示），Studio 内一键开关 |
 | 🌐 **内置 5 国语言** | 原生支持 **简体中文、繁體中文、English、日本語、한국어**，自动匹配系统语言并在面板内即时切换 |
+
+---
+
+## 🧥 1.8 新增：黄五一小衣橱 + Studio 卡片更新
+
+- 选中黄五一后，舞台下方新增「小衣橱」按钮；点击后右侧展开小领带 / 小围巾 / 圣诞帽三张紧凑卡片，当前搭配与「全部取下」同步显示。
+- 小领带与小围巾互斥，圣诞帽可单独或叠戴；切换页签或再次点击「小衣橱」即收起，其它花色不显示入口。
+- 三张卡片与「外观花色」的卡片同宽同高，图标在左、文字在右；去掉抽屉大底框后，标题、卡片和当前搭配直接落在右侧底色上。
+- 小领带卡片使用当前模型绘制图标，小围巾卡片使用参考图透明抠图，圣诞帽卡片使用当前矢量图标。
+- 本版同时修复左右朝向待机时的坐立循环；详见 [LOCAL_CHANGES.md](LOCAL_CHANGES.md) 的 1.8.0 节。
+
+<img src="docs/local-studio-wardrobe.png" alt="黄五一的小衣橱：紧凑饰品卡片、当前搭配与当前图标" width="732"/>
 
 ---
 

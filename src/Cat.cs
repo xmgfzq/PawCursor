@@ -246,7 +246,13 @@ internal sealed partial class Cat : IDisposable
         {
             double t=i/14.0;
             double r=Ease.Mix(Ease.Mix(ha,waist,t),Ease.Mix(waist,shoulder,t),t);
-            Round(V.Quad(hips,ctrl,chest,t),r,Trunk);
+            V joint=V.Quad(hips,ctrl,chest,t);
+            if (i>=9 && coat==HuangWuyi && p.accessory!=0)
+            {
+                backSpine[i-9]=joint;
+                backRadius[i-9]=r;
+            }
+            Round(joint,r,Trunk);
         }
         V neck=V.Mix(chest,head,.42)+body.Transform(forward)*3;
         for(int i=1;i<9;i++)
@@ -363,7 +369,7 @@ internal sealed partial class Cat : IDisposable
         }
         V skull=Posture.SkullRadii*headSize;
         Oval(head,face,skull.x,skull.y,skull.z,Skull);
-        Ears(-1);Ears(1);
+        if (coat != HuangWuyi || !p.hat) { Ears(-1); Ears(1); }
         yarnRadius=0;
         if(p.stretch>.06)
         {
@@ -372,6 +378,11 @@ internal sealed partial class Cat : IDisposable
             double floorLift=yarnRadius-yarnPos.Dot(Axes.Camera.up)+p.offset.y;
             if(floorLift>0)yarnPos+=Axes.Camera.up*floorLift;
             Ball(yarnPos,(float)yarnRadius,Yarn);
+        }
+        if (coat == HuangWuyi)
+        {
+            if (p.accessory != 0) BuildNeckwear();
+            if (p.hat) BuildHood();
         }
     }
     public void Draw(Graphics g,int id,Posture pose,double clock,bool outline=true)
@@ -385,6 +396,6 @@ internal sealed partial class Cat : IDisposable
         Shadow(g);
         Paint(g);
         Accents(g);
-        if (coat == HuangWuyi && (p.accessory != 0 || p.hat)) DrawWardrobe(g);
+
     }
 }

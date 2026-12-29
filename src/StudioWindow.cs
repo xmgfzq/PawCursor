@@ -724,32 +724,36 @@ sealed class StudioWindow : Form
             {
                 // Wardrobe drawer, opened by the highlighted button under the
                 // stage. It is not a tab; closing it returns to the active tab.
-                float ax = rx + 16, aw = rw - 32;
-                var panel = new RectangleF(rx, contentY - 2, rw, 386);
-                FillRound(g, panel, 14f, card, border, 1.05f);
-                g.DrawString(loc.WardrobeSection, secFont, mutedB, new RectangleF(ax, 132, aw, 20), fmtL);
-                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
-                    g.DrawString(loc.WardrobeNote, hintFont, mutedB, new RectangleF(ax, 154, aw, 30), wrap);
+                // Its three cards use the same width, height, radius and gap as
+                // the Coat grid, sit directly on the pane (no outer box), and
+                // keep each illustration tucked in on the left.
+                float cardGap = 9f, cardH = 43f;
+                float cw = (rw - cardGap * 2f) / 3f;
+                float cardY = contentY + 26f;
+                float summaryY = cardY + cardH + 14f;
+                g.DrawString(loc.WardrobeSection, secFont, mutedB, new RectangleF(rx, contentY, rw, 20f), fmtL);
 
-                float cw = (aw - 16f) / 3f;
-                for (int i = 0; i < 3; i++)
+                using (var cardFont = new Font("Microsoft YaHei UI", 11.8f, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (var tightFont = new Font("Microsoft YaHei UI", 10.4f, FontStyle.Bold, GraphicsUnit.Pixel))
                 {
-                    bool selected = i == 0 ? current.Accessory == 1 : i == 1 ? current.Accessory == 2 : current.Hat;
-                    string tag = i == 0 ? "wardrobeTie" : i == 1 ? "wardrobeScarf" : "wardrobeHat";
-                    string title = i == 0 ? loc.WardrobeTie : i == 1 ? loc.WardrobeScarf : loc.WardrobeHat;
-                    string tip = i == 0 ? loc.WardrobeTieTip : i == 1 ? loc.WardrobeScarfTip : loc.WardrobeHatTip;
-                    var cr = new RectangleF(ax + i * (cw + 8), 190, cw, 156);
-                    bool hov = IsHover(tag, 0);
-                    FillRound(g, cr, 12f, selected ? accentSoft : hov ? cardHover : stagePane, selected ? accent : hov ? accent : border, selected ? 1.55f : 1f);
-                    var iconR = new RectangleF(cr.X + 10, cr.Y + 8, cr.Width - 20, 74);
-                    if (i == 0) WardrobeArt.DrawTieIcon(g, iconR);
-                    else if (i == 1) WardrobeArt.DrawScarfIcon(g, iconR);
-                    else WardrobeArt.DrawHatIcon(g, iconR);
-                    using (var tb = new SolidBrush(ink))
-                        g.DrawString(title, noteFont, tb, new RectangleF(cr.X + 5, cr.Y + 86, cr.Width - 10, 20), fmtC);
-                    using (var wrap = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
-                        g.DrawString(tip, hintFont, mutedB, new RectangleF(cr.X + 8, cr.Y + 108, cr.Width - 16, 42), wrap);
-                    if (recordZones) AddZone(cr, tag, 0);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        bool selected = i == 0 ? current.Accessory == 1 : i == 1 ? current.Accessory == 2 : current.Hat;
+                        string tag = i == 0 ? "wardrobeTie" : i == 1 ? "wardrobeScarf" : "wardrobeHat";
+                        string title = i == 0 ? loc.WardrobeTie : i == 1 ? loc.WardrobeScarf : loc.WardrobeHat;
+                        var cr = new RectangleF(rx + i * (cw + cardGap), cardY, cw, cardH);
+                        bool hov = IsHover(tag, 0);
+                        FillRound(g, cr, 12f, selected ? accentSoft : hov ? cardHover : card, selected ? accent : hov ? accent : border, selected ? 1.8f : 1.05f);
+                        var iconR = new RectangleF(cr.X + 4f, cr.Y + 5f, 34f, 33f);
+                        if (i == 0) WardrobeArt.DrawTieIcon(g, iconR);
+                        else if (i == 1) WardrobeArt.DrawScarfIcon(g, iconR);
+                        else WardrobeArt.DrawHatIcon(g, iconR);
+                        float labelW = cr.Width - 43f;
+                        bool tight = g.MeasureString(title, cardFont, 10000, StringFormat.GenericTypographic).Width > labelW - 6f;
+                        using (var tb = new SolidBrush(selected ? (darkMode ? Color.White : Color.FromArgb(148, 66, 18)) : ink))
+                            g.DrawString(title, tight ? tightFont : cardFont, tb, new RectangleF(cr.X + 39f, cr.Y, labelW, cardH), fmtL);
+                        if (recordZones) AddZone(cr, tag, 0);
+                    }
                 }
 
                 // Current combination + clear-all.
@@ -760,18 +764,14 @@ sealed class StudioWindow : Form
                 else if (current.Accessory == 2) parts[n++] = loc.WardrobeScarf;
                 string summary = loc.WardrobeCurrent + "：" + (n == 0 ? loc.WardrobeNone : String.Join(" + ", parts, 0, n));
                 using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
-                    g.DrawString(summary, noteFont, inkB, new RectangleF(ax, 356, aw - 96, 28), wrap);
+                    g.DrawString(summary, noteFont, inkB, new RectangleF(rx, summaryY, rw - 96f, 32f), wrap);
                 bool hasAny = current.Hat || current.Accessory != 0;
-                var clearR = new RectangleF(ax + aw - 86, 356, 86, 28);
+                var clearR = new RectangleF(rx + rw - 86f, summaryY, 86f, 32f);
                 bool clearHov = hasAny && IsHover("wardrobeClear", 0);
                 FillRound(g, clearR, 9f, clearHov ? cardHover : stagePane, clearHov ? accent : border, 1f);
                 using (var cb = new SolidBrush(hasAny ? ink : muted))
                     g.DrawString(loc.WardrobeClear, hintFont, cb, clearR, fmtC);
                 if (recordZones && hasAny) AddZone(clearR, "wardrobeClear", 0);
-
-                using (var rule = new Pen(border, 1f)) g.DrawLine(rule, ax, 396, rx + rw - 16, 396);
-                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
-                    g.DrawString(loc.WardrobeHint, hintFont, mutedB, new RectangleF(ax, 410, aw, 46), wrap);
             }
             else if (activeTab == 0)
             {

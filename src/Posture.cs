@@ -87,6 +87,8 @@ internal struct Posture
     // Huang Wuyi wardrobe: 0 none, 1 argyle tie + corduroy cape, 2 wine knit scarf.
     public int accessory;
     public bool hat;
+    public Drape drape;
+    public V cloth; // pendant angle (degrees), lift, pom displacement
     public V Foot(int i) { return i==0?fl:i==1?fr:i==2?bl:br; }
     public double Curl(int i) { return i==0?curlFL:i==1?curlFR:i==2?curlBL:curlBR; }
     public void Put(int i,V point)

@@ -1306,6 +1306,7 @@ internal sealed partial class Kitten
         p.yaw+=path.yaw;
         p.accessory=f.accessory;
         p.hat=f.hat;
+        StepCloth(ref p,dt,f.reset || f.reduced);
         pose=p;
 
         if(action=="spinFall"||action=="purr360"||action=="roll"||action=="pounce"||action=="pet"||action=="startle")state=action;

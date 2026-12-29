@@ -1,3 +1,5 @@
+> **Windows 1.8.0 release (v1.8.0-huangwuyi)**: Adds Huang Wuyi's wardrobe (small tie / scarf / Santa hat; tie and scarf are mutually exclusive, the hat can be worn alone or stacked), opened from a "Wardrobe" button under the stage with compact accessory cards. Also includes the wardrobe model and Studio polish, plus the idle-rest fix. **Fresh-install defaults**: Huang Wuyi (small), no accessories, Playful mode, 35% volume; all other interaction settings match the author's current configuration (capture hiding, auto-start and outline on; UI language follows the system). [⬇️ Download v1.8.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.8.0-huangwuyi)
+
 > **Windows 1.7.0 release (v1.7.0-huangwuyi)**: builds on the 1.5.4 custom edition with the 2.2 companion features (Smart / Playful / Rest modes, follow distance, side-hop yarn drag, release-to-swat, pounce and close 3-lap orbit, F2 / 3-second pinning, calm mode, full-screen auto-hide, pause hotkey). Hidden-pointer and full-screen auto-hide both use an animated run-out/run-in. "Interact" and "Sound settings" are merged into one of 4 tabs; Studio stays at **732×520** with a purpose-based settings panel (Companion / Behavior & privacy / Sound & interface). Playful text-drag makes a real airborne hop perpendicular to the drag direction (auto-picks the side away from a screen edge) and pushes the yarn ball in parallel; continuous scrolling keeps the roll pose and overlays a real hop every couple of turns. Quiet updates: opening Studio silently checks GitHub once (24h cache) and shows only a low-contrast grey line in the title bar (no red dot, badge, popup or system notification); clicking it downloads, verifies SHA-256 and restarts into the new version. All 21 action cards, outline toggle, capture hiding, auto-start and 15 coats (including Huang Wuyi and both Devons) remain. **Release defaults match the author's daily setup, with volume fixed at 35%**: fresh installs start on Huang Wuyi (small), Playful, 35% volume, outline on, capture hiding on and launch-at-startup on. See [LOCAL_CHANGES.md](LOCAL_CHANGES.md) §1.6. [⬇️ Download v1.7.0-huangwuyi](https://github.com/xmgfzq/PawCursor/releases/tag/v1.7.0-huangwuyi)
 
 > **Huang Wuyi for macOS / Linux (based on 2.2)**: a [macOS Universal DMG](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi) and a [Linux / Ubuntu 26.04 build](https://github.com/xmgfzq/PawCursor/releases/tag/v2.2.0-huangwuyi-linux) are available; both start on Huang Wuyi (small) and use the 2.2 UI/actions. See [macOS install notes](https://github.com/xmgfzq/PawCursor/blob/feature/macos/macos/README.md) and [Linux install notes](https://github.com/xmgfzq/PawCursor/blob/feature/linux/linux/README.md).
@@ -13,7 +15,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 [简体中文](README.md) · **English**
 
-[![Release](https://img.shields.io/badge/Release-v1.7.0%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v1.8.0%20Huang%20Wuyi-E87A2E?style=for-the-badge)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D6?style=for-the-badge&logo=windows)](https://github.com/xmgfzq/PawCursor/releases/latest)
 [![Runtime](https://img.shields.io/badge/Pure%20C%23-Zero%20Deps-512BD4?style=for-the-badge)](src/)
 [![Languages](https://img.shields.io/badge/i18n-5%20Languages-2EA043?style=for-the-badge)](src/Locale.cs)
@@ -21,7 +23,7 @@ Offline Single-File · Zero Dependencies · Transparent Click-Through · Auto-Hi
 
 <br/>
 
-**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.7.0)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
+**[⬇️ Download PawCursor.exe directly (Huang Wuyi, v1.8.0)](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor.exe)** &nbsp;·&nbsp; [📦 Download ZIP](https://github.com/xmgfzq/PawCursor/releases/latest/download/PawCursor-win-x64.zip) &nbsp;·&nbsp; [📦 Releases](https://github.com/xmgfzq/PawCursor/releases) &nbsp;·&nbsp; [🐞 Issues & Ideas](https://github.com/xmgfzq/PawCursor/issues)
 
 <br/>
 

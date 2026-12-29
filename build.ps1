@@ -9,7 +9,11 @@ try {
     $out = 'bin'
     New-Item -ItemType Directory -Path $out -Force | Out-Null
     $sources = @('src\*.cs','src\Pocket\*.cs')
-    $resources = Get-ChildItem -Path .\sounds\*.wav -File | Sort-Object Name | ForEach-Object {
+    $resources = @()
+    $resources += Get-ChildItem -Path .\sounds\*.wav -File | Sort-Object Name | ForEach-Object {
+        "/resource:$($_.FullName),$($_.Name)"
+    }
+    $resources += Get-ChildItem -Path .\art\*.png -File | Sort-Object Name | ForEach-Object {
         "/resource:$($_.FullName),$($_.Name)"
     }
     & $compiler /nologo /unsafe /codepage:65001 /optimize+ /platform:x64 /target:winexe /win32icon:src\cat.ico "/out:$out\PawCursor.exe" @resources @sources
