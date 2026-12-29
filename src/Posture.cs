@@ -84,7 +84,7 @@ internal struct Posture
     public double open,gazeX,gazeY,happy,dizzy,mouth;
     public double snooze,hearts,stars,slapL,slapR,call,spinner,phase;
     public double smile,blush,spark,stretch,tiltTip,pupil;
-    // Huang Wuyi wardrobe: 0 none, 1 argyle tie + ruffled collar, 2 red knit scarf.
+    // Huang Wuyi wardrobe: 0 none, 1 argyle tie + corduroy cape, 2 wine knit scarf.
     public int accessory;
     public bool hat;
     public V Foot(int i) { return i==0?fl:i==1?fr:i==2?bl:br; }

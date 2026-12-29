@@ -1004,8 +1004,9 @@ sealed class StudioWindow : Form
             }
             else if (activeTab == 4)
             {
-                // Tab 4: Huang Wuyi's little wardrobe. Tie + ruffled cape and the
-                // red knit scarf are mutually exclusive; the Santa hat is free.
+                // Tab 4: Huang Wuyi's little wardrobe. The argyle tie + corduroy
+                // cape and the wine knit cowl are mutually exclusive; the full
+                // ear-covering knitted Santa hood is free to pair with either.
                 bool huang = current.Coat == 14;
                 float ax = rx + 16, aw = rw - 32;
                 var panel = new RectangleF(rx, contentY - 2, rw, 386);

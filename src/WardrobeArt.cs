@@ -2,9 +2,9 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-// Shared Christmas palette + small wardrobe card illustrations. The on-cat
-// accessory renderer (Wardrobe.cs) uses the same colours and motifs so the
-// Studio icons and the real 3D kitten read as one set.
+// Shared Christmas palette + wardrobe card illustrations. The on-cat
+// accessory renderer (Wardrobe.cs) uses the same palette and motifs so the
+// Studio cards and the real 3D kitten read as one set.
 internal static class WardrobeArt
 {
     public static readonly Color Red = Color.FromArgb(214, 48, 60);
@@ -18,6 +18,15 @@ internal static class WardrobeArt
     public static readonly Color Gold = Color.FromArgb(231, 194, 102);
     public static readonly Color Outline = Color.FromArgb(74, 47, 39);
     public static readonly Color Berry = Color.FromArgb(178, 25, 40);
+    // The cape is muted forest-green corduroy; the argyle diamonds keep the
+    // brighter festive green above.
+    public static readonly Color CorduroyHi = Color.FromArgb(82, 139, 105);
+    public static readonly Color Corduroy = Color.FromArgb(49, 99, 74);
+    public static readonly Color CorduroyDeep = Color.FromArgb(24, 64, 48);
+    // The scarf is a deeper wine red than the brighter hat/tie trims.
+    public static readonly Color ScarfRed = Color.FromArgb(158, 35, 51);
+    public static readonly Color ScarfDeep = Color.FromArgb(84, 14, 26);
+    public static readonly Color ScarfHi = Color.FromArgb(214, 88, 104);
 
     public static Color A(Color c, float alpha)
     {
@@ -45,301 +54,543 @@ internal static class WardrobeArt
         return p;
     }
 
-    static void DrawPom(Graphics g, float cx, float cy, float r, float alpha, float outlineWidth = 1.7f)
+    static GraphicsPath Wobble(float cx, float cy, float rx, float ry, float phase, float wobble)
     {
+        var p = new GraphicsPath();
+        const int steps = 48;
+        var pts = new PointF[steps];
+        for (int i = 0; i < steps; i++)
+        {
+            double a = i * Math.PI * 2.0 / steps;
+            float k = 1f + wobble * (float)Math.Sin(a * 13.0 + phase);
+            pts[i] = new PointF(cx + (float)Math.Cos(a) * rx * k, cy + (float)Math.Sin(a) * ry * k);
+        }
+        p.AddPolygon(pts);
+        return p;
+    }
+
+    static PointF Bez(PointF a, PointF b, PointF c, PointF d, float t)
+    {
+        float u = 1f - t;
+        return new PointF(
+            u * u * u * a.X + 3 * u * u * t * b.X + 3 * u * t * t * c.X + t * t * t * d.X,
+            u * u * u * a.Y + 3 * u * u * t * b.Y + 3 * u * t * t * c.Y + t * t * t * d.Y);
+    }
+
+    static PointF[] BezSamples(PointF a, PointF b, PointF c, PointF d, int steps)
+    {
+        var pts = new PointF[steps + 1];
+        for (int i = 0; i <= steps; i++) pts[i] = Bez(a, b, c, d, i / (float)steps);
+        return pts;
+    }
+
+    static PointF[] ArcSamples(PointF a, PointF b, PointF c, PointF d, int steps)
+    {
+        return BezSamples(a, b, c, d, steps);
+    }
+
+    static PointF[] Combine(PointF[] first, PointF[] second)
+    {
+        var pts = new PointF[first.Length + second.Length - 1];
+        Array.Copy(first, pts, first.Length);
+        Array.Copy(second, 1, pts, first.Length, second.Length - 1);
+        return pts;
+    }
+
+    static PointF[] WavePoints(PointF[] points, float amp, float waves, float phase)
+    {
+        int n = points.Length;
+        var result = new PointF[n];
+        var length = new float[n];
+        for (int i = 1; i < n; i++)
+        {
+            float dx = points[i].X - points[i - 1].X, dy = points[i].Y - points[i - 1].Y;
+            length[i] = length[i - 1] + (float)Math.Sqrt(dx * dx + dy * dy);
+        }
+        float total = Math.Max(.01f, length[n - 1]);
+        for (int i = 0; i < n; i++)
+        {
+            PointF a = points[Math.Max(0, i - 1)], b = points[Math.Min(n - 1, i + 1)];
+            float tx = b.X - a.X, ty = b.Y - a.Y;
+            float len = (float)Math.Sqrt(tx * tx + ty * ty);
+            if (len < .001f) len = 1f;
+            float offset = (float)Math.Sin(phase + Math.PI * 2.0 * waves * length[i] / total) * amp;
+            result[i] = new PointF(points[i].X - ty / len * offset, points[i].Y + tx / len * offset);
+        }
+        return result;
+    }
+
+    static void DrawWave(Graphics g, PointF[] points, float amp, float waves, float phase, float width, Color color, Color highlight, float alpha)
+    {
+        PointF[] wave = WavePoints(points, amp, waves, phase);
+        using (var dark = new Pen(A(Outline, alpha * .92f), width + .8f) { LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round })
+            g.DrawLines(dark, wave);
+        using (var pen = new Pen(A(color, alpha), width) { LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round })
+            g.DrawLines(pen, wave);
+        using (var hi = new Pen(A(highlight, alpha * .52f), Math.Max(.45f, width * .28f)) { LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round })
+            g.DrawLines(hi, wave);
+    }
+
+    static void DrawArgyle(Graphics g, RectangleF bounds, float halfW, float halfH, float offsetX, float offsetY, float alpha)
+    {
+        // Caller clips to the garment panel before calling.
+        int iy0 = (int)Math.Floor((bounds.Top - offsetY) / halfH) - 1;
+        int iy1 = (int)Math.Ceiling((bounds.Bottom - offsetY) / halfH) + 1;
+        int ix0 = (int)Math.Floor((bounds.Left - offsetX) / (halfW * 2f)) - 2;
+        int ix1 = (int)Math.Ceiling((bounds.Right - offsetX) / (halfW * 2f)) + 2;
+        for (int iy = iy0; iy <= iy1; iy++)
+        {
+            float cy = offsetY + iy * halfH;
+            for (int ix = ix0; ix <= ix1; ix++)
+            {
+                float cx = offsetX + ix * halfW * 2f + ((iy & 1) != 0 ? halfW : 0f);
+                int kind = ((ix + iy) % 3 + 3) % 3;
+                if (kind == 2) continue;
+                Color col = kind == 0 ? Red : Green;
+                using (var br = new SolidBrush(A(col, alpha * .97f)))
+                    g.FillPolygon(br, new[]
+                    {
+                        new PointF(cx, cy - halfH), new PointF(cx + halfW, cy),
+                        new PointF(cx, cy + halfH), new PointF(cx - halfW, cy)
+                    });
+            }
+        }
+        float slope = halfH / halfW;
+        using (var gold = new Pen(A(Gold, alpha * .95f), .85f))
+        {
+            gold.DashPattern = new[] { 2.1f, 1.45f };
+            float x0 = bounds.Left - 24, x1 = bounds.Right + 24;
+            int k0 = (int)Math.Floor((bounds.Top - offsetY) / (2f * halfH)) - 3;
+            int k1 = (int)Math.Ceiling((bounds.Bottom - offsetY) / (2f * halfH)) + 3;
+            for (int k = k0; k <= k1; k++)
+            {
+                float b = offsetY + (2 * k + 1) * halfH;
+                g.DrawLine(gold, x0, b + slope * (x0 - offsetX), x1, b + slope * (x1 - offsetX));
+                g.DrawLine(gold, x0, b - slope * (x0 - offsetX), x1, b - slope * (x1 - offsetX));
+            }
+        }
+    }
+
+    static void DrawPom(Graphics g, float cx, float cy, float r, Color top, Color bottom, float alpha, float outlineWidth = 1.7f)
+    {
+        for (int i = 0; i < 9; i++)
+        {
+            double a = i * Math.PI * 2.0 / 9.0 + .12;
+            float rr = r * (i % 2 == 0 ? .35f : .29f);
+            float x = cx + (float)(Math.Cos(a) * r * .84), y = cy + (float)(Math.Sin(a) * r * .84);
+            using (var bp = Blob(x, y, rr, rr))
+            using (var br = new SolidBrush(A(top, alpha))) g.FillPath(br, bp);
+        }
         using (var p = Blob(cx, cy, r, r))
         {
-            GradFill(g, p, Cream, CreamShade, 90f, alpha);
+            GradFill(g, p, top, bottom, 90f, alpha);
             using (var pen = OutPen(outlineWidth, alpha)) g.DrawPath(pen, p);
         }
-        // Little fluffy bumps around the edge.
-        for (int i = 0; i < 5; i++)
+        using (var fibre = new Pen(A(bottom, alpha * .34f), Math.Max(.45f, r * .085f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+        using (var light = new Pen(A(Cream, alpha * .20f), Math.Max(.45f, r * .085f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
         {
-            double a = -Math.PI * .86 + i * (Math.PI * 1.72 / 4.0);
-            float x = cx + (float)(Math.Cos(a) * r * .82), y = cy + (float)(Math.Sin(a) * r * .82);
-            float rr = r * .34f;
-            using (var p = Blob(x, y, rr, rr))
-            using (var br = new SolidBrush(A(Cream, alpha))) g.FillPath(br, p);
+            for (int i = 0; i < 8; i++)
+            {
+                double a = -2.55 + i * .70;
+                float ux = (float)Math.Cos(a), uy = (float)Math.Sin(a);
+                g.DrawLine(i % 2 == 0 ? light : fibre,
+                    cx + ux * r * .18f, cy + uy * r * .18f,
+                    cx + ux * r * .70f + uy * r * .10f, cy + uy * r * .70f - ux * r * .10f);
+            }
         }
-        using (var hp = new Pen(A(Color.White, alpha * .85f), Math.Max(.7f, r * .14f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            g.DrawArc(hp, cx - r * .55f, cy - r * .62f, r * 1.1f, r * 1.1f, 195f, 90f);
+        using (var hp = new Pen(A(Color.White, alpha * .78f), Math.Max(.55f, r * .13f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            g.DrawArc(hp, cx - r * .55f, cy - r * .64f, r * 1.1f, r * 1.1f, 198f, 78f);
     }
 
-    static void DrawHolly(Graphics g, float cx, float cy, float s, float alpha)
+    static void DrawSnap(Graphics g, float x, float y, float r, float alpha)
     {
-        var leaf = new GraphicsPath();
-        leaf.AddBezier(cx - 1.5f * s, cy + 1.2f * s, cx - 8f * s, cy - 1.5f * s, cx - 7.5f * s, cy - 6f * s, cx - 1.0f * s, cy - 3.2f * s);
-        leaf.AddBezier(cx - 1.0f * s, cy - 3.2f * s, cx + 3.5f * s, cy - 6.5f * s, cx + 5.5f * s, cy - 3f * s, cx + 1.5f * s, cy - .2f * s);
-        leaf.CloseFigure();
-        using (leaf)
+        using (var bp = Blob(x, y, r, r))
         {
-            GradFill(g, leaf, GreenHi, GreenDeep, 60f, alpha);
-            using (var pen = OutPen(1.3f, alpha)) g.DrawPath(pen, leaf);
-        }
-        var leaf2 = new GraphicsPath();
-        leaf2.AddBezier(cx + .8f * s, cy + 1.4f * s, cx + 7f * s, cy + .5f * s, cx + 8.2f * s, cy - 4.2f * s, cx + 2.2f * s, cy - 3.2f * s);
-        leaf2.AddBezier(cx + 2.2f * s, cy - 3.2f * s, cx - 1.8f * s, cy - 6.2f * s, cx - 4.2f * s, cy - 2.0f * s, cx - .4f * s, cy + .1f * s);
-        leaf2.CloseFigure();
-        using (leaf2)
-        {
-            GradFill(g, leaf2, Green, GreenDeep, 100f, alpha);
-            using (var pen = OutPen(1.3f, alpha)) g.DrawPath(pen, leaf2);
-        }
-        using (var bp = Blob(cx + 3.6f * s, cy + 2.2f * s, 2.7f * s, 2.7f * s))
-        {
-            GradFill(g, bp, RedHi, Berry, 90f, alpha);
-            using (var pen = OutPen(1.2f, alpha)) g.DrawPath(pen, bp);
-        }
-        using (var bp = Blob(cx - 1.2f * s, cy + 2.4f * s, 2.3f * s, 2.3f * s))
-        {
-            GradFill(g, bp, Red, Berry, 90f, alpha);
-            using (var pen = OutPen(1.2f, alpha)) g.DrawPath(pen, bp);
+            GradFill(g, bp, Color.FromArgb(255, 253, 247), Color.FromArgb(220, 210, 195), 90f, alpha);
+            using (var pen = OutPen(.9f, alpha)) g.DrawPath(pen, bp);
         }
     }
 
-    // ---------------------------------------------------------------- icons
+    // ------------------------------------------------------------------ icons
     public static void DrawHatIcon(Graphics g, RectangleF r, float alpha = 1f)
     {
-        float s = Math.Min(r.Width / 86f, r.Height / 78f);
-        if (s <= 0.01f) return;
+        float s = Math.Min(r.Width / 66f, r.Height / 96f);
+        if (s <= .01f) return;
         var st = g.Save();
-        g.TranslateTransform(r.X + r.Width * .5f, r.Y + r.Height * .56f);
+        g.TranslateTransform(r.X + r.Width * .5f, r.Y + r.Height * .5f + 16.5f * s);
         g.ScaleTransform(s, s);
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
-        // Floppy red cone.
-        var cone = new GraphicsPath();
-        cone.AddBezier(-25, 8, -28, -7, -17, -24, -11, -32);
-        cone.AddBezier(-11, -32, 2, -28, 17, -8, 27, 8);
-        cone.CloseFigure();
-        GradFill(g, cone, RedHi, RedDeep, 75f, alpha);
-        using (var pen = OutPen(1.9f, alpha)) g.DrawPath(pen, cone);
-        using (var fold = new Pen(A(RedDeep, alpha * .8f), 1.8f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+        using (var inner = Wobble(0, 2.5f, 12.6f, 12.2f, 0, 0))
+        using (var outer = Wobble(0, 2.5f, 17.7f, 17.3f, .35f, .020f))
         {
-            g.DrawBezier(fold, -3, -26, -10, -14, -10, -4, -7, 7);
-            g.DrawBezier(fold, 8, -15, 12, -8, 14, 0, 13, 7);
-        }
-        using (var hi = new Pen(A(Color.FromArgb(255, 190, 180), alpha * .65f), 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            g.DrawBezier(hi, -16, -4, -18, -13, -13, -22, -9, -27);
-        // Tiny knit stitches.
-        using (var knit = new Pen(A(RedDeep, alpha * .5f), 1.1f))
-        {
-            for (int i = 0; i < 4; i++)
-                g.DrawArc(knit, -19 + i * 5.5f, -7 + i * 2.4f, 6, 8, 205, 120);
-            for (int i = 0; i < 3; i++)
-                g.DrawArc(knit, 4 + i * 4.6f, -7 + i * 2.8f, 5, 7, 210, 105);
-        }
-
-        // White fluffy brim with a soft lower shadow.
-        var brim = new GraphicsPath();
-        brim.AddBezier(-37, 9, -39, 1, -24, -4, -12, -1);
-        brim.AddBezier(-12, -1, 2, -6, 19, -4, 26, 2);
-        brim.AddBezier(26, 2, 38, 3, 39, 14, 27, 17);
-        brim.AddBezier(27, 17, 17, 22, 7, 18, 0, 19);
-        brim.AddBezier(0, 19, -12, 23, -23, 18, -29, 18);
-        brim.AddBezier(-29, 18, -35, 17, -37, 13, -37, 9);
-        brim.CloseFigure();
-        GradFill(g, brim, Cream, CreamShade, 90f, alpha);
-        using (var pen = OutPen(1.9f, alpha)) g.DrawPath(pen, brim);
-        using (var rib = new Pen(A(CreamShade, alpha * .95f), 1.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-        {
-            for (int i = 0; i < 9; i++)
+            using (var hood = new GraphicsPath())
             {
-                float x = -28 + i * 7f;
-                g.DrawLine(rib, x, 3.5f + Math.Abs(x) * .035f, x - 1.4f, 15.5f - Math.Abs(x) * .04f);
+                hood.AddBezier(-17, 25, -22, 23, -25, 18, -27, 11);
+                hood.AddBezier(-27, 11, -28, 3, -29, -5, -29, -13);
+                hood.AddBezier(-29, -13, -29, -21, -29, -28, -27, -34);
+                hood.AddBezier(-27, -34, -26, -39, -22, -44, -17, -48);
+                hood.AddBezier(-17, -48, -12, -52, -6, -55, -1, -56);
+                hood.AddBezier(-1, -56, 3, -57, 6, -56, 9, -52);
+                hood.AddBezier(9, -52, 14, -48, 19, -43, 22, -37);
+                hood.AddBezier(22, -37, 25, -32, 27, -24, 27, -16);
+                hood.AddBezier(27, -16, 28, -8, 27, 0, 27, 7);
+                hood.AddBezier(27, 7, 26, 14, 24, 20, 20, 25);
+                hood.AddBezier(20, 25, 17, 28, 12, 30, 7, 30);
+                hood.AddBezier(7, 30, 2, 31, -5, 30, -10, 29);
+                hood.AddBezier(-10, 29, -13, 28, -15, 27, -17, 25);
+                hood.CloseFigure();
+                var hs = g.Save();
+                g.SetClip(hood, CombineMode.Intersect);
+                g.SetClip(inner, CombineMode.Exclude);
+                GradFill(g, hood, RedHi, RedDeep, 80f, alpha);
+                using (var rib = new Pen(A(RedDeep, alpha * .44f), 1.15f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                {
+                    for (int i = 0; i < 9; i++)
+                    {
+                        float u = (i - 4) / 4f;
+                        float x = u * 23f, xt = u * 10f + 1.5f;
+                        g.DrawBezier(rib, xt, -51, x * .94f + u * 2.5f, -20, x, 0, x * .86f, 23);
+                    }
+                }
+                using (var band = new GraphicsPath())
+                {
+                    band.AddBezier(-31, 17, -19, 23, 19, 23, 31, 17);
+                    band.AddLine(31, 17, 31, 40);
+                    band.AddLine(31, 40, -31, 40);
+                    band.AddLine(-31, 40, -31, 17);
+                    band.CloseFigure();
+                    GradFill(g, band, Red, Color.FromArgb(138, 25, 35), 90f, alpha);
+                    using (var rib = new Pen(A(RedDeep, alpha * .60f), 1.05f))
+                    {
+                        for (int i = 0; i < 13; i++)
+                        {
+                            float x = -24 + i * 4.0f;
+                            g.DrawBezier(rib, x * .95f, 18.8f, x, 21, x, 25, x * .9f, 33);
+                        }
+                    }
+                    using (var seam = new Pen(A(RedDeep, alpha * .82f), 1.25f))
+                        g.DrawBezier(seam, -26, 18.3f, -16, 23.2f, 16, 23.2f, 26, 18.3f);
+                }
+                using (var hi = new Pen(A(Color.FromArgb(255, 200, 190), alpha * .56f), 2.1f) { StartCap = LineCap.Round })
+                    g.DrawBezier(hi, -19, 13, -25, -8, -21, -32, -9, -47);
+                using (var sh = new SolidBrush(Color.FromArgb((int)(30 * alpha), 70, 14, 22)))
+                {
+                    g.FillEllipse(sh, -33, -20, 10, 45);
+                    g.FillEllipse(sh, 17, -22, 13, 47);
+                }
+                using (var pen = OutPen(2.1f, alpha)) g.DrawPath(pen, hood);
+                g.Restore(hs);
             }
-        }
-        using (var hi = new Pen(A(Color.White, alpha * .9f), 1.7f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            g.DrawBezier(hi, -26, 5, -13, 2, 4, 2, 20, 5);
 
-        // White pom-pom at the tip.
-        DrawPom(g, -12, -30, 7.4f, alpha, 1.8f);
-        // Holly sprig at the brim.
-        DrawHolly(g, 24, 7, 1.55f, alpha);
+            var rs = g.Save();
+            g.SetClip(outer, CombineMode.Intersect);
+            g.SetClip(inner, CombineMode.Exclude);
+            GradFill(g, outer, Color.FromArgb(255, 253, 247), Color.FromArgb(232, 219, 201), 90f, alpha);
+            for (int i = 0; i < 28; i++)
+            {
+                double a = i * Math.PI * 2.0 / 28.0;
+                float ux = (float)Math.Cos(a), uy = (float)Math.Sin(a);
+                using (var pen = new Pen(A(CreamShade, alpha * (i % 2 == 0 ? .95f : .72f)), i % 2 == 0 ? 1.3f : .95f))
+                    g.DrawLine(pen, ux * 12.0f, 2.5f + uy * 11.6f, ux * 17.9f, 2.5f + uy * 17.5f);
+                if (i % 2 == 1)
+                    using (var hiPen = new Pen(A(Color.White, alpha * .80f), .95f))
+                        g.DrawLine(hiPen, ux * 12.0f + 2.0f, 2.5f + uy * 11.6f, ux * 17.9f + 2.0f, 2.5f + uy * 17.5f);
+            }
+            for (int i = 0; i < 20; i++)
+            {
+                double a = i * Math.PI * 2.0 / 20.0 + .07;
+                float bx = (float)Math.Cos(a) * 17.0f, by = 2.5f + (float)Math.Sin(a) * 16.6f;
+                float rr = 2.25f + .4f * (float)Math.Sin(i * 2.1);
+                using (var br = new SolidBrush(A(i % 3 == 0 ? Color.FromArgb(255, 252, 245) : Color.FromArgb(242, 231, 215), alpha)))
+                    g.FillEllipse(br, bx - rr, by - rr, rr * 2, rr * 2);
+            }
+            using (var hp = new Pen(A(Color.White, alpha * .9f), 1.9f))
+                g.DrawEllipse(hp, -14.8f, 2.5f - 14.6f, 29.6f, 29.2f);
+            using (var pen = OutPen(2.1f, alpha)) g.DrawPath(pen, outer);
+            g.Restore(rs);
+            using (var pen = OutPen(1.55f, alpha)) g.DrawPath(pen, inner);
+            using (var sh = new Pen(Color.FromArgb((int)(70 * alpha), 44, 28, 22), 2.4f))
+                g.DrawArc(sh, -11.6f, 2.5f - 10.7f, 23.2f, 21.4f, 24f, 112f);
+
+            using (var cuff = new GraphicsPath())
+            {
+                cuff.AddEllipse(-1, -55.5f, 9, 7);
+                GradFill(g, cuff, Red, RedDeep, 90f, alpha);
+                using (var pen = OutPen(1.5f, alpha)) g.DrawPath(pen, cuff);
+            }
+            DrawPom(g, 3.5f, -56.5f, 6.2f, Cream, CreamShade, alpha, 1.8f);
+        }
 
         g.Restore(st);
     }
 
     public static void DrawTieIcon(Graphics g, RectangleF r, float alpha = 1f)
     {
-        float s = Math.Min(r.Width / 92f, r.Height / 88f);
-        if (s <= 0.01f) return;
+        float s = Math.Min(r.Width / 84f, r.Height / 80f);
+        if (s <= .01f) return;
         var st = g.Save();
-        g.TranslateTransform(r.X + r.Width * .5f, r.Y + r.Height * .46f);
+        g.TranslateTransform(r.X + r.Width * .5f, r.Y + r.Height * .48f);
         g.ScaleTransform(s, s);
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
-        // Red ribbed inner collar.
-        var collar = new GraphicsPath();
-        collar.AddBezier(-29, -23, -15, -32, 15, -32, 29, -23);
-        collar.AddLine(29, -15, -29, -15);
-        collar.CloseFigure();
-        GradFill(g, collar, RedHi, RedDeep, 90f, alpha);
-        using (var pen = OutPen(1.8f, alpha)) g.DrawPath(pen, collar);
-        using (var rib = new Pen(A(RedDeep, alpha * .6f), 1.1f))
+        // Argyle inner band, peeking above the corduroy collar.
+        using (var creamPen = new Pen(A(Cream, alpha), 7.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+        using (var edge = new Pen(A(Outline, alpha * .95f), 9.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
         {
-            for (int i = 0; i < 9; i++) g.DrawLine(rib, -24 + i * 6f, -27 + Math.Abs(i - 4) * .9f, -24 + i * 6f, -17);
-        }
-
-        // Green ruffled cape with red scalloped edge.
-        var cape = new GraphicsPath();
-        cape.AddBezier(-35, -16, -22, -25, 22, -25, 35, -16);
-        cape.AddBezier(35, -16, 41, -6, 35, 3, 28, 4);
-        cape.AddBezier(28, 4, 19, 11, 11, 5, 3, 8);
-        cape.AddBezier(3, 8, -7, 12, -16, 6, -24, 8);
-        cape.AddBezier(-24, 8, -34, 10, -40, 0, -35, -16);
-        cape.CloseFigure();
-        GradFill(g, cape, GreenHi, GreenDeep, 80f, alpha);
-        using (var pen = OutPen(1.9f, alpha)) g.DrawPath(pen, cape);
-        using (var rib = new Pen(A(GreenDeep, alpha * .55f), 1.15f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-        {
-            for (int i = 0; i < 10; i++)
+            g.DrawBezier(edge, -27, -15, -20, -30, 20, -30, 27, -15);
+            g.DrawBezier(creamPen, -27, -15, -20, -30, 20, -30, 27, -15);
+            PointF a = new PointF(-27, -15), b = new PointF(-20, -30), c = new PointF(20, -30), d = new PointF(27, -15);
+            for (int i = 0; i < 6; i++)
             {
-                float x = -27 + i * 6f;
-                g.DrawLine(rib, x, -18 + Math.Abs(i - 4.5f) * .7f, x - 1.2f, 4 - Math.Abs(i - 4.5f) * .35f);
+                PointF p = Bez(a, b, c, d, .13f + i * .148f);
+                Color col = i % 2 == 0 ? Red : Green;
+                using (var br = new SolidBrush(A(col, alpha)))
+                    g.FillPolygon(br, new[]
+                    {
+                        new PointF(p.X, p.Y - 3.1f), new PointF(p.X + 2.3f, p.Y),
+                        new PointF(p.X, p.Y + 3.1f), new PointF(p.X - 2.3f, p.Y)
+                    });
             }
+            using (var gold = new Pen(A(Gold, alpha * .92f), .8f))
+                g.DrawBezier(gold, -27, -13.3f, -20, -28.3f, 20, -28.3f, 27, -13.3f);
         }
-        using (var scallop = new Pen(A(Red, alpha), 3.3f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-        {
-            g.DrawBezier(scallop, -35, -16, -41, 2, -31, 9, -24, 8);
-            g.DrawBezier(scallop, -24, 8, -14, 5, -8, 12, 3, 8);
-            g.DrawBezier(scallop, 3, 8, 12, 4, 20, 11, 28, 4);
-            g.DrawBezier(scallop, 28, 4, 37, 1, 41, -7, 35, -16);
-        }
-        using (var sheen = new Pen(A(Color.White, alpha * .45f), 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            g.DrawBezier(sheen, -26, -14, -14, -20, 8, -21, 25, -15);
 
-        // Red pom-poms at the cape corners and one near the tie.
-        DrawPom(g, -35, 5, 6.2f, alpha, 1.7f);
-        DrawPom(g, 35, 3, 6.2f, alpha, 1.7f);
-        DrawPom(g, 20, 9, 4.8f, alpha, 1.6f);
-
-        // Argyle tie blade.
-        var blade = new GraphicsPath();
-        blade.AddLine(-6.5f, 2, 6.5f, 2);
-        blade.AddLine(6.5f, 2, 11.5f, 26);
-        blade.AddLine(11.5f, 26, 0, 45);
-        blade.AddLine(0, 45, -11.5f, 26);
-        blade.AddLine(-11.5f, 26, -6.5f, 2);
-        blade.CloseFigure();
-        GradFill(g, blade, Color.FromArgb(255, 252, 244), Color.FromArgb(232, 221, 203), 90f, alpha);
-        var bs = g.Save();
-        g.SetClip(blade, CombineMode.Intersect);
-        // Big argyle diamonds: green / red / cream + gold trace lines.
-        float D = 14.5f;
-        for (int iy = -1; iy <= 4; iy++)
+        // Corduroy collar band.
+        using (var edge = new Pen(A(Outline, alpha), 15.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        using (var body = new Pen(A(Corduroy, alpha), 12.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
         {
-            for (int ix = -2; ix <= 2; ix++)
+            g.DrawBezier(edge, -34, -6, -27, -25, 27, -25, 34, -6);
+            g.DrawBezier(body, -34, -6, -27, -25, 27, -25, 34, -6);
+            PointF a = new PointF(-34, -6), b = new PointF(-27, -25), c = new PointF(27, -25), d = new PointF(34, -6);
+            for (int i = 1; i < 28; i++)
             {
-                float cx = ix * D + (iy % 2 == 0 ? 0 : D * .5f), cy = 3 + iy * D * .72f;
-                int kind = ((ix + iy) % 3 + 3) % 3;
-                Color col = kind == 0 ? Green : kind == 1 ? Red : Color.FromArgb(252, 247, 236);
-                var d = new GraphicsPath();
-                d.AddPolygon(new[] { new PointF(cx, cy - D * .62f), new PointF(cx + D * .62f, cy), new PointF(cx, cy + D * .62f), new PointF(cx - D * .62f, cy) });
-                using (d) using (var br = new SolidBrush(A(col, alpha))) g.FillPath(br, d);
+                float t = i / 28f;
+                PointF p = Bez(a, b, c, d, t);
+                PointF p0 = Bez(a, b, c, d, t - .004f), p1 = Bez(a, b, c, d, t + .004f);
+                float tx = p1.X - p0.X, ty = p1.Y - p0.Y;
+                float len = (float)Math.Sqrt(tx * tx + ty * ty);
+                if (len < .001f) len = 1f;
+                float nx = -ty / len, ny = tx / len;
+                using (var rib = new Pen(A(CorduroyDeep, alpha * .60f), .95f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    g.DrawLine(rib, p.X - nx * 5.0f, p.Y - ny * 5.0f, p.X + nx * 5.0f, p.Y + ny * 5.0f);
+                if (i % 2 == 0)
+                    using (var hi = new Pen(A(CorduroyHi, alpha * .36f), .65f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                        g.DrawLine(hi, p.X - nx * 4.5f + 1.4f, p.Y - ny * 4.5f, p.X + nx * 4.5f + 1.4f, p.Y + ny * 4.5f);
             }
-        }
-        using (var gold = new Pen(A(Gold, alpha * .95f), 1.05f))
-        {
-            for (int k = -6; k <= 6; k++)
+            // Red ric-rac along the lower edge of the collar band.
+            PointF[] baseEdge = new PointF[19];
+            for (int i = 0; i < baseEdge.Length; i++)
             {
-                g.DrawLine(gold, -18, 2 + k * 9f, 18, 2 + k * 9f + 26);
-                g.DrawLine(gold, 18, 2 + k * 9f, -18, 2 + k * 9f + 26);
+                PointF p = Bez(a, b, c, d, .04f + i * .92f / (baseEdge.Length - 1));
+                baseEdge[i] = new PointF(p.X, p.Y + 4.4f);
             }
+            DrawWave(g, baseEdge, .7f, 8.5f, .2f, 1.7f, Red, RedHi, alpha);
+            using (var hi = new Pen(A(Color.FromArgb(255, 224, 224), alpha * .28f), 1.15f) { StartCap = LineCap.Round })
+                g.DrawBezier(hi, -28, -12, -21, -27, 21, -27, 28, -12);
         }
-        g.Restore(bs);
-        using (var pen = OutPen(1.9f, alpha)) g.DrawPath(pen, blade);
-        using (var fold = new Pen(A(Color.FromArgb(150, 120, 95), alpha * .7f), 1.2f) { StartCap = LineCap.Round })
-            g.DrawBezier(fold, 3, 6, 5, 18, 3, 34, 0, 42);
-        using (var edge = new Pen(A(Color.White, alpha * .55f), 1.3f) { StartCap = LineCap.Round })
-            g.DrawLine(edge, -5.5f, 5, -9.5f, 25);
 
-        // Knot.
-        var knot = new GraphicsPath();
-        knot.AddBezier(-10, -8, -8, -16, 9, -17, 11, -8);
-        knot.AddLine(11, -8, 8, 3);
-        knot.AddLine(8, 3, -7, 4);
-        knot.AddLine(-7, 4, -10, -8);
-        knot.CloseFigure();
-        GradFill(g, knot, Cream, CreamShade, 90f, alpha);
-        var ks = g.Save();
-        g.SetClip(knot, CombineMode.Intersect);
-        using (var gd = new SolidBrush(A(Green, alpha))) g.FillPolygon(gd, new[] { new PointF(-12, -10), new PointF(-2, -18), new PointF(2, -2), new PointF(-8, 4) });
-        using (var rd = new SolidBrush(A(Red, alpha))) g.FillPolygon(rd, new[] { new PointF(1, -18), new PointF(12, -8), new PointF(8, 4), new PointF(0, -3) });
-        using (var gold = new Pen(A(Gold, alpha * .9f), 1.1f)) { g.DrawLine(gold, -11, -6, 11, -12); g.DrawLine(gold, -8, -14, 9, 1); }
-        g.Restore(ks);
-        using (var pen = OutPen(1.9f, alpha)) g.DrawPath(pen, knot);
-        using (var hi = new Pen(A(Color.White, alpha * .55f), 1.5f) { StartCap = LineCap.Round })
-            g.DrawBezier(hi, -6, -12, -2, -14, 3, -14, 6, -12);
+        // Argyle blade.
+        using (var blade = new GraphicsPath())
+        {
+            blade.AddBezier(-4.8f, 4.0f, -6.8f, 12, -10.4f, 20, -11.2f, 25.5f);
+            blade.AddBezier(-11.2f, 25.5f, -11.0f, 32, -5.0f, 38, 0, 41.0f);
+            blade.AddBezier(0, 41.0f, 5.0f, 38, 11.0f, 32, 11.2f, 25.5f);
+            blade.AddBezier(11.2f, 25.5f, 10.4f, 20, 6.8f, 12, 4.8f, 4.0f);
+            blade.CloseFigure();
+            GradFill(g, blade, Cream, Color.FromArgb(230, 219, 199), 90f, alpha);
+            var bs = g.Save();
+            g.SetClip(blade, CombineMode.Intersect);
+            DrawArgyle(g, new RectangleF(-14, 3, 28, 40), 5.3f, 6.0f, .8f, 2.2f, alpha);
+            using (var fold = new Pen(A(Color.FromArgb(150, 112, 88), alpha * .56f), 1.2f) { StartCap = LineCap.Round })
+                g.DrawBezier(fold, 1.5f, 8, 3.8f, 18, 2.2f, 30, 0, 39);
+            using (var hi = new Pen(A(Color.White, alpha * .5f), 1.4f) { StartCap = LineCap.Round })
+                g.DrawBezier(hi, -4.0f, 7, -7.6f, 16, -9.0f, 24, -8.3f, 30);
+            g.Restore(bs);
+            using (var pen = OutPen(2.1f, alpha)) g.DrawPath(pen, blade);
+        }
+
+        // Green pointed cape wings with red ric-rac and pom-poms.
+        for (int sign = -1; sign <= 1; sign += 2)
+        {
+            var ws = g.Save();
+            g.ScaleTransform(sign, 1f);
+            using (var wing = new GraphicsPath())
+            {
+                wing.AddBezier(3.0f, 2.5f, 9, -1.0f, 24, -1.2f, 33.0f, 1.5f);
+                wing.AddBezier(33.0f, 1.5f, 36.2f, 4.2f, 38.0f, 9.2f, 35.7f, 13.6f);
+                wing.AddBezier(35.7f, 13.6f, 30.0f, 12.2f, 23.0f, 8.6f, 15.0f, 6.8f);
+                wing.AddBezier(15.0f, 6.8f, 9.5f, 5.4f, 5.2f, 4.3f, 3.0f, 2.5f);
+                wing.CloseFigure();
+                GradFill(g, wing, CorduroyHi, CorduroyDeep, 84f, alpha);
+                var cs = g.Save();
+                g.SetClip(wing, CombineMode.Intersect);
+                for (int i = 0; i < 12; i++)
+                {
+                    float x = 4.5f + i * 2.8f;
+                    using (var rib = new Pen(A(CorduroyDeep, alpha * .60f), .95f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                        g.DrawBezier(rib, x * .86f, 1.0f, x * .94f, 4.0f, x, 7.5f, x * 1.06f, 12.8f);
+                    if (i % 2 == 0)
+                        using (var hi = new Pen(A(CorduroyHi, alpha * .36f), .68f) { StartCap = LineCap.Round })
+                            g.DrawBezier(hi, x * .86f + .7f, 1.0f, x * .94f + .7f, 4.0f, x + .7f, 7.5f, x * 1.06f + .7f, 12.8f);
+                }
+                PointF[] edge = Combine(
+                    ArcSamples(new PointF(34.8f, 2.3f), new PointF(37.5f, 6.9f), new PointF(38.3f, 11.7f), new PointF(35.8f, 14.1f), 10),
+                    ArcSamples(new PointF(35.8f, 14.1f), new PointF(28.8f, 12.7f), new PointF(18.6f, 7.8f), new PointF(5.0f, 4.8f), 14));
+                DrawWave(g, edge, 1.05f, 5.2f, .3f, 2.0f, Red, RedHi, alpha);
+                using (var hi = new Pen(A(Color.White, alpha * .32f), 1.2f) { StartCap = LineCap.Round })
+                    g.DrawBezier(hi, 6.0f, 1.0f, 14.0f, -.2f, 26.0f, -.1f, 32.1f, 1.6f);
+                g.Restore(cs);
+                using (var pen = OutPen(2.0f, alpha)) g.DrawPath(pen, wing);
+            }
+            g.Restore(ws);
+        }
+        DrawPom(g, -36.9f, 14.1f, 4.3f, RedHi, Berry, alpha, 1.8f);
+        DrawPom(g, 36.9f, 14.1f, 4.3f, RedHi, Berry, alpha, 1.8f);
+
+        // Argyle knot.
+        using (var knot = new GraphicsPath())
+        {
+            knot.AddBezier(-6.8f, 1.8f, -4.0f, .4f, 4.0f, .4f, 6.8f, 1.8f);
+            knot.AddBezier(6.8f, 1.8f, 8.8f, 4.5f, 8.6f, 8.5f, 6.5f, 11.2f);
+            knot.AddBezier(6.5f, 11.2f, 2.7f, 12.4f, -2.7f, 12.4f, -6.5f, 11.2f);
+            knot.AddBezier(-6.5f, 11.2f, -8.6f, 8.5f, -8.8f, 4.5f, -6.8f, 1.8f);
+            knot.CloseFigure();
+            GradFill(g, knot, Cream, CreamShade, 90f, alpha);
+            var ks = g.Save();
+            g.SetClip(knot, CombineMode.Intersect);
+            DrawArgyle(g, new RectangleF(-10, 0, 20, 13), 4.4f, 4.4f, -.8f, -.7f, alpha);
+            using (var hi = new Pen(A(Color.White, alpha * .58f), 1.5f) { StartCap = LineCap.Round })
+                g.DrawBezier(hi, -5.2f, 3.2f, -2.2f, 2.0f, 2.6f, 1.9f, 5.2f, 3.2f);
+            g.Restore(ks);
+            using (var pen = OutPen(2.1f, alpha)) g.DrawPath(pen, knot);
+        }
 
         g.Restore(st);
     }
 
     public static void DrawScarfIcon(Graphics g, RectangleF r, float alpha = 1f)
     {
-        float s = Math.Min(r.Width / 92f, r.Height / 88f);
-        if (s <= 0.01f) return;
+        float s = Math.Min(r.Width / 74f, r.Height / 86f);
+        if (s <= .01f) return;
         var st = g.Save();
-        g.TranslateTransform(r.X + r.Width * .5f, r.Y + r.Height * .46f);
+        g.TranslateTransform(r.X + r.Width * .5f - 2.0f * s, r.Y + r.Height * .5f - 6.0f * s);
         g.ScaleTransform(s, s);
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
-        // Hanging tail first (behind the neck loop).
-        var tail = new GraphicsPath();
-        tail.AddBezier(7, 6, 14, 16, 19, 35, 18, 48);
-        tail.AddBezier(18, 48, 26, 52, 22, 58, 13, 54);
-        tail.AddBezier(13, 54, 6, 42, 2, 22, 0, 10);
-        tail.CloseFigure();
-        GradFill(g, tail, RedHi, RedDeep, 95f, alpha);
-        using (var pen = OutPen(2f, alpha)) g.DrawPath(pen, tail);
-        var ts = g.Save();
-        g.SetClip(tail, CombineMode.Intersect);
-        using (var rib = new Pen(A(RedDeep, alpha * .62f), 1.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+        // Knitted neck loop with a dark inner opening.
+        using (var outer = Blob(0, -10, 29f, 18f))
+        using (var inner = Blob(0, -13, 16.5f, 8.0f))
         {
-            for (int i = 0; i < 8; i++)
-                g.DrawArc(rib, 1 + i * 1.7f, 14 + i * 5f, 18, 8, 195, 150);
-        }
-        using (var hi = new Pen(A(Color.FromArgb(255, 160, 160), alpha * .55f), 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            g.DrawBezier(hi, 10, 15, 15, 25, 18, 37, 18, 46);
-        g.Restore(ts);
-        // Fringe.
-        using (var f = new Pen(A(RedDeep, alpha), 2.3f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-        {
-            for (int i = 0; i < 4; i++)
-                g.DrawBezier(f, 8 + i * 3.2f, 51 + i * .4f, 8 + i * 3.4f, 56, 7 + i * 3.5f, 58, 9 + i * 3.4f, 61);
+            GradFill(g, outer, ScarfRed, ScarfDeep, 90f, alpha);
+            // Ribbed wool around the loop.
+            for (int i = 0; i < 26; i++)
+            {
+                double a = i * Math.PI * 2.0 / 26.0;
+                float ux = (float)Math.Cos(a), uy = (float)Math.Sin(a);
+                float ix = ux * 16.3f, iy = -13 + uy * 7.8f;
+                float ox = ux * 28.6f, oy = -10 + uy * 17.6f;
+                using (var rib = new Pen(A(ScarfDeep, alpha * (i % 2 == 0 ? .68f : .45f)), i % 2 == 0 ? 1.5f : 1.0f))
+                    g.DrawLine(rib, ix, iy, ox, oy);
+                if (i % 3 == 0)
+                    using (var hi = new Pen(A(ScarfHi, alpha * .34f), .9f))
+                        g.DrawLine(hi, ix + 1.2f, iy, ox + 1.2f, oy);
+            }
+            GradFill(g, inner, Color.FromArgb(67, 11, 20), Color.FromArgb(40, 7, 12), 90f, alpha);
+            using (var pen = OutPen(1.9f, alpha)) g.DrawPath(pen, outer);
+            using (var pen = OutPen(1.45f, alpha)) g.DrawPath(pen, inner);
         }
 
-        // Thick rolled neck loop (outline, body, shade, highlight, ribs).
-        Action<Pen, float, float> loop = delegate(Pen pen, float dy, float wobble)
+        // Thick front roll of the cowl.
+        using (var edge = new Pen(A(Outline, alpha), 14.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        using (var roll = new Pen(A(ScarfRed, alpha), 11.4f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
         {
-            g.DrawBezier(pen, -34, -8 + dy, -33, 8 + dy, -17, 16 + dy + wobble, -3, 13 + dy);
-            g.DrawBezier(pen, -3, 13 + dy, 11, 21 + dy - wobble, 29, 14 + dy, 35, -3 + dy);
-        };
-        using (var outer = new Pen(A(Outline, alpha), 19f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round }) loop(outer, 0, 1.5f);
-        using (var body = new Pen(A(Red, alpha), 15.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round }) loop(body, 0, 1.5f);
-        using (var shade = new Pen(A(RedDeep, alpha * .7f), 4.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round }) loop(shade, 4.2f, 1.5f);
-        using (var hi = new Pen(A(RedHi, alpha * .85f), 3.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round }) loop(hi, -3.4f, 1.5f);
-        // Knit ribs across the loop.
-        using (var rib = new Pen(A(RedDeep, alpha * .58f), 1.3f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-        {
-            for (int i = 0; i < 13; i++)
+            g.DrawBezier(edge, -30, -4, -25, 8, -10, 12, 0, 12);
+            g.DrawBezier(edge, 0, 12, 10, 12, 25, 8, 30, -4);
+            g.DrawBezier(roll, -30, -4, -25, 8, -10, 12, 0, 12);
+            g.DrawBezier(roll, 0, 12, 10, 12, 25, 8, 30, -4);
+            using (var shade = new Pen(A(ScarfDeep, alpha * .58f), 2.8f) { StartCap = LineCap.Round })
             {
-                double u = i / 12.0;
-                float x = -30 + (float)(u * 63);
-                float yc = 9f - (float)(Math.Pow(Math.Abs(u - .52) * 2.0, 1.8) * 9.0);
-                g.DrawLine(rib, x, yc - 5f, x + 1.1f, yc + 5.2f);
+                g.DrawBezier(shade, -26, 2, -20, 10, -8, 14.5f, 0, 14.5f);
+                g.DrawBezier(shade, 0, 14.5f, 8, 14.5f, 20, 10, 26, 2);
+            }
+            using (var hi = new Pen(A(ScarfHi, alpha * .56f), 2.0f) { StartCap = LineCap.Round })
+            {
+                g.DrawBezier(hi, -26, -7, -21, 3, -9, 7.2f, 0, 7.2f);
+                g.DrawBezier(hi, 0, 7.2f, 9, 7.2f, 21, 3, 26, -7);
+            }
+            // Chunky ribs across the front roll.
+            for (int i = 0; i < 15; i++)
+            {
+                double a = Math.PI * (i / 14.0);
+                float x = (float)Math.Cos(a) * 25.2f;
+                float y = 4.5f + (float)Math.Sin(a) * 7.2f;
+                using (var rib = new Pen(A(ScarfDeep, alpha * .62f), 1.4f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    g.DrawLine(rib, x, y - 4.7f, x, y + 4.7f);
+                if (i % 2 == 0)
+                    using (var hi = new Pen(A(ScarfHi, alpha * .35f), .8f) { StartCap = LineCap.Round })
+                        g.DrawLine(hi, x + 1.5f, y - 4.3f, x + 1.5f, y + 4.3f);
             }
         }
-        // Small cream snowflake tag on the tail.
-        using (var tag = Blob(14, 38, 4.4f, 4.4f))
+
+        // Square-ended ribbed tail.
+        using (var tail = new GraphicsPath())
         {
-            using (var br = new SolidBrush(A(Cream, alpha))) g.FillPath(br, tag);
-            using (var pen = new Pen(A(Outline, alpha * .85f), 1.2f)) g.DrawPath(pen, tag);
-            using (var snow = new Pen(A(GreenDeep, alpha), 1.1f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            tail.AddBezier(-2.0f, 7.0f, -5.2f, 15, -7.0f, 26, -7.6f, 38.0f);
+            tail.AddBezier(-7.6f, 38.0f, -3.0f, 40.5f, 5.5f, 41.0f, 11.6f, 39.4f);
+            tail.AddBezier(11.6f, 39.4f, 12.6f, 29, 10.5f, 17, 6.2f, 7.0f);
+            tail.CloseFigure();
+            GradFill(g, tail, ScarfHi, ScarfDeep, 95f, alpha);
+            var ts = g.Save();
+            g.SetClip(tail, CombineMode.Intersect);
+            for (int i = 0; i < 6; i++)
             {
-                g.DrawLine(snow, 14, 34.5f, 14, 41.5f);
-                g.DrawLine(snow, 10.6f, 38, 17.4f, 38);
+                float u = i / 5f;
+                float xt = -.2f + u * 6.0f, xb = -4.8f + u * 15.0f;
+                using (var rib = new Pen(A(ScarfDeep, alpha * .70f), 1.55f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    g.DrawBezier(rib, xt, 9.0f, xt - .6f, 17, xb - .6f, 29, xb, 40.0f);
+                if (i < 5)
+                    using (var hi = new Pen(A(ScarfHi, alpha * .38f), .85f) { StartCap = LineCap.Round })
+                        g.DrawBezier(hi, xt + .9f, 10.0f, xt + .2f, 17.5f, xb + .1f, 29.3f, xb + .8f, 39.2f);
             }
+            using (var hem = new Pen(A(ScarfDeep, alpha * .88f), 1.7f))
+                g.DrawBezier(hem, -6.8f, 36.7f, -2.2f, 38.8f, 5.8f, 39.2f, 11.0f, 38.0f);
+            using (var hemHi = new Pen(A(ScarfHi, alpha * .50f), .95f))
+                g.DrawBezier(hemHi, -6.0f, 35.6f, -1.7f, 37.6f, 5.4f, 38.0f, 10.1f, 36.8f);
+            g.Restore(ts);
+            using (var pen = OutPen(2.0f, alpha)) g.DrawPath(pen, tail);
+        }
+
+        // Large matching pom-pom attached at the knot's left side.
+        using (var cord = new Pen(A(ScarfDeep, alpha * .96f), 2.3f) { StartCap = LineCap.Round })
+            g.DrawBezier(cord, -7.2f, 10.5f, -9.8f, 12.0f, -11.5f, 13.4f, -12.4f, 14.8f);
+        DrawPom(g, -14.2f, 14.6f, 8.1f, ScarfHi, ScarfDeep, alpha, 1.9f);
+
+        // Wrapped knot over the loop and tail root.
+        using (var knot = new GraphicsPath())
+        {
+            knot.AddBezier(-8.2f, 3.2f, -3.6f, 1.6f, 5.2f, 2.0f, 9.2f, 4.2f);
+            knot.AddBezier(9.2f, 4.2f, 11.0f, 6.0f, 10.6f, 9.8f, 8.4f, 11.8f);
+            knot.AddBezier(8.4f, 11.8f, 3.2f, 13.0f, -4.0f, 12.4f, -7.8f, 10.8f);
+            knot.AddBezier(-7.8f, 10.8f, -9.4f, 8.2f, -9.4f, 5.2f, -8.2f, 3.2f);
+            knot.CloseFigure();
+            GradFill(g, knot, ScarfRed, ScarfDeep, 95f, alpha);
+            var ks = g.Save();
+            g.SetClip(knot, CombineMode.Intersect);
+            for (int i = 0; i < 6; i++)
+            {
+                float u = (i - .5f) / 5.5f;
+                float xt = -1.4f + u * 9.0f, xb = -6.0f + u * 14.0f;
+                using (var rib = new Pen(A(ScarfDeep, alpha * .72f), 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                    g.DrawBezier(rib, xt, 1.5f, xt + .6f, 5.0f, xt + .5f, 8.4f, xb, 13.0f);
+                if (i < 5)
+                    using (var hi = new Pen(A(ScarfHi, alpha * .42f), .85f) { StartCap = LineCap.Round })
+                        g.DrawBezier(hi, xt + .9f, 1.7f, xt + 1.5f, 5.0f, xt + 1.4f, 8.4f, xb + .9f, 12.6f);
+            }
+            using (var hi = new Pen(A(ScarfHi, alpha * .65f), 1.7f) { StartCap = LineCap.Round })
+                g.DrawBezier(hi, -6.8f, 4.2f, -2.0f, 3.0f, 3.6f, 3.2f, 7.4f, 4.8f);
+            g.Restore(ks);
+            using (var pen = OutPen(2.05f, alpha)) g.DrawPath(pen, knot);
         }
 
         g.Restore(st);

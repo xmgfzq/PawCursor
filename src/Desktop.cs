@@ -1079,6 +1079,11 @@ partial class DesktopCat : Form
                     if (studioOut != null)
                         snap.Save(Path.Combine(studioOut, "wardrobe-locked.png"), ImageFormat.Png);
                 }
+                // Optional visual sheets: 360-degree wardrobe passes and a set
+                // of common actions from the front and side. Test-only output.
+                WardrobeChecks.Verify();
+                string wardrobeOut = Environment.GetEnvironmentVariable("PAWCURSOR_TEST_WARDROBE");
+                if (!String.IsNullOrEmpty(wardrobeOut)) WardrobeChecks.Export(wardrobeOut);
                 // Settings page: all five locales at their DPI, with the startup
                 // toggle both off and on. Everything must fit the 732x520 logical
                 // window (1098x780 at 150% DPI).
