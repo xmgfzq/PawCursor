@@ -1009,7 +1009,7 @@ partial class DesktopCat : Form
                 float[] testDpis = { 1f, 1.25f, 1.5f, 1.75f, 2f };
                 for (int id = 0; id < Locale.Count; id++)
                 {
-                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 5, id % 2 == 1))
+                    using (var snap = studio.Snapshot(new StudioWindow.State { Coat = id % coats.Length, Size = 1, VolumeIndex = 2, Lang = id, CursorToy = (id + 1) % CursorToys.Custom, Yarn = true, HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true, Dpi = testDpis[id] }, id % 4, id % 2 == 1))
                     {
                         if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
                             throw new InvalidDataException("StudioWindow render failed for locale " + id);
@@ -1043,8 +1043,9 @@ partial class DesktopCat : Form
                         }
                     }
                 }
-                // Wardrobe tab: Huang Wuyi wearing tie+hat and scarf, plus the
-                // locked state when another coat is selected.
+                // Wardrobe drawer: Huang Wuyi gets a fourth "Wardrobe" button
+                // under the stage that opens the accessory drawer. Other coats
+                // must keep the normal three quick chips.
                 string[] wardrobeModes = { "-tie", "-scarf", "-scarfhat" };
                 for (int id = 0; id < Locale.Count; id++)
                 {
@@ -1058,7 +1059,7 @@ partial class DesktopCat : Form
                             LaserTrail = true, ToyReaction = true, Dpi = testDpis[id], Spot = Partner.Playful,
                             Version = "1.8.0", Accessory = scarf ? 2 : 1, Hat = mode != 1
                         };
-                        using (var snap = studio.Snapshot(st, 4, mode == 2))
+                        using (var snap = studio.Snapshot(st, 0, mode == 2, true))
                         {
                             if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
                                 throw new InvalidDataException("StudioWindow wardrobe render failed for locale " + id);
@@ -1072,7 +1073,7 @@ partial class DesktopCat : Form
                     Coat = 0, Size = 1, VolumeIndex = 2, Lang = 0, CursorToy = 0, Yarn = true,
                     HideFromCapture = true, Outline = true, LaserTrail = true, ToyReaction = true,
                     Dpi = 1f, Version = "1.8.0", Accessory = 2, Hat = true
-                }, 4, false))
+                }, 0, false))
                 {
                     if (snap.Width < 700 || snap.GetPixel(snap.Width / 2, snap.Height / 2).A < 200)
                         throw new InvalidDataException("StudioWindow wardrobe locked render failed");

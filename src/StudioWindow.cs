@@ -99,6 +99,7 @@ sealed class StudioWindow : Form
     float dpi = 1f;
     bool dark;
     int activeTab; // 0 = Coats, 1 = Cursor, 2 = Actions, 3 = Interact + Settings
+    bool wardrobeOpen; // Huang Wuyi's wardrobe drawer, opened from the bottom button
     string hoverTag = "";
     int hoverIndex = -1;
     double lastTick;
@@ -184,6 +185,7 @@ sealed class StudioWindow : Form
     public void SyncState(State s)
     {
         current = s;
+        if (s.Coat != 14) wardrobeOpen = false;
         RefreshCustomThumb();
         if (Visible) Invalidate();
     }
@@ -191,6 +193,7 @@ sealed class StudioWindow : Form
     public void OpenNear(Point cursorScreen, Rectangle workArea, State s)
     {
         current = s;
+        wardrobeOpen = false;
         RefreshCustomThumb();
         dark = DetectDarkTheme();
         dpi = Math.Max(1f, s.Dpi);
@@ -635,16 +638,48 @@ sealed class StudioWindow : Form
             string statusLine = !string.IsNullOrEmpty(currentActionLabel) ? currentActionLabel : (current.Paused ? loc.PausedNote : loc.RunningNote);
             g.DrawString(statusLine, subFont, mutedB, new RectangleF(lx, stageR.Bottom + 38, lwPane, 18), fmtC);
 
-            // 3 Quick Stage Demo Chips (spacious, crisp short labels)
-            float chipY = stageR.Bottom + 66, chipGap = 8f, chipW = (lwPane - chipGap * 2) / 3f;
-            for (int i = 0; i < 3; i++)
+            // Quick slot under the stage. Huang Wuyi keeps the three demo chips
+            // and gets a fourth Wardrobe button; other coats keep the original
+            // three-chip row. The Wardrobe button opens the drawer on the right
+            // and stays highlighted while it is open.
+            float chipY = stageR.Bottom + 66, chipGap = 8f;
+            bool huang = current.Coat == 14;
+            bool showWardrobe = huang && wardrobeOpen;
+            int chipCount = huang ? 4 : 3;
+            float[] chipWs = new float[chipCount];
+            if (huang)
             {
-                var cr = new RectangleF(lx + i * (chipW + chipGap), chipY, chipW, 32);
-                bool hov = IsHover("quick", i);
-                FillRound(g, cr, 10f, hov ? accentSoft : card, hov ? accent : border, 1.1f);
-                using (var cb = new SolidBrush(hov ? accent : ink))
-                    g.DrawString(loc.QuickChips[i], chipFont, cb, cr, fmtC);
-                if (recordZones) AddZone(cr, "quick", i);
+                // Give the entry button enough room for its localized label
+                // without squeezing the three demo chips out of the row.
+                float wardrobeW = Math.Max(51f, g.MeasureString(loc.TabWardrobe, chipFont).Width + 12f);
+                wardrobeW = Math.Min(80f, wardrobeW);
+                float quickW = (lwPane - chipGap * 3 - wardrobeW) / 3f;
+                chipWs[0] = chipWs[1] = chipWs[2] = quickW;
+                chipWs[3] = wardrobeW;
+            }
+            else
+            {
+                float w = (lwPane - chipGap * 2) / 3f;
+                chipWs[0] = chipWs[1] = chipWs[2] = w;
+            }
+            float chipX = lx;
+            for (int i = 0; i < chipCount; i++)
+            {
+                var cr = new RectangleF(chipX, chipY, chipWs[i], 32);
+                chipX += chipWs[i] + chipGap;
+                bool wardrobeBtn = huang && i == 3;
+                string tag = wardrobeBtn ? "wardrobeToggle" : "quick";
+                int index = wardrobeBtn ? 0 : i;
+                bool hov = IsHover(tag, index);
+                bool act = wardrobeBtn && showWardrobe;
+                FillRound(g, cr, 10f, act ? accent : hov ? accentSoft : card, act || hov ? accent : border, act ? 0f : 1.1f);
+                string label = wardrobeBtn ? loc.TabWardrobe : loc.QuickChips[i];
+                using (var cb = new SolidBrush(act ? Color.White : hov ? accent : ink))
+                {
+                    Font labelFont = g.MeasureString(label, chipFont).Width <= cr.Width - 6 ? chipFont : hintFont;
+                    g.DrawString(label, labelFont, cb, cr, fmtC);
+                }
+                if (recordZones) AddZone(cr, tag, index);
             }
 
             // Bottom Quit Button (power icon dynamically centered next to measured label)
@@ -670,12 +705,12 @@ sealed class StudioWindow : Form
             var tabBarR = new RectangleF(rx, TitleH + 18, rw, 40);
             FillRound(g, tabBarR, 13f, stagePane, border, 1f);
 
-            string[] tabLabels = { loc.TabLook, loc.TabCursor, loc.TabActions, loc.TabInteract, loc.TabWardrobe };
-            float tabW = (rw - 8) / 5f;
-            for (int i = 0; i < 5; i++)
+            string[] tabLabels = { loc.TabLook, loc.TabCursor, loc.TabActions, loc.TabInteract };
+            float tabW = (rw - 8) / 4f;
+            for (int i = 0; i < 4; i++)
             {
                 var tr = new RectangleF(tabBarR.X + 4 + i * tabW, tabBarR.Y + 4, tabW, 32);
-                bool active = activeTab == i, hov = IsHover("tab", i);
+                bool active = !showWardrobe && activeTab == i, hov = IsHover("tab", i);
                 if (active) FillRound(g, tr, 10f, accent, accent, 0);
                 else if (hov) FillRound(g, tr, 10f, cardHover, Color.Transparent, 0);
                 using (var tb = new SolidBrush(active ? Color.White : hov ? ink : muted))
@@ -685,7 +720,60 @@ sealed class StudioWindow : Form
 
             float contentY = tabBarR.Bottom + 14;
 
-            if (activeTab == 0)
+            if (showWardrobe)
+            {
+                // Wardrobe drawer, opened by the highlighted button under the
+                // stage. It is not a tab; closing it returns to the active tab.
+                float ax = rx + 16, aw = rw - 32;
+                var panel = new RectangleF(rx, contentY - 2, rw, 386);
+                FillRound(g, panel, 14f, card, border, 1.05f);
+                g.DrawString(loc.WardrobeSection, secFont, mutedB, new RectangleF(ax, 132, aw, 20), fmtL);
+                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(loc.WardrobeNote, hintFont, mutedB, new RectangleF(ax, 154, aw, 30), wrap);
+
+                float cw = (aw - 16f) / 3f;
+                for (int i = 0; i < 3; i++)
+                {
+                    bool selected = i == 0 ? current.Accessory == 1 : i == 1 ? current.Accessory == 2 : current.Hat;
+                    string tag = i == 0 ? "wardrobeTie" : i == 1 ? "wardrobeScarf" : "wardrobeHat";
+                    string title = i == 0 ? loc.WardrobeTie : i == 1 ? loc.WardrobeScarf : loc.WardrobeHat;
+                    string tip = i == 0 ? loc.WardrobeTieTip : i == 1 ? loc.WardrobeScarfTip : loc.WardrobeHatTip;
+                    var cr = new RectangleF(ax + i * (cw + 8), 190, cw, 156);
+                    bool hov = IsHover(tag, 0);
+                    FillRound(g, cr, 12f, selected ? accentSoft : hov ? cardHover : stagePane, selected ? accent : hov ? accent : border, selected ? 1.55f : 1f);
+                    var iconR = new RectangleF(cr.X + 10, cr.Y + 8, cr.Width - 20, 74);
+                    if (i == 0) WardrobeArt.DrawTieIcon(g, iconR);
+                    else if (i == 1) WardrobeArt.DrawScarfIcon(g, iconR);
+                    else WardrobeArt.DrawHatIcon(g, iconR);
+                    using (var tb = new SolidBrush(ink))
+                        g.DrawString(title, noteFont, tb, new RectangleF(cr.X + 5, cr.Y + 86, cr.Width - 10, 20), fmtC);
+                    using (var wrap = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
+                        g.DrawString(tip, hintFont, mutedB, new RectangleF(cr.X + 8, cr.Y + 108, cr.Width - 16, 42), wrap);
+                    if (recordZones) AddZone(cr, tag, 0);
+                }
+
+                // Current combination + clear-all.
+                string[] parts = new string[2];
+                int n = 0;
+                if (current.Hat) parts[n++] = loc.WardrobeHat;
+                if (current.Accessory == 1) parts[n++] = loc.WardrobeTie;
+                else if (current.Accessory == 2) parts[n++] = loc.WardrobeScarf;
+                string summary = loc.WardrobeCurrent + "：" + (n == 0 ? loc.WardrobeNone : String.Join(" + ", parts, 0, n));
+                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(summary, noteFont, inkB, new RectangleF(ax, 356, aw - 96, 28), wrap);
+                bool hasAny = current.Hat || current.Accessory != 0;
+                var clearR = new RectangleF(ax + aw - 86, 356, 86, 28);
+                bool clearHov = hasAny && IsHover("wardrobeClear", 0);
+                FillRound(g, clearR, 9f, clearHov ? cardHover : stagePane, clearHov ? accent : border, 1f);
+                using (var cb = new SolidBrush(hasAny ? ink : muted))
+                    g.DrawString(loc.WardrobeClear, hintFont, cb, clearR, fmtC);
+                if (recordZones && hasAny) AddZone(clearR, "wardrobeClear", 0);
+
+                using (var rule = new Pen(border, 1f)) g.DrawLine(rule, ax, 396, rx + rw - 16, 396);
+                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
+                    g.DrawString(loc.WardrobeHint, hintFont, mutedB, new RectangleF(ax, 410, aw, 46), wrap);
+            }
+            else if (activeTab == 0)
             {
                 // Tab 0: coat grid (15 coats in 3x5) + random & outline pills + size selector
                 g.DrawString(loc.CoatSection, secFont, mutedB, new RectangleF(rx, contentY, rw * 0.5f, 20), fmtL);
@@ -1002,63 +1090,6 @@ sealed class StudioWindow : Form
                     if (recordZones) AddZone(lr, "lang", i);
                 }
             }
-            else if (activeTab == 4)
-            {
-                // Tab 4: Huang Wuyi's little wardrobe. The argyle tie + corduroy
-                // cape and the wine knit cowl are mutually exclusive; the full
-                // ear-covering knitted Santa hood is free to pair with either.
-                bool huang = current.Coat == 14;
-                float ax = rx + 16, aw = rw - 32;
-                var panel = new RectangleF(rx, contentY - 2, rw, 386);
-                FillRound(g, panel, 14f, card, border, 1.05f);
-                g.DrawString(loc.WardrobeSection, secFont, mutedB, new RectangleF(ax, 132, aw, 20), fmtL);
-                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
-                    g.DrawString(huang ? loc.WardrobeNote : loc.WardrobeOnlyHuang, hintFont, mutedB, new RectangleF(ax, 154, aw, 30), wrap);
-
-                float cw = (aw - 16f) / 3f;
-                for (int i = 0; i < 3; i++)
-                {
-                    bool selected = i == 0 ? current.Accessory == 1 : i == 1 ? current.Accessory == 2 : current.Hat;
-                    string tag = i == 0 ? "wardrobeTie" : i == 1 ? "wardrobeScarf" : "wardrobeHat";
-                    string title = i == 0 ? loc.WardrobeTie : i == 1 ? loc.WardrobeScarf : loc.WardrobeHat;
-                    string tip = i == 0 ? loc.WardrobeTieTip : i == 1 ? loc.WardrobeScarfTip : loc.WardrobeHatTip;
-                    var cr = new RectangleF(ax + i * (cw + 8), 190, cw, 156);
-                    bool hov = huang && IsHover(tag, 0);
-                    bool act = selected && huang;
-                    FillRound(g, cr, 12f, act ? accentSoft : hov ? cardHover : stagePane, act ? accent : hov ? accent : border, act ? 1.55f : 1f);
-                    var iconR = new RectangleF(cr.X + 10, cr.Y + 8, cr.Width - 20, 74);
-                    float iconAlpha = huang ? 1f : 0.38f;
-                    if (i == 0) WardrobeArt.DrawTieIcon(g, iconR, iconAlpha);
-                    else if (i == 1) WardrobeArt.DrawScarfIcon(g, iconR, iconAlpha);
-                    else WardrobeArt.DrawHatIcon(g, iconR, iconAlpha);
-                    using (var tb = new SolidBrush(huang ? ink : muted))
-                        g.DrawString(title, noteFont, tb, new RectangleF(cr.X + 5, cr.Y + 86, cr.Width - 10, 20), fmtC);
-                    using (var wrap = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
-                        g.DrawString(tip, hintFont, mutedB, new RectangleF(cr.X + 8, cr.Y + 108, cr.Width - 16, 42), wrap);
-                    if (recordZones && huang) AddZone(cr, tag, 0);
-                }
-
-                // Current combination + clear-all.
-                string[] parts = new string[2];
-                int n = 0;
-                if (current.Hat) parts[n++] = loc.WardrobeHat;
-                if (current.Accessory == 1) parts[n++] = loc.WardrobeTie;
-                else if (current.Accessory == 2) parts[n++] = loc.WardrobeScarf;
-                string summary = loc.WardrobeCurrent + "：" + (n == 0 ? loc.WardrobeNone : String.Join(" + ", parts, 0, n));
-                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
-                    g.DrawString(summary, noteFont, huang ? inkB : mutedB, new RectangleF(ax, 356, aw - 96, 28), wrap);
-                bool hasAny = current.Hat || current.Accessory != 0;
-                var clearR = new RectangleF(ax + aw - 86, 356, 86, 28);
-                bool clearHov = huang && hasAny && IsHover("wardrobeClear", 0);
-                FillRound(g, clearR, 9f, clearHov ? cardHover : stagePane, clearHov ? accent : border, 1f);
-                using (var cb = new SolidBrush(huang && hasAny ? ink : muted))
-                    g.DrawString(loc.WardrobeClear, hintFont, cb, clearR, fmtC);
-                if (recordZones && huang && hasAny) AddZone(clearR, "wardrobeClear", 0);
-
-                using (var rule = new Pen(border, 1f)) g.DrawLine(rule, ax, 396, rx + rw - 16, 396);
-                using (var wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter })
-                    g.DrawString(loc.WardrobeHint, hintFont, mutedB, new RectangleF(ax, 410, aw, 46), wrap);
-            }
         }
         using (var outP = new Pen(border, 1f))
             g.DrawRectangle(outP, 0.5f, 0.5f, LogicalW - 1f, LogicalH - 1f);
@@ -1138,9 +1169,15 @@ sealed class StudioWindow : Form
         if (tag == "wardrobeScarf") { if (WardrobePicked != null) WardrobePicked(2); return; }
         if (tag == "wardrobeHat") { if (WardrobePicked != null) WardrobePicked(3); return; }
         if (tag == "wardrobeClear") { if (WardrobePicked != null) WardrobePicked(0); return; }
+        if (tag == "wardrobeToggle")
+        {
+            if (current.Coat == 14) { wardrobeOpen = !wardrobeOpen; Invalidate(); }
+            return;
+        }
         if (tag == "quit") { HidePanel(); if (QuitRequested != null) QuitRequested(); return; }
         if (tag == "tab")
         {
+            wardrobeOpen = false;
             activeTab = idx;
             pinAt = 0;
             Invalidate();
@@ -1193,10 +1230,11 @@ sealed class StudioWindow : Form
             return;
         }
         if (tag == "stage") { queuedPreviewDemo = "pawLeft"; currentActionLabel = loc.StudioActions[4]; return; }
-        if (tag == "coat") { if (CoatPicked != null) CoatPicked(idx); currentActionLabel = ""; return; }
+        if (tag == "coat") { wardrobeOpen = false; if (CoatPicked != null) CoatPicked(idx); currentActionLabel = ""; return; }
         if (tag == "outline") { if (OutlineToggled != null) OutlineToggled(); return; }
         if (tag == "randomCoat")
         {
+            wardrobeOpen = false;
             int count = loc.Coats.Length;
             if (count < 1) return;
             int next = (current.Coat + 1 + new Random(Environment.TickCount).Next(Math.Max(1, count - 1))) % count;
@@ -1237,11 +1275,12 @@ sealed class StudioWindow : Form
 
     // Headless render helper that sets REAL physical DPI on the bitmap (e.g. 144 DPI for 150%)
     // so automated tests catch any DPI-dependent font scaling glitches!
-    public Bitmap Snapshot(State s, int tab, bool darkMode)
+    public Bitmap Snapshot(State s, int tab, bool darkMode, bool wardrobePanel = false)
     {
         current = s;
         RefreshCustomThumb();
         activeTab = tab;
+        wardrobeOpen = wardrobePanel && s.Coat == 14;
         hoverTag = ""; hoverIndex = -1;
         if (previewCat == null) previewCat = new Cat(2);
         stageReset = true;
